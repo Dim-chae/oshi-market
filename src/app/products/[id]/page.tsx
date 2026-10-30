@@ -3,15 +3,14 @@ import { notFound } from "next/navigation";
 import { Card } from "@/components/Card";
 import { GradeChips } from "@/components/GradeChips";
 import { TopBar } from "@/components/TopBar";
-import { getProduct, getProductListings, getSeller } from "@/lib/data";
+import { getProduct, getProductListings } from "@/lib/data";
 import { won } from "@/lib/format";
 import { GOODS_TYPE_LABEL } from "@/lib/types";
 
 export default async function ProductPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const product = getProduct(id);
+  const [product, listings] = await Promise.all([getProduct(id), getProductListings(id)]);
   if (!product) notFound();
-  const listings = getProductListings(id);
 
   return (
     <>
@@ -31,10 +30,10 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
         </div>
         {listings.length === 0 && <p className="py-6 text-center text-sm text-sub">지금은 매물이 없어요</p>}
         <div className="flex flex-col gap-2">
-          {listings.map((l) => (
+          {listings.map(({ listing: l, seller }) => (
             <Link key={l.id} href={`/listings/${l.id}`} className="flex items-center gap-2.5 rounded-2xl border border-line p-3">
               <GradeChips bodyGrade={l.bodyGrade} boxGrade={l.boxGrade} />
-              <span className="grow text-[13px] text-sub">{getSeller(l.sellerId)?.nickname}</span>
+              <span className="grow text-[13px] text-sub">{seller.nickname}</span>
               <span className="text-[15px] font-bold">{won(l.price)}</span>
             </Link>
           ))}

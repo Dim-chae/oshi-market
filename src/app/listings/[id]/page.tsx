@@ -3,15 +3,14 @@ import { Card } from "@/components/Card";
 import { GradeChips } from "@/components/GradeChips";
 import { TopBar } from "@/components/TopBar";
 import { ListingActions } from "./ListingActions";
-import { getListing, getProduct, getSeller } from "@/lib/data";
+import { getListingDetail } from "@/lib/data";
 import { won } from "@/lib/format";
 
 export default async function ListingPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const listing = getListing(id);
-  if (!listing) notFound();
-  const product = getProduct(listing.productId)!;
-  const seller = getSeller(listing.sellerId);
+  const detail = await getListingDetail(id);
+  if (!detail) notFound();
+  const { listing, product, seller } = detail;
 
   return (
     <>
@@ -34,7 +33,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
 
       <Card className="flex items-center gap-3">
         <div className="size-11 rounded-full bg-accent-soft" />
-        <span className="font-display text-base">{seller?.nickname}</span>
+        <span className="font-display text-base">{seller.nickname}</span>
       </Card>
 
       <ListingActions listingId={listing.id} />

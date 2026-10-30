@@ -5,7 +5,7 @@ import { searchProducts } from "@/lib/data";
 
 export default async function SearchPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const { q = "" } = await searchParams;
-  const results = searchProducts(q);
+  const results = await searchProducts(q);
 
   return (
     <>

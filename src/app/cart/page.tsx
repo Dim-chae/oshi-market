@@ -8,16 +8,19 @@ import { SellerGroupCard } from "@/components/SellerGroupCard";
 import { TabBar } from "@/components/TabBar";
 import { TopBar } from "@/components/TopBar";
 import { won } from "@/lib/format";
-import { BUYER_FEE_RATE, summarizeCart } from "@/lib/pricing";
+import { useCartSummary } from "@/components/useCartSummary";
+import { BUYER_FEE_RATE } from "@/lib/pricing";
 
 export default function CartPage() {
-  const { ids, remove } = useCart();
-  const cart = summarizeCart(ids);
+  const { remove } = useCart();
+  const { cart, loading } = useCartSummary();
 
   return (
     <>
       <TopBar title="장바구니" />
-      {cart.groups.length === 0 ? (
+      {loading ? (
+        <p className="py-10 text-center text-sm text-sub">불러오는 중</p>
+      ) : cart.groups.length === 0 ? (
         <Card>
           <p className="py-8 text-center text-sm text-sub">장바구니가 비어 있어요</p>
           <Link href="/search" className="block text-center text-sm text-accent">

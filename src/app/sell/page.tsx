@@ -3,11 +3,14 @@ import { TopBar } from "@/components/TopBar";
 import { getAllProducts } from "@/lib/data";
 import { SellForm } from "./SellForm";
 
-export default function SellPage() {
+export const dynamic = "force-dynamic";
+
+export default async function SellPage() {
+  const products = await getAllProducts();
   return (
     <>
       <TopBar title="판매 등록" />
-      <SellForm products={getAllProducts()} />
+      <SellForm products={products} />
       <TabBar current="/sell" />
     </>
   );

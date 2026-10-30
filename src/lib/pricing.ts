@@ -1,10 +1,9 @@
-import { getListing, getProduct, getSeller } from "./data";
 import type { Listing, Product, Seller } from "./types";
 
 // 안전결제 수수료. PG 원가 수준으로 구매자에게 붙인다 (요율은 PG 계약 후 확정)
 export const BUYER_FEE_RATE = 0.03;
 
-export type CartLine = { listing: Listing; product: Product };
+export type CartLine = { listing: Listing; product: Product; seller: Seller };
 
 export type SellerGroup = {
   seller: Seller;
@@ -43,16 +42,14 @@ function priceGroup(seller: Seller, lines: CartLine[]): SellerGroup {
   };
 }
 
-export function summarizeCart(listingIds: string[]): CartSummary {
+export function summarizeCart(lines: CartLine[]): CartSummary {
   const bySeller = new Map<string, CartLine[]>();
-  for (const id of listingIds) {
-    const listing = getListing(id);
-    if (!listing || listing.status !== "active") continue;
-    const lines = bySeller.get(listing.sellerId) ?? [];
-    lines.push({ listing, product: getProduct(listing.productId)! });
-    bySeller.set(listing.sellerId, lines);
+  for (const line of lines) {
+    const group = bySeller.get(line.seller.id) ?? [];
+    group.push(line);
+    bySeller.set(line.seller.id, group);
   }
-  const groups = [...bySeller].map(([sellerId, lines]) => priceGroup(getSeller(sellerId)!, lines));
+  const groups = [...bySeller.values()].map((group) => priceGroup(group[0].seller, group));
   const subtotal = groups.reduce((sum, g) => sum + g.total, 0);
   const buyerFee = Math.round(subtotal * BUYER_FEE_RATE);
   return { groups, subtotal, buyerFee, total: subtotal + buyerFee };

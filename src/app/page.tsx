@@ -4,9 +4,10 @@ import { TabBar } from "@/components/TabBar";
 import { getFranchises, getRecentProducts } from "@/lib/data";
 import { won } from "@/lib/format";
 
-export default function Home() {
-  const franchises = getFranchises();
-  const recent = getRecentProducts();
+export const dynamic = "force-dynamic";
+
+export default async function Home() {
+  const [franchises, recent] = await Promise.all([getFranchises(), getRecentProducts()]);
 
   return (
     <>

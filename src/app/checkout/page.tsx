@@ -7,12 +7,12 @@ import { PriceRow } from "@/components/PriceRow";
 import { SellerGroupCard } from "@/components/SellerGroupCard";
 import { TopBar } from "@/components/TopBar";
 import { won } from "@/lib/format";
-import { summarizeCart } from "@/lib/pricing";
+import { useCartSummary } from "@/components/useCartSummary";
 
 export default function CheckoutPage() {
-  const { ids, clear } = useCart();
+  const { clear } = useCart();
   const router = useRouter();
-  const cart = summarizeCart(ids);
+  const { cart, loading } = useCartSummary();
 
   return (
     <>
@@ -41,7 +41,7 @@ export default function CheckoutPage() {
 
       <div className="sticky bottom-0 mt-auto border-t border-line bg-card p-4">
         <button
-          disabled={cart.groups.length === 0}
+          disabled={loading || cart.groups.length === 0}
           onClick={() => {
             clear();
             router.push("/checkout/done");
