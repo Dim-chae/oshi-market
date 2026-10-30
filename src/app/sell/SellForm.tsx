@@ -51,11 +51,10 @@ export function SellForm({ products }: { products: Product[] }) {
   const [sealed, setSealed] = useState(false);
   const [price, setPrice] = useState("");
   const [memo, setMemo] = useState("");
-  const [openChatUrl, setOpenChatUrl] = useState("");
   const [submitted, setSubmitted] = useState(false);
 
   const needsDefectPhoto = bodyGrade !== "A" || boxGrade === "B" || boxGrade === "C";
-  const canSubmit = productId && Number(price) > 0 && openChatUrl.startsWith("https://open.kakao.com/");
+  const canSubmit = productId && Number(price) > 0;
 
   return (
     <form
@@ -104,7 +103,7 @@ export function SellForm({ products }: { products: Product[] }) {
       </Card>
 
       <Card>
-        <h2 className="mb-3 font-display text-[17px]">가격·연락</h2>
+        <h2 className="mb-3 font-display text-[17px]">가격</h2>
         <input
           inputMode="numeric"
           value={price}
@@ -118,12 +117,6 @@ export function SellForm({ products }: { products: Product[] }) {
           placeholder="한 줄 메모 (선택)"
           rows={2}
           className="mt-2 w-full rounded-xl border border-line px-3 py-2 text-sm"
-        />
-        <input
-          value={openChatUrl}
-          onChange={(e) => setOpenChatUrl(e.target.value)}
-          placeholder="오픈채팅 링크 (https://open.kakao.com/...)"
-          className="mt-2 h-11 w-full rounded-xl border border-line px-3 text-sm"
         />
       </Card>
 

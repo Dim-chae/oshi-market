@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { Card } from "@/components/Card";
 import { GradeChips } from "@/components/GradeChips";
 import { TopBar } from "@/components/TopBar";
+import { ListingActions } from "./ListingActions";
 import { getListing, getProduct, getSeller } from "@/lib/data";
 import { won } from "@/lib/format";
 
@@ -36,16 +37,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
         <span className="font-display text-base">{seller?.nickname}</span>
       </Card>
 
-      <div className="sticky bottom-0 mt-auto border-t border-line bg-card p-4">
-        <a
-          href={listing.openChatUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex h-13 items-center justify-center rounded-2xl bg-accent font-bold text-white hover:bg-accent-dark"
-        >
-          오픈채팅으로 거래하기
-        </a>
-      </div>
+      <ListingActions listingId={listing.id} />
     </>
   );
 }

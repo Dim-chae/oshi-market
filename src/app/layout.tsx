@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Jua, Noto_Sans_KR } from "next/font/google";
+import { CartProvider } from "@/components/CartProvider";
 import "./globals.css";
 
 const noto = Noto_Sans_KR({
@@ -27,7 +28,9 @@ export default function RootLayout({
   return (
     <html lang="ko">
       <body className={`${noto.variable} ${jua.variable} font-sans antialiased`}>
-        <div className="mx-auto flex min-h-dvh max-w-[480px] flex-col bg-bg">{children}</div>
+        <CartProvider>
+          <div className="mx-auto flex min-h-dvh max-w-[480px] flex-col bg-bg">{children}</div>
+        </CartProvider>
       </body>
     </html>
   );

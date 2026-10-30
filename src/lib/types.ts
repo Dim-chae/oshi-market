@@ -36,8 +36,6 @@ export type Listing = {
   boxGrade: BoxGrade;
   sealed: boolean;
   memo?: string;
-  // MVP는 결제 없이 오픈채팅으로 거래
-  openChatUrl: string;
   status: "active" | "sold" | "hidden";
   createdAt: string;
 };
@@ -45,6 +43,11 @@ export type Listing = {
 export type Seller = {
   id: string;
   nickname: string;
+  shippingFee: number;
+  // 이 금액 이상 담으면 배송비 무료
+  freeShippingOver?: number;
+  // 같은 판매자 거 minCount개 이상이면 rate만큼 할인
+  bundleDiscount?: { minCount: number; rate: number };
 };
 
 export type ProductSummary = {
