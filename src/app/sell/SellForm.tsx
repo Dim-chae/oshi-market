@@ -13,6 +13,7 @@ import {
   GOODS_TYPE_LABEL,
   PACKAGE_LABEL,
   SHIP_METHOD_LABEL,
+  SHIP_METHODS,
   type BodyGrade,
   type BoxGrade,
   type Franchise,
@@ -170,10 +171,7 @@ export function SellForm({
     initial?.shipMethods ?? ["normal"],
   );
   // 판매자 기본 택배비. 매물 택배비가 이것과 같으면 비워서 저장 (기본값 바꾸면 같이 따라감)
-  const [defaultFees, setDefaultFees] = useState<Record<ShipMethod, number>>({
-    normal: 3800,
-    half: 2000,
-  });
+  const [defaultFees, setDefaultFees] = useState<Record<ShipMethod, number>>({ normal: 3800, gs: 2000, cu: 1800, seven: 1980 });
   const [shipFees, setShipFees] = useState<Partial<Record<ShipMethod, string>>>(
     Object.fromEntries(
       Object.entries(initial?.shipFees ?? {}).map(([k, v]) => [k, String(v)]),
@@ -193,11 +191,11 @@ export function SellForm({
     if (!user) return;
     supabase
       .from("sellers")
-      .select("shipping_fee, half_shipping_fee")
+      .select("ship_fees")
       .eq("user_id", user.id)
       .single()
       .then(({ data }) => {
-        if (data) setDefaultFees({ normal: data.shipping_fee, half: data.half_shipping_fee });
+        if (data) setDefaultFees(data.ship_fees);
       });
   }, [user]);
   const feeInput = (m: ShipMethod) => shipFees[m] ?? String(defaultFees[m]);
@@ -272,8 +270,9 @@ export function SellForm({
       memo: memo.trim() || null,
       photos: photoUrls,
       ship_methods: shipMethods,
-      ship_fee_normal: feeToSave("normal"),
-      ship_fee_half: feeToSave("half"),
+      ship_fees: Object.fromEntries(
+        SHIP_METHODS.flatMap((m) => (feeToSave(m) === null ? [] : [[m, feeToSave(m)]])),
+      ),
     };
     let id = initial?.id;
     if (initial) {
@@ -576,8 +575,8 @@ export function SellForm({
         <p className="mt-4 mb-2 text-[13px] font-bold">
           배송 방법
         </p>
-        <div className="flex gap-1.5">
-          {(Object.keys(SHIP_METHOD_LABEL) as ShipMethod[]).map((m) => (
+        <div className="grid grid-cols-2 gap-1.5">
+          {SHIP_METHODS.map((m) => (
             <button
               key={m}
               type="button"
@@ -598,7 +597,7 @@ export function SellForm({
         </div>
         {shipMethods.map((m) => (
           <label key={m} className="mt-2 flex items-center gap-2 text-sm">
-            <span className="w-16 shrink-0 text-sub">{SHIP_METHOD_LABEL[m]}</span>
+            <span className="w-24 shrink-0 text-sub">{SHIP_METHOD_LABEL[m]}</span>
             <input
               inputMode="numeric"
               value={feeInput(m)}

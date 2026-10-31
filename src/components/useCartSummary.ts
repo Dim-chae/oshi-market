@@ -3,15 +3,20 @@
 import { useEffect, useState } from "react";
 import { getCartLines } from "@/lib/data";
 import { summarizeCart, type CartLine, type CartSummary, type PaymentMethod } from "@/lib/pricing";
-import type { ShipMethod } from "@/lib/types";
+import { supabase } from "@/lib/supabase";
+import type { StoreMethod } from "@/lib/types";
 import { useCart } from "./CartProvider";
+import { useAuth } from "./useAuth";
 
-export function useCartSummary(
-  options: { ship?: Record<string, ShipMethod>; payment?: PaymentMethod } = {},
-): { cart: CartSummary; loading: boolean } {
-  const { ids } = useCart();
+export function useCartSummary({ payment }: { payment?: PaymentMethod } = {}): {
+  cart: CartSummary;
+  loading: boolean;
+} {
+  const { ids, ship } = useCart();
+  const user = useAuth();
   const [lines, setLines] = useState<CartLine[]>([]);
   const [loading, setLoading] = useState(true);
+  const [preferred, setPreferred] = useState<StoreMethod>();
   const key = ids.join(",");
 
   useEffect(() => {
@@ -26,5 +31,16 @@ export function useCartSummary(
     };
   }, [key]);
 
-  return { cart: summarizeCart(lines, options), loading };
+  // 로그인했으면 선호 편의점을 기본으로
+  useEffect(() => {
+    if (!user) return;
+    supabase
+      .from("sellers")
+      .select("preferred_store")
+      .eq("user_id", user.id)
+      .single()
+      .then(({ data }) => setPreferred(data?.preferred_store ?? undefined));
+  }, [user]);
+
+  return { cart: summarizeCart(lines, { ship, payment, preferred }), loading };
 }

@@ -1,5 +1,5 @@
 import { supabase } from "./supabase";
-import type { Franchise, Listing, Product, ProductSummary, Seller } from "./types";
+import type { Franchise, Listing, Product, ProductSummary, Seller, ShipMethod } from "./types";
 
 type ProductRow = {
   id: string;
@@ -13,8 +13,8 @@ type SellerRow = {
   id: string;
   user_id: string | null;
   nickname: string;
-  shipping_fee: number;
-  half_shipping_fee: number;
+  ship_fees: Record<ShipMethod, number>;
+  store_max_count: number;
   free_shipping_over: number | null;
   bundle_min_count: number | null;
   bundle_rate: number | null;
@@ -35,8 +35,7 @@ type ListingRow = {
   status: Listing["status"];
   photos: string[] | null;
   ship_methods: Listing["shipMethods"];
-  ship_fee_normal: number | null;
-  ship_fee_half: number | null;
+  ship_fees: Partial<Record<ShipMethod, number>>;
   is_set: boolean;
   set_franchises: string[];
   set_characters: string[];
@@ -56,8 +55,8 @@ const toSeller = (r: SellerRow): Seller => ({
   id: r.id,
   userId: r.user_id ?? undefined,
   nickname: r.nickname,
-  shippingFee: r.shipping_fee,
-  halfShippingFee: r.half_shipping_fee,
+  shipFees: r.ship_fees,
+  storeMaxCount: r.store_max_count,
   freeShippingOver: r.free_shipping_over ?? undefined,
   bundleDiscount:
     r.bundle_min_count && r.bundle_rate ? { minCount: r.bundle_min_count, rate: Number(r.bundle_rate) } : undefined,
@@ -79,10 +78,7 @@ const toListing = (r: ListingRow): Listing => ({
   status: r.status,
   photos: r.photos ?? [],
   shipMethods: r.ship_methods,
-  shipFees: {
-    ...(r.ship_fee_normal !== null && { normal: r.ship_fee_normal }),
-    ...(r.ship_fee_half !== null && { half: r.ship_fee_half }),
-  },
+  shipFees: r.ship_fees,
   isSet: r.is_set,
   setFranchises: r.set_franchises,
   setCharacters: r.set_characters,

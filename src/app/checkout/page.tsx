@@ -13,7 +13,7 @@ import Link from "next/link";
 import { useAuth } from "@/components/useAuth";
 import { supabase } from "@/lib/supabase";
 import { BUYER_FEE_RATE, type PaymentMethod } from "@/lib/pricing";
-import type { ShipMethod } from "@/lib/types";
+import { STORE_LABEL, type StoreMethod } from "@/lib/types";
 
 const PAYMENTS: { value: PaymentMethod; label: string }[] = [
   {
@@ -29,13 +29,16 @@ const PAYMENTS: { value: PaymentMethod; label: string }[] = [
 export default function CheckoutPage() {
   const { clear } = useCart();
   const router = useRouter();
-  const [ship, setShip] = useState<Record<string, ShipMethod>>({});
+  const { setShip } = useCart();
+  // 편의점 택배면 판매자별로 받을 점포
+  const [pickup, setPickup] = useState<Record<string, string>>({});
   const [payment, setPayment] = useState<PaymentMethod>("safe");
   const [recipient, setRecipient] = useState({ name: "", phone: "", address: "" });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const user = useAuth();
-  const { cart, loading } = useCartSummary({ ship, payment });
+  const { cart, loading } = useCartSummary({ payment });
+  const needsAddress = cart.groups.some((g) => g.shipMethod === "normal");
 
   return (
     <>
@@ -56,12 +59,14 @@ export default function CheckoutPage() {
             inputMode="tel"
             className="h-11 rounded-xl border border-line px-3 text-sm"
           />
-          <input
-            value={recipient.address}
-            onChange={(e) => setRecipient({ ...recipient, address: e.target.value })}
-            placeholder={cart.groups.some((g) => g.shipMethod === "half") ? "주소 (반값택배면 받을 편의점)" : "주소"}
-            className="h-11 rounded-xl border border-line px-3 text-sm"
-          />
+          {needsAddress && (
+            <input
+              value={recipient.address}
+              onChange={(e) => setRecipient({ ...recipient, address: e.target.value })}
+              placeholder="주소"
+              className="h-11 rounded-xl border border-line px-3 text-sm"
+            />
+          )}
         </div>
       </Card>
 
@@ -69,7 +74,17 @@ export default function CheckoutPage() {
         <SellerGroupCard
           key={g.seller.id}
           group={g}
-          onShipChange={(m) => setShip((prev) => ({ ...prev, [g.seller.id]: m }))}
+          onShipChange={(m) => setShip(g.seller.id, m)}
+          footer={
+            g.shipMethod !== "normal" && (
+              <input
+                value={pickup[g.seller.id] ?? ""}
+                onChange={(e) => setPickup({ ...pickup, [g.seller.id]: e.target.value })}
+                placeholder={`받을 ${STORE_LABEL[g.shipMethod as StoreMethod]} 점포 (예: 전주효자점)`}
+                className="mt-3 h-11 w-full rounded-xl border border-line px-3 text-sm"
+              />
+            )
+          }
         />
       ))}
 
@@ -120,7 +135,8 @@ export default function CheckoutPage() {
             cart.groups.length === 0 ||
             !recipient.name.trim() ||
             !recipient.phone.trim() ||
-            !recipient.address.trim()
+            (needsAddress && !recipient.address.trim()) ||
+            cart.groups.some((g) => g.shipMethod !== "normal" && !pickup[g.seller.id]?.trim())
           }
           onClick={async () => {
             setBusy(true);
@@ -134,13 +150,16 @@ export default function CheckoutPage() {
                 p_payment_method: payment,
                 p_name: recipient.name.trim(),
                 p_phone: recipient.phone.trim(),
-                p_address: recipient.address.trim(),
+                p_address: g.shipMethod === "normal" ? recipient.address.trim() : "",
+                p_pickup_store: g.shipMethod === "normal" ? null : pickup[g.seller.id].trim(),
               });
               if (error) {
                 setBusy(false);
                 setError(
                   error.message.includes("own")
                     ? `${g.seller.nickname} 매물은 내 매물이라 살 수 없어요`
+                    : error.message.includes("too many")
+                      ? `${g.seller.nickname} 편의점 택배 개수를 넘었어요`
                     : `${g.seller.nickname} 매물 중에 이미 팔린 게 있어요. 장바구니를 확인해주세요`,
                 );
                 return;

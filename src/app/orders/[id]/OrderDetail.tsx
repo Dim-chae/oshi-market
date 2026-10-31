@@ -112,7 +112,7 @@ export function OrderDetail({ id }: { id: string }) {
             <input
               value={tracking.company}
               onChange={(e) => setTracking({ ...tracking, company: e.target.value })}
-              placeholder={order.ship_method === "half" ? "예: GS 반값택배" : "택배사 (예: CJ대한통운)"}
+              placeholder={order.ship_method === "normal" ? "택배사 (예: CJ대한통운)" : SHIP_METHOD_LABEL[order.ship_method]}
               className="h-11 rounded-xl border border-line px-3 text-sm"
             />
             <input
@@ -155,6 +155,15 @@ export function OrderDetail({ id }: { id: string }) {
             </p>
           )}
           <p className="mt-2 text-xs text-warn">직접 이체는 안전거래 보호를 받을 수 없어요</p>
+        </Card>
+      )}
+
+      {order.pickup_store && (
+        <Card>
+          <h2 className="mb-2 font-display text-[17px]">받을 점포</h2>
+          <p className="text-sm">
+            {SHIP_METHOD_LABEL[order.ship_method]} · {order.pickup_store}
+          </p>
         </Card>
       )}
 

@@ -11,7 +11,7 @@ import { won } from "@/lib/format";
 import { useCartSummary } from "@/components/useCartSummary";
 
 export default function CartPage() {
-  const { remove } = useCart();
+  const { remove, setShip } = useCart();
   // 수수료는 결제 방법 고를 때 보여준다
   const { cart, loading } = useCartSummary({ payment: "direct" });
 
@@ -30,7 +30,12 @@ export default function CartPage() {
       ) : (
         <>
           {cart.groups.map((g) => (
-            <SellerGroupCard key={g.seller.id} group={g} onRemove={remove} />
+            <SellerGroupCard
+              key={g.seller.id}
+              group={g}
+              onRemove={remove}
+              onShipChange={(m) => setShip(g.seller.id, m)}
+            />
           ))}
           <Card className="flex flex-col gap-1.5">
             <PriceRow label="상품·배송비" value={cart.subtotal} strong />

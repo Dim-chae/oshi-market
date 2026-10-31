@@ -35,14 +35,24 @@ export const PACKAGE_LABEL: Record<GoodsType, string> = {
   etc: "포장",
 };
 
-export type ShipMethod = "normal" | "half";
-export const SHIP_METHOD_LABEL: Record<ShipMethod, string> = { normal: "일반택배", half: "반값택배" };
+// 편의점 택배는 같은 체인끼리만 주고받는다
+export type ShipMethod = "normal" | "gs" | "cu" | "seven";
+export const SHIP_METHODS: ShipMethod[] = ["normal", "gs", "cu", "seven"];
+export type StoreMethod = Exclude<ShipMethod, "normal">;
+export const STORE_METHODS: StoreMethod[] = ["gs", "cu", "seven"];
+export const SHIP_METHOD_LABEL: Record<ShipMethod, string> = {
+  normal: "일반택배",
+  gs: "GS25 반값택배",
+  cu: "CU 알뜰택배",
+  seven: "세븐 착한택배",
+};
+export const STORE_LABEL: Record<StoreMethod, string> = { gs: "GS25", cu: "CU", seven: "세븐일레븐" };
 
 export const shipFeeOf = (
   listing: Pick<Listing, "shipFees">,
-  seller: Pick<Seller, "shippingFee" | "halfShippingFee">,
+  seller: Pick<Seller, "shipFees">,
   method: ShipMethod,
-) => listing.shipFees[method] ?? (method === "half" ? seller.halfShippingFee : seller.shippingFee);
+) => listing.shipFees[method] ?? seller.shipFees[method];
 
 export type BodyGrade = "A" | "B" | "C";
 export type BoxGrade = "A" | "B" | "C" | "none";
@@ -79,9 +89,10 @@ export type Seller = {
   // 로그인 계정. 예시 판매자는 없음
   userId?: string;
   nickname: string;
-  // 일반택배
-  shippingFee: number;
-  halfShippingFee: number;
+  // 방법별 기본 택배비
+  shipFees: Record<ShipMethod, number>;
+  // 편의점 택배로 한 번에 보낼 수 있는 최대 개수
+  storeMaxCount: number;
   // 이 금액 이상 담으면 배송비 무료
   freeShippingOver?: number;
   // 같은 판매자 거 minCount개 이상이면 rate만큼 할인
@@ -121,6 +132,7 @@ export type Order = {
   recipient_name: string;
   recipient_phone: string;
   recipient_address: string;
+  pickup_store: string | null;
   tracking_company: string | null;
   tracking_number: string | null;
   created_at: string;

@@ -10,12 +10,14 @@ export function SellerGroupCard({
   group,
   onRemove,
   onShipChange,
+  footer,
 }: {
   group: SellerGroup;
   onRemove?: (listingId: string) => void;
   onShipChange?: (method: ShipMethod) => void;
+  footer?: React.ReactNode;
 }) {
-  const { seller, lines, discount, shippingFee, total, toFreeShipping, shipOptions, shipMethod } = group;
+  const { seller, lines, discount, shippingFee, total, toFreeShipping, shipOptions, shipMethod, storeLimit } = group;
   const bundle = seller.bundleDiscount;
 
   return (
@@ -50,19 +52,20 @@ export function SellerGroupCard({
       <div className="mt-3 flex flex-col gap-1.5 border-t border-line pt-3">
         {discount > 0 && <PriceRow label="묶음 할인" value={`-${won(discount)}`} tone="text-good" />}
         {onShipChange && shipOptions.length > 1 && (
-          <div className="mb-1 flex gap-1.5">
+          <div className="mb-1 grid grid-cols-2 gap-1.5">
             {shipOptions.map((m) => (
               <button
                 key={m}
                 type="button"
                 onClick={() => onShipChange(m)}
-                className={`flex-1 rounded-xl py-2 text-[13px] ${m === shipMethod ? "bg-ink font-bold text-white" : "bg-chip"}`}
+                className={`rounded-xl px-2 py-2 text-[13px] ${m === shipMethod ? "bg-ink font-bold text-white" : "bg-chip"}`}
               >
                 {SHIP_METHOD_LABEL[m]} {won(groupShipFee(seller, lines, m))}
               </button>
             ))}
           </div>
         )}
+        {storeLimit && <p className="text-xs text-warn">편의점 택배는 {storeLimit}개까지예요</p>}
         <PriceRow
           label={`배송비 (${SHIP_METHOD_LABEL[shipMethod]})`}
           value={shippingFee === 0 ? "무료" : shippingFee}
@@ -73,6 +76,7 @@ export function SellerGroupCard({
         )}
         <PriceRow label="이 판매자 합계" value={total} strong />
       </div>
+      {footer}
     </Card>
   );
 }
