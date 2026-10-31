@@ -602,7 +602,7 @@ export function SellForm({
         {/* 택배비는 MY 기본값. 이 매물만 다르게 받을 때만 펼쳐서 고친다 */}
         {editingFees ? (
           <div className="mt-2 grid grid-cols-2 gap-1.5">
-            {shipMethods.map((m) => (
+            {SHIP_METHODS.filter((m) => shipMethods.includes(m)).map((m) => (
               <label key={m} className="flex min-w-0 items-center gap-1 rounded-xl border border-line px-2 text-xs">
                 <span className="shrink-0 text-sub">{SHIP_METHOD_LABEL[m].split(" ")[0]}</span>
                 <input
