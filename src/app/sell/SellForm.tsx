@@ -21,7 +21,7 @@ const BOX_GRADES: { value: BoxGrade; label: string; hint: string }[] = [
   { value: "A", label: "A", hint: "새것 같음" },
   { value: "B", label: "B", hint: "작은 눌림·스크래치" },
   { value: "C", label: "C", hint: "찢어짐·큰 눌림" },
-  { value: "none", label: "없음", hint: "박스·포장 없음" },
+  { value: "none", label: "없음", hint: "처음 포장을 버렸거나 잃어버림" },
 ];
 
 function Choice<T extends string>({
@@ -231,7 +231,8 @@ export function SellForm({
         <p className="mb-2 text-[13px] font-bold">본체</p>
         <Choice options={BODY_GRADES} value={bodyGrade} onChange={setBodyGrade} />
         <p className="mt-1.5 text-xs text-sub">{BODY_GRADES.find((g) => g.value === bodyGrade)?.hint}</p>
-        <p className="mt-4 mb-2 text-[13px] font-bold">박스·포장</p>
+        <p className="mt-4 mb-0.5 text-[13px] font-bold">포장</p>
+        <p className="mb-2 text-xs text-sub">처음 받은 그대로의 포장 기준이에요. 피규어는 박스, 누이·마스코트는 봉투</p>
         <Choice options={BOX_GRADES} value={boxGrade} onChange={setBoxGrade} />
         <p className="mt-1.5 text-xs text-sub">{BOX_GRADES.find((g) => g.value === boxGrade)?.hint}</p>
         <label className="mt-4 flex items-center gap-2 text-sm">
