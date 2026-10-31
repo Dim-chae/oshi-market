@@ -1,6 +1,6 @@
 import { TabBar } from "@/components/TabBar";
 import { TopBar } from "@/components/TopBar";
-import { getAllProducts, getFranchises, getNameSuggestions } from "@/lib/data";
+import { getAllProducts, getFranchises, getNameOptions } from "@/lib/data";
 import { SellForm } from "./SellForm";
 
 export const dynamic = "force-dynamic";
@@ -9,7 +9,7 @@ export default async function SellPage() {
   const [products, franchises, suggestions] = await Promise.all([
     getAllProducts(),
     getFranchises(),
-    getNameSuggestions(),
+    getNameOptions(),
   ]);
   return (
     <>

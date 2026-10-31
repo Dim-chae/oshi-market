@@ -2,10 +2,16 @@ import { Card } from "@/components/Card";
 import { ProductRow } from "@/components/ProductRow";
 import { TabBar } from "@/components/TabBar";
 import { ListingRow } from "@/components/ListingRow";
-import { getFreeListings, searchProducts } from "@/lib/data";
+import { redirect } from "next/navigation";
+import { getFreeListings, resolveName, searchProducts } from "@/lib/data";
 
 export default async function SearchPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const { q = "" } = await searchParams;
+  const named = await resolveName(q);
+  if (named) {
+    const c = named.character ? `&c=${encodeURIComponent(named.character)}` : "";
+    redirect(`/browse?f=${encodeURIComponent(named.franchise)}${c}`);
+  }
   const [results, free] = await Promise.all([searchProducts(q), getFreeListings({ query: q })]);
 
   return (

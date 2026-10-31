@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Card } from "@/components/Card";
+import { NamePicker, type NameOption } from "@/components/NamePicker";
 import { useAuth } from "@/components/useAuth";
 import { uploadListingPhotos } from "@/lib/photos";
 import { supabase } from "@/lib/supabase";
@@ -80,7 +81,7 @@ export function SellForm({
 }: {
   products: Product[];
   franchises: Franchise[];
-  suggestions: { franchises: string[]; characters: Record<string, string[]> };
+  suggestions: { franchises: NameOption[]; characters: Record<string, NameOption[]> };
 }) {
   const user = useAuth();
   const router = useRouter();
@@ -197,37 +198,28 @@ export function SellForm({
       <Card>
         <h2 className="mb-3 font-display text-[17px]">어떤 굿즈예요?</h2>
         <p className="mb-1.5 text-[13px] font-bold">작품</p>
-        <input
-          list="franchise-names"
+        <NamePicker
+          options={suggestions.franchises}
           value={franchise}
-          onChange={(e) => {
-            setFranchise(e.target.value);
+          onChange={(name) => {
+            setFranchise(name);
+            setCharacter("");
             setProductId("");
           }}
-          placeholder="예: 치이카와"
-          className={input}
+          placeholder="예: 치이카와, 먼작귀, ㅊㅇ"
         />
-        <datalist id="franchise-names">
-          {suggestions.franchises.map((n) => (
-            <option key={n} value={n} />
-          ))}
-        </datalist>
-        <p className="mt-3 mb-1.5 text-[13px] font-bold">캐릭터</p>
-        <input
-          list="character-names"
+        <p className="mt-3 mb-1.5 text-[13px] font-bold">
+          캐릭터 <span className="font-normal text-sub">(여럿이면 비워두기)</span>
+        </p>
+        <NamePicker
+          options={suggestions.characters[franchise] ?? []}
           value={character}
-          onChange={(e) => {
-            setCharacter(e.target.value);
+          onChange={(name) => {
+            setCharacter(name);
             setProductId("");
           }}
-          placeholder="예: 우사기 (여럿이면 비워두기)"
-          className={input}
+          placeholder="예: 우사기, 토끼, ㅇㅅ"
         />
-        <datalist id="character-names">
-          {(suggestions.characters[franchise.trim()] ?? []).map((n) => (
-            <option key={n} value={n} />
-          ))}
-        </datalist>
 
         <p className="mt-3 mb-1.5 text-[13px] font-bold">종류</p>
         <div className="flex flex-wrap gap-1.5">

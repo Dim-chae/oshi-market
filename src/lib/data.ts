@@ -212,20 +212,54 @@ export async function getProductsByCharacter(franchise: string, character?: stri
   return summarize(products, listings).sort((a, b) => b.listingCount - a.listingCount);
 }
 
-// 판매 등록 화면 자동완성용: 지금까지 나온 작품명·캐릭터명
-export async function getNameSuggestions(): Promise<{ franchises: string[]; characters: Record<string, string[]> }> {
-  const [franchises, rows] = await Promise.all([
-    getFranchises(),
+type NameOption = { name: string; aliases: string[] };
+
+// 판매 등록 화면에서 고를 작품·캐릭터 목록. 판매자가 직접 쓴 이름도 함께
+export async function getNameOptions(): Promise<{
+  franchises: NameOption[];
+  characters: Record<string, NameOption[]>;
+}> {
+  const [franchiseRows, characterRows, listingRows] = await Promise.all([
+    supabase.from("franchises").select("id, name, aliases").then((res) =>
+      check<{ id: string; name: string; aliases: string[] }[]>(res),
+    ),
+    supabase.from("characters").select("franchise_id, name, aliases").order("id").then((res) =>
+      check<{ franchise_id: string; name: string; aliases: string[] }[]>(res),
+    ),
     supabase.from("listings").select("franchise_name, character").then((res) =>
       check<{ franchise_name: string; character: string | null }[]>(res),
     ),
   ]);
-  const characters: Record<string, string[]> = {};
-  for (const r of rows) {
-    if (!r.character) continue;
-    const list = (characters[r.franchise_name] ??= []);
-    if (!list.includes(r.character)) list.push(r.character);
+  const nameById = new Map(franchiseRows.map((f) => [f.id, f.name]));
+  const franchises: NameOption[] = franchiseRows.map(({ name, aliases }) => ({ name, aliases }));
+  const characters: Record<string, NameOption[]> = {};
+  for (const c of characterRows) {
+    (characters[nameById.get(c.franchise_id)!] ??= []).push({ name: c.name, aliases: c.aliases });
   }
-  const names = [...new Set([...franchises.map((f) => f.name), ...rows.map((r) => r.franchise_name)])];
-  return { franchises: names, characters };
+  for (const r of listingRows) {
+    if (!franchises.some((f) => f.name === r.franchise_name)) franchises.push({ name: r.franchise_name, aliases: [] });
+    const list = (characters[r.franchise_name] ??= []);
+    if (r.character && !list.some((c) => c.name === r.character)) list.push({ name: r.character, aliases: [] });
+  }
+  return { franchises, characters };
+}
+
+// 검색어가 작품·캐릭터 이름이나 별명과 같으면 그 작품·캐릭터로 (예: 먼작귀 → 치이카와, 토끼 → 우사기)
+export async function resolveName(query: string): Promise<{ franchise: string; character?: string } | undefined> {
+  const q = query.trim().toLowerCase().replace(/\s+/g, "");
+  if (!q) return undefined;
+  const same = (names: string[]) => names.some((n) => n.toLowerCase().replace(/\s+/g, "") === q);
+  const [franchiseRows, characterRows] = await Promise.all([
+    supabase.from("franchises").select("id, name, aliases").then((res) =>
+      check<{ id: string; name: string; aliases: string[] }[]>(res),
+    ),
+    supabase.from("characters").select("franchise_id, name, aliases").then((res) =>
+      check<{ franchise_id: string; name: string; aliases: string[] }[]>(res),
+    ),
+  ]);
+  const franchise = franchiseRows.find((f) => same([f.name, ...f.aliases]));
+  if (franchise) return { franchise: franchise.name };
+  const character = characterRows.find((c) => same([c.name, ...c.aliases]));
+  if (!character) return undefined;
+  return { franchise: franchiseRows.find((f) => f.id === character.franchise_id)!.name, character: character.name };
 }
