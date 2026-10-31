@@ -17,11 +17,18 @@ const BODY_GRADES: { value: BodyGrade; hint: string }[] = [
   { value: "C", hint: "눈에 띄는 흠·파손" },
 ];
 
-const BOX_GRADES: { value: BoxGrade; label: string; hint: string }[] = [
-  { value: "A", label: "A", hint: "새것 같음" },
-  { value: "B", label: "B", hint: "작은 눌림·스크래치" },
-  { value: "C", label: "C", hint: "찢어짐·큰 눌림" },
-  { value: "none", label: "없음", hint: "처음 포장을 버렸거나 잃어버림" },
+const BOX_GRADES: { value: Exclude<BoxGrade, "none">; hint: string }[] = [
+  { value: "A", hint: "새것 같음" },
+  { value: "B", hint: "작은 눌림·구김·스크래치" },
+  { value: "C", hint: "찢어짐·큰 눌림" },
+];
+
+// 미개봉이면 본체는 묻지 않는다
+type PackState = "sealed" | "opened" | "none";
+const PACK_STATES: { value: PackState; label: string }[] = [
+  { value: "sealed", label: "미개봉" },
+  { value: "opened", label: "개봉, 포장 있음" },
+  { value: "none", label: "포장 없음" },
 ];
 
 function Choice<T extends string>({
@@ -68,8 +75,10 @@ export function SellForm({
   const [productId, setProductId] = useState("");
   const [title, setTitle] = useState("");
   const [bodyGrade, setBodyGrade] = useState<BodyGrade>("A");
-  const [boxGrade, setBoxGrade] = useState<BoxGrade>("A");
-  const [sealed, setSealed] = useState(false);
+  const [packState, setPackState] = useState<PackState>("sealed");
+  const [packGrade, setPackGrade] = useState<Exclude<BoxGrade, "none">>("A");
+  const sealed = packState === "sealed";
+  const boxGrade: BoxGrade = packState === "none" ? "none" : packGrade;
   const [price, setPrice] = useState("");
   const [memo, setMemo] = useState("");
   const [photos, setPhotos] = useState<{ file: File; preview: string }[]>([]);
@@ -83,7 +92,7 @@ export function SellForm({
       (!character.trim() || p.character === character.trim()),
   );
   const isFree = productId === "free" || candidates.length === 0;
-  const needsDefectPhoto = bodyGrade !== "A" || boxGrade === "B" || boxGrade === "C";
+  const needsDefectPhoto = (!sealed && bodyGrade !== "A") || boxGrade === "B" || boxGrade === "C";
   const canSubmit =
     franchise.trim() &&
     (isFree ? title.trim() : candidates.some((p) => p.id === productId)) &&
@@ -120,8 +129,8 @@ export function SellForm({
         franchise_name: franchise.trim(),
         character: (product?.character ?? character.trim()) || null,
         price: Number(price),
-        body_grade: bodyGrade,
         box_grade: boxGrade,
+        body_grade: sealed ? "A" : bodyGrade,
         sealed,
         memo: memo.trim() || null,
         photos: photoUrls,
@@ -228,17 +237,22 @@ export function SellForm({
 
       <Card>
         <h2 className="mb-3 font-display text-[17px]">상태 등급</h2>
-        <p className="mb-2 text-[13px] font-bold">본체</p>
-        <Choice options={BODY_GRADES} value={bodyGrade} onChange={setBodyGrade} />
-        <p className="mt-1.5 text-xs text-sub">{BODY_GRADES.find((g) => g.value === bodyGrade)?.hint}</p>
-        <p className="mt-4 mb-0.5 text-[13px] font-bold">포장</p>
-        <p className="mb-2 text-xs text-sub">처음 받은 그대로의 포장 기준이에요. 피규어는 박스, 누이·마스코트는 봉투</p>
-        <Choice options={BOX_GRADES} value={boxGrade} onChange={setBoxGrade} />
-        <p className="mt-1.5 text-xs text-sub">{BOX_GRADES.find((g) => g.value === boxGrade)?.hint}</p>
-        <label className="mt-4 flex items-center gap-2 text-sm">
-          <input type="checkbox" checked={sealed} onChange={(e) => setSealed(e.target.checked)} />
-          미개봉
-        </label>
+        <Choice options={PACK_STATES} value={packState} onChange={setPackState} />
+        <p className="mt-1.5 text-xs text-sub">처음 받은 포장 기준이에요. 피규어는 박스, 누이·마스코트는 봉투</p>
+        {packState !== "none" && (
+          <>
+            <p className="mt-4 mb-2 text-[13px] font-bold">포장 상태</p>
+            <Choice options={BOX_GRADES} value={packGrade} onChange={setPackGrade} />
+            <p className="mt-1.5 text-xs text-sub">{BOX_GRADES.find((g) => g.value === packGrade)?.hint}</p>
+          </>
+        )}
+        {!sealed && (
+          <>
+            <p className="mt-4 mb-2 text-[13px] font-bold">본체 상태</p>
+            <Choice options={BODY_GRADES} value={bodyGrade} onChange={setBodyGrade} />
+            <p className="mt-1.5 text-xs text-sub">{BODY_GRADES.find((g) => g.value === bodyGrade)?.hint}</p>
+          </>
+        )}
       </Card>
 
       <Card>

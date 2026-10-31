@@ -25,7 +25,7 @@ export function SellerGroupCard({ group, onRemove }: { group: SellerGroup; onRem
             <Thumb src={listing.photos[0]} type={product?.type} className="size-11 shrink-0 rounded-xl" />
             <div className="flex grow flex-col gap-1">
               <span className="text-sm">{listingName(listing, product)}</span>
-              <GradeChips bodyGrade={listing.bodyGrade} boxGrade={listing.boxGrade} />
+              <GradeChips bodyGrade={listing.bodyGrade} boxGrade={listing.boxGrade} sealed={listing.sealed} />
             </div>
             <div className="flex flex-col items-end gap-1">
               <span className="text-sm">{won(listing.price)}</span>

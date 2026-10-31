@@ -21,12 +21,11 @@ export function GradeChips({
 }) {
   return (
     <div className="flex flex-wrap gap-1">
-      <Chip label={`본체 ${bodyGrade}`} tone={TONE[bodyGrade]} />
+      {sealed ? <Chip label="미개봉" tone={TONE.A} /> : <Chip label={`본체 ${bodyGrade}`} tone={TONE[bodyGrade]} />}
       <Chip
         label={boxGrade === "none" ? "포장 없음" : `포장 ${boxGrade}`}
         tone={boxGrade === "none" ? "bg-chip text-sub" : TONE[boxGrade]}
       />
-      {sealed && <Chip label="미개봉" tone="bg-chip text-sub" />}
     </div>
   );
 }

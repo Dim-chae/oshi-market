@@ -37,7 +37,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
             <Link key={l.id} href={`/listings/${l.id}`} className="flex items-center gap-2.5 rounded-2xl border border-line p-3">
               <Thumb src={l.photos[0]} type={product.type} className="size-12 shrink-0 rounded-xl" />
               <div className="flex grow flex-col gap-1">
-                <GradeChips bodyGrade={l.bodyGrade} boxGrade={l.boxGrade} />
+                <GradeChips bodyGrade={l.bodyGrade} boxGrade={l.boxGrade} sealed={l.sealed} />
                 <span className="text-[13px] text-sub">{seller.nickname}</span>
               </div>
               <span className="text-[15px] font-bold">{won(l.price)}</span>
