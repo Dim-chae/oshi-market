@@ -197,7 +197,7 @@ export function SellForm({
     <form onSubmit={submit} className="pb-4">
       <Card>
         <h2 className="mb-3 font-display text-[17px]">어떤 굿즈예요?</h2>
-        <p className="mb-1.5 text-[13px] font-bold">작품</p>
+        <p className="mb-1.5 text-[13px] font-bold">장르</p>
         <NamePicker
           options={suggestions.franchises}
           value={franchise}

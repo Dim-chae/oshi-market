@@ -20,7 +20,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         <input
           name="q"
           defaultValue={q}
-          placeholder="작품, 캐릭터, 상품 이름"
+          placeholder="장르, 캐릭터, 상품 이름"
           className="h-10 grow rounded-xl bg-bg px-3 text-sm outline-none"
         />
         <button className="h-10 rounded-xl bg-ink px-4 text-sm font-bold text-white">검색</button>

@@ -23,12 +23,12 @@ export default async function Home() {
           지금은 미리 보기 중이에요. 올라온 매물은 예시라 실제로 살 수 없어요
         </p>
         <Link href="/search" className="flex h-12 items-center rounded-2xl bg-bg px-4 text-sm text-sub">
-          작품, 캐릭터, 상품 이름
+          장르, 캐릭터, 상품 이름
         </Link>
       </div>
 
       <Card>
-        <h2 className="mb-3 font-display text-[17px]">작품별로 보기</h2>
+        <h2 className="mb-3 font-display text-[17px]">장르별로 보기</h2>
         <div className="flex flex-wrap gap-2">
           {franchises.map((f) => (
             <Link key={f.id} href={`/browse?f=${encodeURIComponent(f.name)}`} className="rounded-full bg-accent-soft px-3 py-2 text-[13px] font-bold text-accent">
