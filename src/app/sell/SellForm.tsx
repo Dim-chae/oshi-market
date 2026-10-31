@@ -4,8 +4,9 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Card } from "@/components/Card";
-import { NamePicker, type NameOption } from "@/components/NamePicker";
+import { NamePicker, SuggestInput, type NameOption } from "@/components/NamePicker";
 import { useAuth } from "@/components/useAuth";
+import type { TitleOption } from "@/lib/data";
 import { uploadListingPhotos } from "@/lib/photos";
 import { supabase } from "@/lib/supabase";
 import {
@@ -126,6 +127,7 @@ export function SellForm({
   suggestions: {
     franchises: NameOption[];
     characters: Record<string, NameOption[]>;
+    titles: TitleOption[];
   };
   // 있으면 수정 모드
   initial?: Listing;
@@ -422,12 +424,22 @@ export function SellForm({
             {isFree && (
               <>
                 <p className="mt-4 mb-1.5 text-[13px] font-bold">상품 이름</p>
-                <input
+                <SuggestInput
+                  suggestions={suggestions.titles
+                    .filter(
+                      (t) =>
+                        t.franchise === franchise &&
+                        t.goodsType === goodsType &&
+                        (!character || !t.character || t.character === character),
+                    )
+                    .map((t) => t.title)}
                   value={title}
-                  onChange={(e) => setTitle(e.target.value)}
+                  onChange={setTitle}
                   placeholder="예: 우사기 쿠지 A상 인형"
-                  className={input}
                 />
+                <p className="mt-1.5 text-xs text-sub">
+                  다른 사람이 쓴 이름이 뜨면 그걸 골라주세요. 같은 상품끼리 모여요
+                </p>
               </>
             )}
           </>

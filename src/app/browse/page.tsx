@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Card } from "@/components/Card";
+import { FreeListings } from "@/components/FreeListings";
 import { ListingRow } from "@/components/ListingRow";
 import { ProductRow } from "@/components/ProductRow";
 import { TabBar } from "@/components/TabBar";
@@ -48,9 +49,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
       {free.length > 0 && (
         <Card>
           <p className="mb-1 text-xs text-sub">그 밖의 매물</p>
-          {free.map(({ listing }) => (
-            <ListingRow key={listing.id} listing={listing} />
-          ))}
+          <FreeListings listings={free.map((x) => x.listing)} />
         </Card>
       )}
 

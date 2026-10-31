@@ -1,7 +1,7 @@
 import { Card } from "@/components/Card";
 import { ProductRow } from "@/components/ProductRow";
 import { TabBar } from "@/components/TabBar";
-import { ListingRow } from "@/components/ListingRow";
+import { FreeListings } from "@/components/FreeListings";
 import { redirect } from "next/navigation";
 import { getFreeListings, resolveName, searchProducts } from "@/lib/data";
 
@@ -38,9 +38,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
       {free.length > 0 && (
         <Card>
           <p className="mb-1 text-xs text-sub">이런 매물도 있어요</p>
-          {free.map(({ listing }) => (
-            <ListingRow key={listing.id} listing={listing} />
-          ))}
+          <FreeListings listings={free.map((x) => x.listing)} />
         </Card>
       )}
 

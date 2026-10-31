@@ -250,9 +250,13 @@ export async function getProductsByCharacter(franchise: string, character?: stri
 type NameOption = { name: string; aliases: string[] };
 
 // 판매 등록 화면에서 고를 작품·캐릭터 목록. 판매자가 직접 쓴 이름도 함께
+export type TitleOption = { title: string; franchise: string; character: string | null; goodsType: Listing["goodsType"] };
+
 export async function getNameOptions(): Promise<{
   franchises: NameOption[];
   characters: Record<string, NameOption[]>;
+  // 다른 판매자가 직접 쓴 상품 이름. 같은 이름으로 모이게 자동완성에 쓴다
+  titles: TitleOption[];
 }> {
   const [franchiseRows, characterRows, listingRows] = await Promise.all([
     supabase.from("franchises").select("id, name, aliases").then((res) =>
@@ -261,10 +265,28 @@ export async function getNameOptions(): Promise<{
     supabase.from("characters").select("franchise_id, name, aliases").order("id").then((res) =>
       check<{ franchise_id: string; name: string; aliases: string[] }[]>(res),
     ),
-    supabase.from("listings").select("franchise_name, character").then((res) =>
-      check<{ franchise_name: string; character: string | null }[]>(res),
-    ),
+    supabase
+      .from("listings")
+      .select("franchise_name, character, title, goods_type, is_set, product_id")
+      .then((res) =>
+        check<
+          {
+            franchise_name: string;
+            character: string | null;
+            title: string | null;
+            goods_type: Listing["goodsType"];
+            is_set: boolean;
+            product_id: string | null;
+          }[]
+        >(res),
+      ),
   ]);
+  const titles: TitleOption[] = [];
+  for (const r of listingRows) {
+    if (!r.title || r.is_set || r.product_id) continue;
+    if (titles.some((t) => t.title === r.title && t.franchise === r.franchise_name)) continue;
+    titles.push({ title: r.title, franchise: r.franchise_name, character: r.character, goodsType: r.goods_type });
+  }
   const nameById = new Map(franchiseRows.map((f) => [f.id, f.name]));
   const franchises: NameOption[] = franchiseRows.map(({ name, aliases }) => ({ name, aliases }));
   const characters: Record<string, NameOption[]> = {};
@@ -276,7 +298,7 @@ export async function getNameOptions(): Promise<{
     const list = (characters[r.franchise_name] ??= []);
     if (r.character && !list.some((c) => c.name === r.character)) list.push({ name: r.character, aliases: [] });
   }
-  return { franchises, characters };
+  return { franchises, characters, titles };
 }
 
 // 검색어가 작품·캐릭터 이름이나 별명과 같으면 그 작품·캐릭터로 (예: 먼작귀 → 치이카와, 토끼 → 우사기)
@@ -307,4 +329,19 @@ export async function getSellerActiveCount(sellerId: string): Promise<number> {
     .eq("status", "active");
   if (error) throw new Error(error.message);
   return count ?? 0;
+}
+
+// 같은 장르에서 같은 이름으로 올라온 자유 매물, 싼 순
+export async function getListingsByTitle(franchise: string, title: string) {
+  return check<ListingJoinRow[]>(
+    await supabase
+      .from("listings")
+      .select("*, products(*), sellers(*)")
+      .eq("franchise_name", franchise)
+      .eq("title", title)
+      .is("product_id", null)
+      .eq("is_set", false)
+      .eq("status", "active")
+      .order("price"),
+  ).map(toLine);
 }

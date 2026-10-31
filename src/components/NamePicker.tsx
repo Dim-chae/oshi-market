@@ -93,3 +93,53 @@ export function NamePicker({
     </div>
   );
 }
+
+// 자유롭게 쓰되, 비슷한 기존 이름이 아래에 뜨면 눌러서 그대로 쓰는 칸
+export function SuggestInput({
+  suggestions,
+  value,
+  onChange,
+  placeholder,
+}: {
+  suggestions: string[];
+  value: string;
+  onChange: (value: string) => void;
+  placeholder: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const q = value.trim();
+  const matches = q ? suggestions.filter((s) => s !== q && hangulIncludes(s, q)).slice(0, MAX_SHOWN) : [];
+
+  return (
+    <div className="relative">
+      <input
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        onFocus={() => setOpen(true)}
+        onBlur={() => setTimeout(() => setOpen(false), 150)}
+        placeholder={placeholder}
+        className="h-11 w-full rounded-xl border border-line bg-card px-3 text-sm"
+      />
+      {open && matches.length > 0 && (
+        <ul className="absolute z-20 mt-1 w-full rounded-xl border border-line bg-card py-1 shadow-lg">
+          <li className="px-3 pt-1 pb-0.5 text-[11px] text-sub">이미 올라온 이름</li>
+          {matches.map((s) => (
+            <li key={s}>
+              <button
+                type="button"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => {
+                  onChange(s);
+                  setOpen(false);
+                }}
+                className="w-full px-3 py-2.5 text-left text-sm hover:bg-chip"
+              >
+                {s}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}

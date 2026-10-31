@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Card } from "@/components/Card";
 import { Thumb } from "@/components/Thumb";
 import { TabBar } from "@/components/TabBar";
-import { ListingRow } from "@/components/ListingRow";
+import { FreeListings } from "@/components/FreeListings";
 import { getFranchises, getFreeListings, getRecentProducts } from "@/lib/data";
 import { won } from "@/lib/format";
 
@@ -52,9 +52,7 @@ export default async function Home() {
         </div>
         {free.length > 0 && (
           <div className="mt-3">
-            {free.map(({ listing }) => (
-              <ListingRow key={listing.id} listing={listing} />
-            ))}
+            <FreeListings listings={free.map((x) => x.listing)} />
           </div>
         )}
       </Card>
