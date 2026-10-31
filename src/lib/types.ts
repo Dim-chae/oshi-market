@@ -25,6 +25,16 @@ export type Product = {
   character?: string;
 };
 
+// 처음 받은 포장을 종류별로 부르는 이름
+export const PACKAGE_LABEL: Record<GoodsType, string> = {
+  plush: "봉투",
+  mascot: "봉투",
+  figure: "박스",
+  acrylic: "포장",
+  badge: "포장",
+  etc: "포장",
+};
+
 export type BodyGrade = "A" | "B" | "C";
 export type BoxGrade = "A" | "B" | "C" | "none";
 
@@ -35,6 +45,7 @@ export type Listing = {
   title?: string;
   franchiseName: string;
   character?: string;
+  goodsType: GoodsType;
   sellerId: string;
   price: number;
   bodyGrade: BodyGrade;

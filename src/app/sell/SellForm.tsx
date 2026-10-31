@@ -7,7 +7,15 @@ import { Card } from "@/components/Card";
 import { useAuth } from "@/components/useAuth";
 import { uploadListingPhotos } from "@/lib/photos";
 import { supabase } from "@/lib/supabase";
-import type { BodyGrade, BoxGrade, Franchise, Product } from "@/lib/types";
+import {
+  GOODS_TYPE_LABEL,
+  PACKAGE_LABEL,
+  type BodyGrade,
+  type BoxGrade,
+  type Franchise,
+  type GoodsType,
+  type Product,
+} from "@/lib/types";
 
 const MAX_PHOTOS = 8;
 
@@ -25,11 +33,18 @@ const BOX_GRADES: { value: Exclude<BoxGrade, "none">; hint: string }[] = [
 
 // 미개봉이면 본체는 묻지 않는다
 type PackState = "sealed" | "opened" | "none";
-const PACK_STATES: { value: PackState; label: string }[] = [
+const packStates = (pack: string): { value: PackState; label: string }[] => [
   { value: "sealed", label: "미개봉" },
-  { value: "opened", label: "개봉, 포장 있음" },
-  { value: "none", label: "포장 없음" },
+  { value: "opened", label: `개봉, ${pack} 있음` },
+  { value: "none", label: `${pack} 없음` },
 ];
+
+const GOODS_TYPES = (Object.keys(GOODS_TYPE_LABEL) as GoodsType[]).map(
+  (value) => ({
+    value,
+    label: GOODS_TYPE_LABEL[value],
+  }),
+);
 
 function Choice<T extends string>({
   options,
@@ -71,6 +86,7 @@ export function SellForm({
   const router = useRouter();
   const [franchise, setFranchise] = useState(franchises[0]?.name ?? "");
   const [character, setCharacter] = useState("");
+  const [goodsType, setGoodsType] = useState<GoodsType>("plush");
   // "" = 아직 안 고름, "free" = 목록에 없어서 제목 직접 입력
   const [productId, setProductId] = useState("");
   const [title, setTitle] = useState("");
@@ -89,10 +105,13 @@ export function SellForm({
   const candidates = products.filter(
     (p) =>
       p.franchiseId === franchiseIdByName.get(franchise.trim()) &&
+      p.type === goodsType &&
       (!character.trim() || p.character === character.trim()),
   );
+  const pack = PACKAGE_LABEL[goodsType];
   const isFree = productId === "free" || candidates.length === 0;
-  const needsDefectPhoto = (!sealed && bodyGrade !== "A") || boxGrade === "B" || boxGrade === "C";
+  const needsDefectPhoto =
+    (!sealed && bodyGrade !== "A") || boxGrade === "B" || boxGrade === "C";
   const canSubmit =
     franchise.trim() &&
     (isFree ? title.trim() : candidates.some((p) => p.id === productId)) &&
@@ -101,7 +120,10 @@ export function SellForm({
 
   function addPhotos(files: FileList | null) {
     if (!files) return;
-    const added = [...files].map((file) => ({ file, preview: URL.createObjectURL(file) }));
+    const added = [...files].map((file) => ({
+      file,
+      preview: URL.createObjectURL(file),
+    }));
     setPhotos((prev) => [...prev, ...added].slice(0, MAX_PHOTOS));
   }
 
@@ -110,16 +132,25 @@ export function SellForm({
     if (!user) return;
     setBusy(true);
     setError("");
-    const { data: seller } = await supabase.from("sellers").select("id").eq("user_id", user.id).single();
+    const { data: seller } = await supabase
+      .from("sellers")
+      .select("id")
+      .eq("user_id", user.id)
+      .single();
     let photoUrls: string[];
     try {
-      photoUrls = await uploadListingPhotos(user.id, photos.map((p) => p.file));
+      photoUrls = await uploadListingPhotos(
+        user.id,
+        photos.map((p) => p.file),
+      );
     } catch {
       setBusy(false);
       setError("사진을 올리지 못했어요. 잠시 뒤 다시 해주세요");
       return;
     }
-    const product = isFree ? undefined : products.find((p) => p.id === productId);
+    const product = isFree
+      ? undefined
+      : products.find((p) => p.id === productId);
     const { data, error } = await supabase
       .from("listings")
       .insert({
@@ -128,6 +159,7 @@ export function SellForm({
         title: product ? null : title.trim(),
         franchise_name: franchise.trim(),
         character: (product?.character ?? character.trim()) || null,
+        goods_type: goodsType,
         price: Number(price),
         box_grade: boxGrade,
         body_grade: sealed ? "A" : bodyGrade,
@@ -147,14 +179,18 @@ export function SellForm({
     return (
       <Card className="text-center">
         <p className="mb-3 text-sm">판매하려면 로그인이 필요해요</p>
-        <Link href="/login?next=/sell" className="inline-block rounded-2xl bg-accent px-6 py-3 font-bold text-white">
+        <Link
+          href="/login?next=/sell"
+          className="inline-block rounded-2xl bg-accent px-6 py-3 font-bold text-white"
+        >
           로그인하기
         </Link>
       </Card>
     );
   }
 
-  const input = "h-11 w-full rounded-xl border border-line bg-card px-3 text-sm";
+  const input =
+    "h-11 w-full rounded-xl border border-line bg-card px-3 text-sm";
 
   return (
     <form onSubmit={submit} className="pb-4">
@@ -193,6 +229,27 @@ export function SellForm({
           ))}
         </datalist>
 
+        <p className="mt-3 mb-1.5 text-[13px] font-bold">종류</p>
+        <div className="flex flex-wrap gap-1.5">
+          {GOODS_TYPES.map((t) => (
+            <button
+              key={t.value}
+              type="button"
+              onClick={() => {
+                setGoodsType(t.value);
+                setProductId("");
+              }}
+              className={`rounded-full px-3.5 py-2 text-sm ${
+                t.value === goodsType
+                  ? "bg-accent font-bold text-white"
+                  : "bg-chip"
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+
         {candidates.length > 0 && (
           <>
             <p className="mt-4 mb-1.5 text-[13px] font-bold">이 중에 있나요?</p>
@@ -203,7 +260,9 @@ export function SellForm({
                   type="button"
                   onClick={() => setProductId(p.id)}
                   className={`rounded-xl px-3 py-2.5 text-left text-sm ${
-                    p.id === productId ? "bg-accent font-bold text-white" : "bg-chip"
+                    p.id === productId
+                      ? "bg-accent font-bold text-white"
+                      : "bg-chip"
                   }`}
                 >
                   {p.name}
@@ -213,7 +272,9 @@ export function SellForm({
                 type="button"
                 onClick={() => setProductId("free")}
                 className={`rounded-xl px-3 py-2.5 text-left text-sm ${
-                  productId === "free" ? "bg-accent font-bold text-white" : "bg-chip text-sub"
+                  productId === "free"
+                    ? "bg-accent font-bold text-white"
+                    : "bg-chip text-sub"
                 }`}
               >
                 목록에 없어요
@@ -237,20 +298,35 @@ export function SellForm({
 
       <Card>
         <h2 className="mb-3 font-display text-[17px]">상태 등급</h2>
-        <Choice options={PACK_STATES} value={packState} onChange={setPackState} />
-        <p className="mt-1.5 text-xs text-sub">처음 받은 포장 기준이에요. 피규어는 박스, 누이·마스코트는 봉투</p>
+        <Choice
+          options={packStates(pack)}
+          value={packState}
+          onChange={setPackState}
+        />
         {packState !== "none" && (
           <>
-            <p className="mt-4 mb-2 text-[13px] font-bold">포장 상태</p>
-            <Choice options={BOX_GRADES} value={packGrade} onChange={setPackGrade} />
-            <p className="mt-1.5 text-xs text-sub">{BOX_GRADES.find((g) => g.value === packGrade)?.hint}</p>
+            <p className="mt-4 mb-2 text-[13px] font-bold">{pack} 상태</p>
+            <Choice
+              options={BOX_GRADES}
+              value={packGrade}
+              onChange={setPackGrade}
+            />
+            <p className="mt-1.5 text-xs text-sub">
+              {BOX_GRADES.find((g) => g.value === packGrade)?.hint}
+            </p>
           </>
         )}
         {!sealed && (
           <>
             <p className="mt-4 mb-2 text-[13px] font-bold">본체 상태</p>
-            <Choice options={BODY_GRADES} value={bodyGrade} onChange={setBodyGrade} />
-            <p className="mt-1.5 text-xs text-sub">{BODY_GRADES.find((g) => g.value === bodyGrade)?.hint}</p>
+            <Choice
+              options={BODY_GRADES}
+              value={bodyGrade}
+              onChange={setBodyGrade}
+            />
+            <p className="mt-1.5 text-xs text-sub">
+              {BODY_GRADES.find((g) => g.value === bodyGrade)?.hint}
+            </p>
           </>
         )}
       </Card>
@@ -261,9 +337,15 @@ export function SellForm({
           {photos.map((p, i) => (
             <div key={p.preview} className="relative size-[72px]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={p.preview} alt="" className="size-full rounded-xl object-cover" />
+              <img
+                src={p.preview}
+                alt=""
+                className="size-full rounded-xl object-cover"
+              />
               {i === 0 && (
-                <span className="absolute bottom-1 left-1 rounded-md bg-ink/70 px-1 text-[10px] text-white">대표</span>
+                <span className="absolute bottom-1 left-1 rounded-md bg-ink/70 px-1 text-[10px] text-white">
+                  대표
+                </span>
               )}
               <button
                 type="button"
@@ -295,7 +377,8 @@ export function SellForm({
           )}
         </div>
         <p className="mt-2 text-xs text-sub">
-          앞·뒤·전체 사진은 꼭 올려주세요{needsDefectPhoto && ". 하자가 보이는 사진도 한 장 필요해요"}
+          앞·뒤·전체 사진은 꼭 올려주세요
+          {needsDefectPhoto && ". 하자가 보이는 사진도 한 장 필요해요"}
         </p>
       </Card>
 
@@ -324,8 +407,12 @@ export function SellForm({
         >
           등록하기
         </button>
-        {busy && <p className="mt-2 text-center text-xs text-sub">사진 올리는 중…</p>}
-        {error && <p className="mt-2 text-center text-xs text-accent">{error}</p>}
+        {busy && (
+          <p className="mt-2 text-center text-xs text-sub">사진 올리는 중…</p>
+        )}
+        {error && (
+          <p className="mt-2 text-center text-xs text-accent">{error}</p>
+        )}
       </div>
     </form>
   );

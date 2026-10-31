@@ -8,10 +8,10 @@ import type { Listing } from "@/lib/types";
 export function ListingRow({ listing }: { listing: Listing }) {
   return (
     <Link href={`/listings/${listing.id}`} className="flex items-center gap-3 border-b border-chip py-3 last:border-b-0">
-      <Thumb src={listing.photos[0]} className="size-16 shrink-0 rounded-xl" />
+      <Thumb src={listing.photos[0]} type={listing.goodsType} className="size-16 shrink-0 rounded-xl" />
       <div className="flex min-w-0 grow flex-col gap-1">
         <span className="truncate text-sm">{listing.title}</span>
-        <GradeChips bodyGrade={listing.bodyGrade} boxGrade={listing.boxGrade} sealed={listing.sealed} />
+        <GradeChips listing={listing} />
       </div>
       <span className="shrink-0 text-[15px] font-bold">{won(listing.price)}</span>
     </Link>

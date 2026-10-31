@@ -23,6 +23,7 @@ type ListingRow = {
   title: string | null;
   franchise_name: string;
   character: string | null;
+  goods_type: Listing["goodsType"];
   seller_id: string;
   price: number;
   body_grade: Listing["bodyGrade"];
@@ -58,6 +59,7 @@ const toListing = (r: ListingRow): Listing => ({
   title: r.title ?? undefined,
   franchiseName: r.franchise_name,
   character: r.character ?? undefined,
+  goodsType: r.goods_type,
   sellerId: r.seller_id,
   price: r.price,
   bodyGrade: r.body_grade,

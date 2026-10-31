@@ -32,7 +32,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
         </span>
         <span className="font-display text-xl">{listingName(listing, product)}</span>
         <span className="text-[22px] font-bold">{won(listing.price)}</span>
-        <GradeChips bodyGrade={listing.bodyGrade} boxGrade={listing.boxGrade} sealed={listing.sealed} />
+        <GradeChips listing={listing} />
       </div>
 
       {listing.memo && (
