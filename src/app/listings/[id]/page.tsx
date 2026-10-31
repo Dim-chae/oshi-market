@@ -30,7 +30,9 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
 
       <div className="flex flex-col gap-2.5 bg-card px-4 py-5">
         <span className="text-[13px] text-sub">
-          {[listing.franchiseName, listing.character].filter(Boolean).join(" · ")}
+          {listing.isSet
+            ? `세트 · ${[...listing.setFranchises, ...listing.setCharacters].join(" · ")}`
+            : [listing.franchiseName, listing.character].filter(Boolean).join(" · ")}
         </span>
         <span className="font-display text-xl">{listingName(listing, product)}</span>
         <span className="text-[22px] font-bold">{won(listing.price)}</span>

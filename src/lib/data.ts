@@ -35,6 +35,9 @@ type ListingRow = {
   status: Listing["status"];
   photos: string[] | null;
   ship_methods: Listing["shipMethods"];
+  is_set: boolean;
+  set_franchises: string[];
+  set_characters: string[];
   created_at: string;
 };
 
@@ -74,6 +77,9 @@ const toListing = (r: ListingRow): Listing => ({
   status: r.status,
   photos: r.photos ?? [],
   shipMethods: r.ship_methods,
+  isSet: r.is_set,
+  setFranchises: r.set_franchises,
+  setCharacters: r.set_characters,
   createdAt: r.created_at,
 });
 
@@ -192,8 +198,22 @@ export async function getFreeListings({ query = "", franchise, character, limit 
     .order("created_at", { ascending: false })
     .limit(limit);
   if (query.trim()) q = q.or(`title.ilike.%${query.trim()}%,character.ilike.%${query.trim()}%`);
-  if (franchise) q = q.eq("franchise_name", franchise);
+  // 장르로 모아 볼 땐 세트는 getSetListings로 따로
+  if (franchise) q = q.eq("franchise_name", franchise).eq("is_set", false);
   if (character) q = q.eq("character", character);
+  return check<ListingJoinRow[]>(await q).map(toLine);
+}
+
+// 이 장르(·캐릭터)가 들어 있는 세트 매물
+export async function getSetListings(franchise: string, character?: string) {
+  let q = supabase
+    .from("listings")
+    .select("*, products(*), sellers(*)")
+    .eq("is_set", true)
+    .eq("status", "active")
+    .contains("set_franchises", [franchise])
+    .order("created_at", { ascending: false });
+  if (character) q = q.contains("set_characters", [character]);
   return check<ListingJoinRow[]>(await q).map(toLine);
 }
 
@@ -202,8 +222,17 @@ export async function getCharacters(franchise: string): Promise<{ name: string; 
   const rows = check<{ character: string | null }[]>(
     await supabase.from("listings").select("character").eq("franchise_name", franchise).eq("status", "active"),
   );
+  const sets = check<{ set_characters: string[] }[]>(
+    await supabase
+      .from("listings")
+      .select("set_characters")
+      .eq("is_set", true)
+      .eq("status", "active")
+      .contains("set_franchises", [franchise]),
+  );
   const counts = new Map<string, number>();
-  for (const r of rows) if (r.character) counts.set(r.character, (counts.get(r.character) ?? 0) + 1);
+  const names = [...rows.flatMap((r) => (r.character ? [r.character] : [])), ...sets.flatMap((r) => r.set_characters)];
+  for (const name of names) counts.set(name, (counts.get(name) ?? 0) + 1);
   return [...counts].map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count);
 }
 

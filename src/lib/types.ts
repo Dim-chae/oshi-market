@@ -58,6 +58,10 @@ export type Listing = {
   status: "active" | "sold" | "hidden";
   photos: string[];
   shipMethods: ShipMethod[];
+  // 세트(일괄)면 여러 장르·캐릭터 태그
+  isSet: boolean;
+  setFranchises: string[];
+  setCharacters: string[];
   createdAt: string;
 };
 

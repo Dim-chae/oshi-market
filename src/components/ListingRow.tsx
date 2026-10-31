@@ -10,7 +10,12 @@ export function ListingRow({ listing }: { listing: Listing }) {
     <Link href={`/listings/${listing.id}`} className="flex items-center gap-3 border-b border-chip py-3 last:border-b-0">
       <Thumb src={listing.photos[0]} type={listing.goodsType} className="size-16 shrink-0 rounded-xl" />
       <div className="flex min-w-0 grow flex-col gap-1">
-        <span className="truncate text-sm">{listing.title}</span>
+        <span className="truncate text-sm">
+          {listing.isSet && (
+            <span className="mr-1 rounded-md bg-accent-soft px-1.5 py-0.5 text-[11px] font-bold text-accent">세트</span>
+          )}
+          {listing.title}
+        </span>
         <GradeChips listing={listing} />
       </div>
       <span className="shrink-0 text-[15px] font-bold">{won(listing.price)}</span>
