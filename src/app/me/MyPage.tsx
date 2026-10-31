@@ -26,6 +26,16 @@ type MyListing = {
   products: { name: string } | null;
 };
 
+const CONFIRM: Record<Listing["status"], { title: string; body: string; action: string }> = {
+  sold: {
+    title: "판매완료로 바꿀까요?",
+    body: "목록에서 빠지고 더 이상 살 수 없어요. 나중에 다시 올릴 수 있어요",
+    action: "판매완료",
+  },
+  hidden: { title: "이 매물을 숨길까요?", body: "목록에서 안 보여요. 다시 올리기로 언제든 되돌릴 수 있어요", action: "숨기기" },
+  active: { title: "다시 올릴까요?", body: "목록에 다시 보이고 바로 살 수 있게 돼요", action: "다시 올리기" },
+};
+
 const STATUS_LABEL: Record<Listing["status"], string> = { active: "판매 중", sold: "판매완료", hidden: "숨김" };
 
 export function MyPage() {
@@ -34,8 +44,8 @@ export function MyPage() {
   const [listings, setListings] = useState<MyListing[]>([]);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState("");
-  // 판매완료·숨기기는 한 번 확인받고
-  const [confirming, setConfirming] = useState<{ id: string; status: "sold" | "hidden" } | null>(null);
+  // 상태 바꾸기는 한 번 확인받고
+  const [confirming, setConfirming] = useState<{ id: string; status: Listing["status"] } | null>(null);
 
   useEffect(() => {
     if (!user) return;
@@ -177,7 +187,7 @@ export function MyPage() {
                   </button>
                 </>
               ) : (
-                <button onClick={() => setStatus(l.id, "active")} className="rounded-lg bg-chip px-2.5 py-1 text-xs">
+                <button onClick={() => setConfirming({ id: l.id, status: "active" })} className="rounded-lg bg-chip px-2.5 py-1 text-xs">
                   다시 올리기
                 </button>
               )}
@@ -194,12 +204,10 @@ export function MyPage() {
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 sm:items-center" onClick={() => setConfirming(null)}>
           <div className="w-full max-w-[480px] rounded-t-[22px] bg-card p-5 sm:rounded-[22px]" onClick={(e) => e.stopPropagation()}>
             <h2 className="font-display text-lg">
-              {confirming.status === "sold" ? "판매완료로 바꿀까요?" : "이 매물을 숨길까요?"}
+              {CONFIRM[confirming.status].title}
             </h2>
             <p className="mt-1.5 text-sm text-sub">
-              {confirming.status === "sold"
-                ? "목록에서 빠지고 더 이상 살 수 없어요. 나중에 다시 올릴 수 있어요"
-                : "목록에서 안 보여요. 다시 올리기로 언제든 되돌릴 수 있어요"}
+              {CONFIRM[confirming.status].body}
             </p>
             <div className="mt-4 flex gap-2">
               <button onClick={() => setConfirming(null)} className="h-12 flex-1 rounded-2xl bg-chip text-sm">
@@ -212,7 +220,7 @@ export function MyPage() {
                 }}
                 className="h-12 flex-1 rounded-2xl bg-accent text-sm font-bold text-white"
               >
-                {confirming.status === "sold" ? "판매완료" : "숨기기"}
+                {CONFIRM[confirming.status].action}
               </button>
             </div>
           </div>
