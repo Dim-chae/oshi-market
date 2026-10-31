@@ -38,6 +38,12 @@ export const PACKAGE_LABEL: Record<GoodsType, string> = {
 export type ShipMethod = "normal" | "half";
 export const SHIP_METHOD_LABEL: Record<ShipMethod, string> = { normal: "일반택배", half: "반값택배" };
 
+export const shipFeeOf = (
+  listing: Pick<Listing, "shipFees">,
+  seller: Pick<Seller, "shippingFee" | "halfShippingFee">,
+  method: ShipMethod,
+) => listing.shipFees[method] ?? (method === "half" ? seller.halfShippingFee : seller.shippingFee);
+
 export type BodyGrade = "A" | "B" | "C";
 export type BoxGrade = "A" | "B" | "C" | "none";
 
@@ -59,6 +65,8 @@ export type Listing = {
   status: "active" | "reserved" | "sold" | "hidden";
   photos: string[];
   shipMethods: ShipMethod[];
+  // 매물별 택배비. 없으면 판매자 기본값
+  shipFees: Partial<Record<ShipMethod, number>>;
   // 세트(일괄)면 여러 장르·캐릭터 태그
   isSet: boolean;
   setFranchises: string[];

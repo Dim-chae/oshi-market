@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Card } from "@/components/Card";
@@ -169,6 +169,16 @@ export function SellForm({
   const [shipMethods, setShipMethods] = useState<ShipMethod[]>(
     initial?.shipMethods ?? ["normal"],
   );
+  // 판매자 기본 택배비. 매물 택배비가 이것과 같으면 비워서 저장 (기본값 바꾸면 같이 따라감)
+  const [defaultFees, setDefaultFees] = useState<Record<ShipMethod, number>>({
+    normal: 3800,
+    half: 2000,
+  });
+  const [shipFees, setShipFees] = useState<Partial<Record<ShipMethod, string>>>(
+    Object.fromEntries(
+      Object.entries(initial?.shipFees ?? {}).map(([k, v]) => [k, String(v)]),
+    ),
+  );
   const sealed = packState === "sealed";
   const boxGrade: BoxGrade = packState === "none" ? "none" : packGrade;
   const [price, setPrice] = useState(initial ? String(initial.price) : "");
@@ -178,6 +188,23 @@ export function SellForm({
     initial?.photos.map((preview) => ({ preview })) ?? [],
   );
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (!user) return;
+    supabase
+      .from("sellers")
+      .select("shipping_fee, half_shipping_fee")
+      .eq("user_id", user.id)
+      .single()
+      .then(({ data }) => {
+        if (data) setDefaultFees({ normal: data.shipping_fee, half: data.half_shipping_fee });
+      });
+  }, [user]);
+  const feeInput = (m: ShipMethod) => shipFees[m] ?? String(defaultFees[m]);
+  const feeToSave = (m: ShipMethod) => {
+    const v = Number(feeInput(m));
+    return shipMethods.includes(m) && v !== defaultFees[m] ? v : null;
+  };
   const [error, setError] = useState("");
 
   const franchiseIdByName = new Map(franchises.map((f) => [f.name, f.id]));
@@ -245,6 +272,8 @@ export function SellForm({
       memo: memo.trim() || null,
       photos: photoUrls,
       ship_methods: shipMethods,
+      ship_fee_normal: feeToSave("normal"),
+      ship_fee_half: feeToSave("half"),
     };
     let id = initial?.id;
     if (initial) {
@@ -567,6 +596,20 @@ export function SellForm({
             </button>
           ))}
         </div>
+        {shipMethods.map((m) => (
+          <label key={m} className="mt-2 flex items-center gap-2 text-sm">
+            <span className="w-16 shrink-0 text-sub">{SHIP_METHOD_LABEL[m]}</span>
+            <input
+              inputMode="numeric"
+              value={feeInput(m)}
+              onChange={(e) =>
+                setShipFees((prev) => ({ ...prev, [m]: e.target.value.replace(/\D/g, "") }))
+              }
+              className="h-10 grow rounded-xl border border-line px-3 text-sm"
+            />
+            <span className="text-sub">원</span>
+          </label>
+        ))}
       </Card>
 
       <div className="px-4 pt-4">

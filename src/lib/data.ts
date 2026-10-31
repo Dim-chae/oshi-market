@@ -35,6 +35,8 @@ type ListingRow = {
   status: Listing["status"];
   photos: string[] | null;
   ship_methods: Listing["shipMethods"];
+  ship_fee_normal: number | null;
+  ship_fee_half: number | null;
   is_set: boolean;
   set_franchises: string[];
   set_characters: string[];
@@ -77,6 +79,10 @@ const toListing = (r: ListingRow): Listing => ({
   status: r.status,
   photos: r.photos ?? [],
   shipMethods: r.ship_methods,
+  shipFees: {
+    ...(r.ship_fee_normal !== null && { normal: r.ship_fee_normal }),
+    ...(r.ship_fee_half !== null && { half: r.ship_fee_half }),
+  },
   isSet: r.is_set,
   setFranchises: r.set_franchises,
   setCharacters: r.set_characters,

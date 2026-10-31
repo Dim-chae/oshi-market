@@ -3,7 +3,7 @@ import { GradeChips } from "./GradeChips";
 import { PriceRow } from "./PriceRow";
 import { Thumb } from "./Thumb";
 import { listingName, won } from "@/lib/format";
-import type { SellerGroup } from "@/lib/pricing";
+import { groupShipFee, type SellerGroup } from "@/lib/pricing";
 import { SHIP_METHOD_LABEL, type ShipMethod } from "@/lib/types";
 
 export function SellerGroupCard({
@@ -58,7 +58,7 @@ export function SellerGroupCard({
                 onClick={() => onShipChange(m)}
                 className={`flex-1 rounded-xl py-2 text-[13px] ${m === shipMethod ? "bg-ink font-bold text-white" : "bg-chip"}`}
               >
-                {SHIP_METHOD_LABEL[m]} {won(m === "half" ? seller.halfShippingFee : seller.shippingFee)}
+                {SHIP_METHOD_LABEL[m]} {won(groupShipFee(seller, lines, m))}
               </button>
             ))}
           </div>

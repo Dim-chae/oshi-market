@@ -1,4 +1,4 @@
-import type { Listing, Product, Seller, ShipMethod } from "./types";
+import { shipFeeOf, type Listing, type Product, type Seller, type ShipMethod } from "./types";
 
 // 안전결제 수수료. PG 원가 수준으로 구매자에게 붙인다 (요율은 PG 계약 후 확정)
 export const BUYER_FEE_RATE = 0.03;
@@ -29,7 +29,9 @@ export type CartSummary = {
   total: number;
 };
 
-const feeOf = (seller: Seller, method: ShipMethod) => (method === "half" ? seller.halfShippingFee : seller.shippingFee);
+// 한 상자로 보내니까 담은 매물 중 제일 비싼 택배비 한 번
+export const groupShipFee = (seller: Seller, lines: CartLine[], method: ShipMethod) =>
+  Math.max(...lines.map((l) => shipFeeOf(l.listing, seller, method)));
 
 function priceGroup(seller: Seller, lines: CartLine[], chosen?: ShipMethod): SellerGroup {
   const common = (["normal", "half"] as ShipMethod[]).filter((m) => lines.every((l) => l.listing.shipMethods.includes(m)));
@@ -38,14 +40,14 @@ function priceGroup(seller: Seller, lines: CartLine[], chosen?: ShipMethod): Sel
   const shipMethod =
     chosen && shipOptions.includes(chosen)
       ? chosen
-      : [...shipOptions].sort((a, b) => feeOf(seller, a) - feeOf(seller, b))[0];
+      : [...shipOptions].sort((a, b) => groupShipFee(seller, lines, a) - groupShipFee(seller, lines, b))[0];
   const itemsTotal = lines.reduce((sum, l) => sum + l.listing.price, 0);
   const bundle = seller.bundleDiscount;
   const discount = bundle && lines.length >= bundle.minCount ? Math.round(itemsTotal * bundle.rate) : 0;
   const afterDiscount = itemsTotal - discount;
   const freeOver = seller.freeShippingOver;
   const isFree = freeOver !== undefined && afterDiscount >= freeOver;
-  const shippingFee = isFree ? 0 : feeOf(seller, shipMethod);
+  const shippingFee = isFree ? 0 : groupShipFee(seller, lines, shipMethod);
   return {
     seller,
     lines,
