@@ -4,19 +4,21 @@ import { useEffect, useState } from "react";
 import { getCartLines } from "@/lib/data";
 import { summarizeCart, type CartLine, type CartSummary, type PaymentMethod } from "@/lib/pricing";
 import { supabase } from "@/lib/supabase";
-import type { StoreMethod } from "@/lib/types";
+import type { StoreChain } from "@/lib/types";
 import { useCart } from "./CartProvider";
 import { useAuth } from "./useAuth";
 
 export function useCartSummary({ payment }: { payment?: PaymentMethod } = {}): {
   cart: CartSummary;
   loading: boolean;
+  // 구매자가 MY에서 고른 받을 편의점
+  preferred?: StoreChain;
 } {
   const { ids, ship } = useCart();
   const user = useAuth();
   const [lines, setLines] = useState<CartLine[]>([]);
   const [loading, setLoading] = useState(true);
-  const [preferred, setPreferred] = useState<StoreMethod>();
+  const [preferred, setPreferred] = useState<StoreChain>();
   const key = ids.join(",");
 
   useEffect(() => {
@@ -42,5 +44,5 @@ export function useCartSummary({ payment }: { payment?: PaymentMethod } = {}): {
       .then(({ data }) => setPreferred(data?.preferred_store ?? undefined));
   }, [user]);
 
-  return { cart: summarizeCart(lines, { ship, payment, preferred }), loading };
+  return { cart: summarizeCart(lines, { ship, payment }), loading, preferred };
 }

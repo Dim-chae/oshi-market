@@ -7,7 +7,7 @@ import { PriceRow } from "@/components/PriceRow";
 import { useAuth } from "@/components/useAuth";
 import { won } from "@/lib/format";
 import { supabase } from "@/lib/supabase";
-import { ORDER_STATUS_LABEL, SHIP_METHOD_LABEL, type Order } from "@/lib/types";
+import { ORDER_STATUS_LABEL, SHIP_METHOD_LABEL, STORE_LABEL, type Order } from "@/lib/types";
 
 const STEPS = ["paid", "accepted", "shipped", "completed"] as const;
 const STEP_LABEL = ["주문", "수락", "발송", "구매확정"];
@@ -112,7 +112,9 @@ export function OrderDetail({ id }: { id: string }) {
             <input
               value={tracking.company}
               onChange={(e) => setTracking({ ...tracking, company: e.target.value })}
-              placeholder={order.ship_method === "normal" ? "택배사 (예: CJ대한통운)" : SHIP_METHOD_LABEL[order.ship_method]}
+              placeholder={
+                order.ship_method === "normal" ? "택배사 (예: CJ대한통운)" : `${STORE_LABEL[order.pickup_chain ?? "gs"]} 반값택배`
+              }
               className="h-11 rounded-xl border border-line px-3 text-sm"
             />
             <input
@@ -162,7 +164,7 @@ export function OrderDetail({ id }: { id: string }) {
         <Card>
           <h2 className="mb-2 font-display text-[17px]">받을 점포</h2>
           <p className="text-sm">
-            {SHIP_METHOD_LABEL[order.ship_method]} · {order.pickup_store}
+            {order.pickup_chain && STORE_LABEL[order.pickup_chain]} {order.pickup_store}
           </p>
         </Card>
       )}

@@ -6,7 +6,7 @@ import { TopBar } from "@/components/TopBar";
 import { ListingActions } from "./ListingActions";
 import { getListingDetail, getSellerActiveCount } from "@/lib/data";
 import { listingName, won } from "@/lib/format";
-import { SHIP_METHOD_LABEL, shipFeeOf } from "@/lib/types";
+import { SHIP_METHOD_LABEL, STORE_LABEL, shipFeeOf } from "@/lib/types";
 
 export default async function ListingPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -53,7 +53,11 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
           <span className="text-xs text-sub">판매 중 {sellingCount}</span>
           <span className="text-xs text-sub">
             {listing.shipMethods
-              .map((m) => `${SHIP_METHOD_LABEL[m]} ${won(shipFeeOf(listing, seller, m))}`)
+              .map(
+                (m) =>
+                  `${SHIP_METHOD_LABEL[m]} ${won(shipFeeOf(listing, seller, m))}` +
+                  (m === "half" ? ` (${seller.storeChains.map((c) => STORE_LABEL[c]).join("·")})` : ""),
+              )
               .join(" · ")}
           </span>
         </div>

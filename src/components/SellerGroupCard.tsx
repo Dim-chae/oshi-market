@@ -65,7 +65,7 @@ export function SellerGroupCard({
             ))}
           </div>
         )}
-        {storeLimit && <p className="text-xs text-warn">편의점 택배는 {storeLimit}개까지예요</p>}
+        {storeLimit && <p className="text-xs text-warn">반값택배는 {storeLimit}개까지예요</p>}
         <PriceRow
           label={`배송비 (${SHIP_METHOD_LABEL[shipMethod]})`}
           value={shippingFee === 0 ? "무료" : shippingFee}

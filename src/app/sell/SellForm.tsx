@@ -171,7 +171,7 @@ export function SellForm({
     initial?.shipMethods ?? ["normal"],
   );
   // 판매자 기본 택배비. 매물 택배비가 이것과 같으면 비워서 저장 (기본값 바꾸면 같이 따라감)
-  const [defaultFees, setDefaultFees] = useState<Record<ShipMethod, number>>({ normal: 3800, gs: 2000, cu: 1800, seven: 1980 });
+  const [defaultFees, setDefaultFees] = useState<Record<ShipMethod, number>>({ normal: 3800, half: 2000 });
   const [shipFees, setShipFees] = useState<Partial<Record<ShipMethod, string>>>(
     Object.fromEntries(
       Object.entries(initial?.shipFees ?? {}).map(([k, v]) => [k, String(v)]),
@@ -604,7 +604,7 @@ export function SellForm({
           <div className="mt-2 grid grid-cols-2 gap-1.5">
             {SHIP_METHODS.filter((m) => shipMethods.includes(m)).map((m) => (
               <label key={m} className="flex min-w-0 items-center gap-1 rounded-xl border border-line px-2 text-xs">
-                <span className="shrink-0 text-sub">{SHIP_METHOD_LABEL[m].split(" ")[0]}</span>
+                <span className="shrink-0 text-sub">{SHIP_METHOD_LABEL[m]}</span>
                 <input
                   inputMode="numeric"
                   value={feeInput(m)}

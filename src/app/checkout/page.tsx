@@ -13,7 +13,7 @@ import Link from "next/link";
 import { useAuth } from "@/components/useAuth";
 import { supabase } from "@/lib/supabase";
 import { BUYER_FEE_RATE, type PaymentMethod } from "@/lib/pricing";
-import { STORE_LABEL, type StoreMethod } from "@/lib/types";
+import { STORE_LABEL, type StoreChain } from "@/lib/types";
 
 const PAYMENTS: { value: PaymentMethod; label: string }[] = [
   {
@@ -30,14 +30,22 @@ export default function CheckoutPage() {
   const { clear } = useCart();
   const router = useRouter();
   const { setShip } = useCart();
-  // 편의점 택배면 판매자별로 받을 점포
+  // 반값택배면 판매자별로 받을 편의점·점포
   const [pickup, setPickup] = useState<Record<string, string>>({});
+  const [chain, setChain] = useState<Record<string, StoreChain>>({});
   const [payment, setPayment] = useState<PaymentMethod>("safe");
   const [recipient, setRecipient] = useState({ name: "", phone: "", address: "" });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const user = useAuth();
-  const { cart, loading } = useCartSummary({ payment });
+  const { cart, loading, preferred } = useCartSummary({ payment });
+  // 받을 편의점: 고른 것 → 선호 편의점 → 판매자가 켜둔 첫 번째
+  const chainOf = (g: (typeof cart.groups)[number]) => {
+    const options = g.seller.storeChains;
+    const picked = chain[g.seller.id];
+    if (picked && options.includes(picked)) return picked;
+    return preferred && options.includes(preferred) ? preferred : options[0];
+  };
   const needsAddress = cart.groups.some((g) => g.shipMethod === "normal");
 
   return (
@@ -76,13 +84,29 @@ export default function CheckoutPage() {
           group={g}
           onShipChange={(m) => setShip(g.seller.id, m)}
           footer={
-            g.shipMethod !== "normal" && (
-              <input
-                value={pickup[g.seller.id] ?? ""}
-                onChange={(e) => setPickup({ ...pickup, [g.seller.id]: e.target.value })}
-                placeholder={`받을 ${STORE_LABEL[g.shipMethod as StoreMethod]} 점포 (예: 전주효자점)`}
-                className="mt-3 h-11 w-full rounded-xl border border-line px-3 text-sm"
-              />
+            g.shipMethod === "half" && (
+              <div className="mt-3 flex flex-col gap-2">
+                <div className="flex gap-1.5">
+                  {g.seller.storeChains.map((c) => (
+                    <button
+                      key={c}
+                      type="button"
+                      onClick={() => setChain({ ...chain, [g.seller.id]: c })}
+                      className={`flex-1 rounded-xl py-2 text-[13px] ${
+                        c === chainOf(g) ? "bg-ink font-bold text-white" : "bg-chip"
+                      }`}
+                    >
+                      {STORE_LABEL[c]}
+                    </button>
+                  ))}
+                </div>
+                <input
+                  value={pickup[g.seller.id] ?? ""}
+                  onChange={(e) => setPickup({ ...pickup, [g.seller.id]: e.target.value })}
+                  placeholder={`받을 ${STORE_LABEL[chainOf(g)]} 점포 (예: 전주효자점)`}
+                  className="h-11 w-full rounded-xl border border-line px-3 text-sm"
+                />
+              </div>
             )
           }
         />
@@ -151,7 +175,8 @@ export default function CheckoutPage() {
                 p_name: recipient.name.trim(),
                 p_phone: recipient.phone.trim(),
                 p_address: g.shipMethod === "normal" ? recipient.address.trim() : "",
-                p_pickup_store: g.shipMethod === "normal" ? null : pickup[g.seller.id].trim(),
+                p_pickup_chain: g.shipMethod === "half" ? chainOf(g) : null,
+                p_pickup_store: g.shipMethod === "half" ? pickup[g.seller.id].trim() : null,
               });
               if (error) {
                 setBusy(false);
@@ -159,7 +184,7 @@ export default function CheckoutPage() {
                   error.message.includes("own")
                     ? `${g.seller.nickname} 매물은 내 매물이라 살 수 없어요`
                     : error.message.includes("too many")
-                      ? `${g.seller.nickname} 편의점 택배 개수를 넘었어요`
+                      ? `${g.seller.nickname} 반값택배 개수를 넘었어요`
                     : `${g.seller.nickname} 매물 중에 이미 팔린 게 있어요. 장바구니를 확인해주세요`,
                 );
                 return;

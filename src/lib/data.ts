@@ -15,6 +15,7 @@ type SellerRow = {
   nickname: string;
   ship_fees: Record<ShipMethod, number>;
   store_max_count: number;
+  store_chains: Seller["storeChains"];
   free_shipping_over: number | null;
   bundle_min_count: number | null;
   bundle_rate: number | null;
@@ -57,6 +58,7 @@ const toSeller = (r: SellerRow): Seller => ({
   nickname: r.nickname,
   shipFees: r.ship_fees,
   storeMaxCount: r.store_max_count,
+  storeChains: r.store_chains,
   freeShippingOver: r.free_shipping_over ?? undefined,
   bundleDiscount:
     r.bundle_min_count && r.bundle_rate ? { minCount: r.bundle_min_count, rate: Number(r.bundle_rate) } : undefined,

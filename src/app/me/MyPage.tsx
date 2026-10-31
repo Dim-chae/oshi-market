@@ -10,12 +10,12 @@ import { supabase } from "@/lib/supabase";
 import {
   SHIP_METHOD_LABEL,
   SHIP_METHODS,
+  STORE_CHAINS,
   STORE_LABEL,
-  STORE_METHODS,
   type GoodsType,
   type Listing,
   type ShipMethod,
-  type StoreMethod,
+  type StoreChain,
 } from "@/lib/types";
 
 type SellerForm = {
@@ -23,7 +23,8 @@ type SellerForm = {
   nickname: string;
   shipFees: Record<ShipMethod, string>;
   storeMaxCount: string;
-  preferredStore: StoreMethod | null;
+  preferredStore: StoreChain | null;
+  storeChains: StoreChain[];
   freeShippingOver: string;
 };
 type MyListing = {
@@ -80,6 +81,7 @@ export function MyPage() {
         >,
         storeMaxCount: String(s.store_max_count),
         preferredStore: s.preferred_store,
+        storeChains: s.store_chains,
         freeShippingOver: s.free_shipping_over ? String(s.free_shipping_over) : "",
       });
       const { data: rows } = await supabase
@@ -111,6 +113,7 @@ export function MyPage() {
         ship_fees: Object.fromEntries(SHIP_METHODS.map((m) => [m, Number(seller.shipFees[m]) || 0])),
         store_max_count: Math.max(1, Number(seller.storeMaxCount) || 1),
         preferred_store: seller.preferredStore,
+        store_chains: seller.storeChains.length ? seller.storeChains : STORE_CHAINS,
         free_shipping_over: Number(seller.freeShippingOver) || null,
       })
       .eq("id", seller.id);
@@ -173,17 +176,39 @@ export function MyPage() {
             <p className="mt-3 mb-1.5 text-[13px] font-bold">기본 택배비</p>
             {SHIP_METHODS.map((m) => (
               <label key={m} className="mt-1.5 flex items-center gap-2 text-sm">
-                <span className="w-24 shrink-0 text-sub">{SHIP_METHOD_LABEL[m]}</span>
+                <span className="w-16 shrink-0 text-sub">{SHIP_METHOD_LABEL[m]}</span>
                 <input
                   inputMode="numeric"
                   value={seller.shipFees[m]}
                   onChange={(e) => edit({ shipFees: { ...seller.shipFees, [m]: e.target.value.replace(/\D/g, "") } })}
-                  className="h-10 grow rounded-xl border border-line px-3 text-sm"
+                  className="h-10 w-0 grow rounded-xl border border-line px-3 text-sm"
                 />
+                <span className="text-sub">원</span>
               </label>
             ))}
+            <p className="mt-3 mb-1.5 text-[13px] font-bold">반값택배 보낼 수 있는 편의점</p>
+            <div className="flex gap-1.5">
+              {STORE_CHAINS.map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() =>
+                    edit({
+                      storeChains: seller.storeChains.includes(m)
+                        ? seller.storeChains.filter((x) => x !== m)
+                        : [...seller.storeChains, m],
+                    })
+                  }
+                  className={`flex-1 rounded-xl py-2 text-sm ${
+                    seller.storeChains.includes(m) ? "bg-accent font-bold text-white" : "bg-chip"
+                  }`}
+                >
+                  {STORE_LABEL[m]}
+                </button>
+              ))}
+            </div>
             <label className="mt-3 flex items-center gap-2 text-sm">
-              <span className="grow text-[13px] font-bold">편의점 택배는 한 번에 최대</span>
+              <span className="grow text-[13px] font-bold">반값택배는 한 번에 최대</span>
               <input
                 inputMode="numeric"
                 value={seller.storeMaxCount}
@@ -194,7 +219,7 @@ export function MyPage() {
             </label>
             <p className="mt-4 mb-1.5 text-[13px] font-bold">살 때 받을 편의점</p>
             <div className="flex gap-1.5">
-              {STORE_METHODS.map((m) => (
+              {STORE_CHAINS.map((m) => (
                 <button
                   key={m}
                   type="button"
