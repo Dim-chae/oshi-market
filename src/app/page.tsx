@@ -1,13 +1,18 @@
 import Link from "next/link";
 import { Card } from "@/components/Card";
 import { TabBar } from "@/components/TabBar";
-import { getFranchises, getRecentProducts } from "@/lib/data";
+import { ListingRow } from "@/components/ListingRow";
+import { getFranchises, getFreeListings, getRecentProducts } from "@/lib/data";
 import { won } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const [franchises, recent] = await Promise.all([getFranchises(), getRecentProducts()]);
+  const [franchises, recent, free] = await Promise.all([
+    getFranchises(),
+    getRecentProducts(),
+    getFreeListings({ limit: 5 }),
+  ]);
 
   return (
     <>
@@ -22,7 +27,7 @@ export default async function Home() {
         <h2 className="mb-3 font-display text-[17px]">작품별로 보기</h2>
         <div className="flex flex-wrap gap-2">
           {franchises.map((f) => (
-            <Link key={f.id} href="/search" className="rounded-full bg-accent-soft px-3 py-2 text-[13px] font-bold text-accent">
+            <Link key={f.id} href={`/browse?f=${encodeURIComponent(f.name)}`} className="rounded-full bg-accent-soft px-3 py-2 text-[13px] font-bold text-accent">
               {f.name}
             </Link>
           ))}
@@ -41,6 +46,13 @@ export default async function Home() {
             </Link>
           ))}
         </div>
+        {free.length > 0 && (
+          <div className="mt-3">
+            {free.map(({ listing }) => (
+              <ListingRow key={listing.id} listing={listing} />
+            ))}
+          </div>
+        )}
       </Card>
 
       <TabBar current="/" />

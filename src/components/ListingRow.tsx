@@ -1,0 +1,18 @@
+import Link from "next/link";
+import { GradeChips } from "./GradeChips";
+import { won } from "@/lib/format";
+import type { Listing } from "@/lib/types";
+
+// 카탈로그에 안 묶인 자유 매물 한 줄
+export function ListingRow({ listing }: { listing: Listing }) {
+  return (
+    <Link href={`/listings/${listing.id}`} className="flex items-center gap-3 border-b border-chip py-3 last:border-b-0">
+      <div className="size-16 shrink-0 rounded-xl bg-line" />
+      <div className="flex min-w-0 grow flex-col gap-1">
+        <span className="truncate text-sm">{listing.title}</span>
+        <GradeChips bodyGrade={listing.bodyGrade} boxGrade={listing.boxGrade} sealed={listing.sealed} />
+      </div>
+      <span className="shrink-0 text-[15px] font-bold">{won(listing.price)}</span>
+    </Link>
+  );
+}

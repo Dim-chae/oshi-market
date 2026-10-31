@@ -1,7 +1,7 @@
 import { Card } from "./Card";
 import { GradeChips } from "./GradeChips";
 import { PriceRow } from "./PriceRow";
-import { won } from "@/lib/format";
+import { listingName, won } from "@/lib/format";
 import type { SellerGroup } from "@/lib/pricing";
 
 export function SellerGroupCard({ group, onRemove }: { group: SellerGroup; onRemove?: (listingId: string) => void }) {
@@ -23,7 +23,7 @@ export function SellerGroupCard({ group, onRemove }: { group: SellerGroup; onRem
           <div key={listing.id} className="flex items-center gap-2.5">
             <div className="size-11 shrink-0 rounded-xl bg-line" />
             <div className="flex grow flex-col gap-1">
-              <span className="text-sm">{product.name}</span>
+              <span className="text-sm">{listingName(listing, product)}</span>
               <GradeChips bodyGrade={listing.bodyGrade} boxGrade={listing.boxGrade} />
             </div>
             <div className="flex flex-col items-end gap-1">

@@ -1,8 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Card } from "@/components/Card";
-import type { BodyGrade, BoxGrade, Product } from "@/lib/types";
+import { useAuth } from "@/components/useAuth";
+import { supabase } from "@/lib/supabase";
+import type { BodyGrade, BoxGrade, Franchise, Product } from "@/lib/types";
 
 const BODY_GRADES: { value: BodyGrade; hint: string }[] = [
   { value: "A", hint: "흠집·변색 없음" },
@@ -44,40 +48,160 @@ function Choice<T extends string>({
   );
 }
 
-export function SellForm({ products }: { products: Product[] }) {
+export function SellForm({
+  products,
+  franchises,
+  suggestions,
+}: {
+  products: Product[];
+  franchises: Franchise[];
+  suggestions: { franchises: string[]; characters: Record<string, string[]> };
+}) {
+  const user = useAuth();
+  const router = useRouter();
+  const [franchise, setFranchise] = useState(franchises[0]?.name ?? "");
+  const [character, setCharacter] = useState("");
+  // "" = 아직 안 고름, "free" = 목록에 없어서 제목 직접 입력
   const [productId, setProductId] = useState("");
+  const [title, setTitle] = useState("");
   const [bodyGrade, setBodyGrade] = useState<BodyGrade>("A");
   const [boxGrade, setBoxGrade] = useState<BoxGrade>("A");
   const [sealed, setSealed] = useState(false);
   const [price, setPrice] = useState("");
   const [memo, setMemo] = useState("");
-  const [submitted, setSubmitted] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
 
+  const franchiseIdByName = new Map(franchises.map((f) => [f.name, f.id]));
+  const candidates = products.filter(
+    (p) =>
+      p.franchiseId === franchiseIdByName.get(franchise.trim()) &&
+      (!character.trim() || p.character === character.trim()),
+  );
+  const isFree = productId === "free" || candidates.length === 0;
   const needsDefectPhoto = bodyGrade !== "A" || boxGrade === "B" || boxGrade === "C";
-  const canSubmit = productId && Number(price) > 0;
+  const canSubmit =
+    franchise.trim() && (isFree ? title.trim() : candidates.some((p) => p.id === productId)) && Number(price) > 0;
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!user) return;
+    setBusy(true);
+    setError("");
+    const { data: seller } = await supabase.from("sellers").select("id").eq("user_id", user.id).single();
+    const product = isFree ? undefined : products.find((p) => p.id === productId);
+    const { data, error } = await supabase
+      .from("listings")
+      .insert({
+        seller_id: seller?.id,
+        product_id: product?.id ?? null,
+        title: product ? null : title.trim(),
+        franchise_name: franchise.trim(),
+        character: (product?.character ?? character.trim()) || null,
+        price: Number(price),
+        body_grade: bodyGrade,
+        box_grade: boxGrade,
+        sealed,
+        memo: memo.trim() || null,
+      })
+      .select("id")
+      .single();
+    setBusy(false);
+    if (error || !data) setError("등록하지 못했어요. 잠시 뒤 다시 해주세요");
+    else router.push(`/listings/${data.id}`);
+  }
+
+  if (user === undefined) return null;
+  if (user === null) {
+    return (
+      <Card className="text-center">
+        <p className="mb-3 text-sm">판매하려면 로그인이 필요해요</p>
+        <Link href="/login?next=/sell" className="inline-block rounded-2xl bg-accent px-6 py-3 font-bold text-white">
+          로그인하기
+        </Link>
+      </Card>
+    );
+  }
+
+  const input = "h-11 w-full rounded-xl border border-line bg-card px-3 text-sm";
 
   return (
-    <form
-      onSubmit={(e) => {
-        e.preventDefault();
-        setSubmitted(true);
-      }}
-      className="pb-4"
-    >
+    <form onSubmit={submit} className="pb-4">
       <Card>
-        <h2 className="mb-3 font-display text-[17px]">어떤 상품이에요?</h2>
-        <select
-          value={productId}
-          onChange={(e) => setProductId(e.target.value)}
-          className="h-11 w-full rounded-xl border border-line bg-card px-3 text-sm"
-        >
-          <option value="">상품 고르기</option>
-          {products.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name}
-            </option>
+        <h2 className="mb-3 font-display text-[17px]">어떤 굿즈예요?</h2>
+        <p className="mb-1.5 text-[13px] font-bold">작품</p>
+        <input
+          list="franchise-names"
+          value={franchise}
+          onChange={(e) => {
+            setFranchise(e.target.value);
+            setProductId("");
+          }}
+          placeholder="예: 치이카와"
+          className={input}
+        />
+        <datalist id="franchise-names">
+          {suggestions.franchises.map((n) => (
+            <option key={n} value={n} />
           ))}
-        </select>
+        </datalist>
+        <p className="mt-3 mb-1.5 text-[13px] font-bold">캐릭터</p>
+        <input
+          list="character-names"
+          value={character}
+          onChange={(e) => {
+            setCharacter(e.target.value);
+            setProductId("");
+          }}
+          placeholder="예: 우사기 (여럿이면 비워두기)"
+          className={input}
+        />
+        <datalist id="character-names">
+          {(suggestions.characters[franchise.trim()] ?? []).map((n) => (
+            <option key={n} value={n} />
+          ))}
+        </datalist>
+
+        {candidates.length > 0 && (
+          <>
+            <p className="mt-4 mb-1.5 text-[13px] font-bold">이 중에 있나요?</p>
+            <div className="flex flex-col gap-1.5">
+              {candidates.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => setProductId(p.id)}
+                  className={`rounded-xl px-3 py-2.5 text-left text-sm ${
+                    p.id === productId ? "bg-accent font-bold text-white" : "bg-chip"
+                  }`}
+                >
+                  {p.name}
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={() => setProductId("free")}
+                className={`rounded-xl px-3 py-2.5 text-left text-sm ${
+                  productId === "free" ? "bg-accent font-bold text-white" : "bg-chip text-sub"
+                }`}
+              >
+                목록에 없어요
+              </button>
+            </div>
+          </>
+        )}
+
+        {isFree && (
+          <>
+            <p className="mt-4 mb-1.5 text-[13px] font-bold">상품 이름</p>
+            <input
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="예: 우사기 쿠지 A상 인형"
+              className={input}
+            />
+          </>
+        )}
       </Card>
 
       <Card>
@@ -96,7 +220,8 @@ export function SellForm({ products }: { products: Product[] }) {
 
       <Card>
         <h2 className="mb-3 font-display text-[17px]">사진</h2>
-        <input type="file" accept="image/*" multiple className="text-sm" />
+        <input type="file" accept="image/*" multiple disabled className="text-sm" />
+        <p className="mt-2 text-xs text-sub">사진 올리기는 곧 붙여요</p>
         <p className="mt-2 text-xs text-sub">
           앞·뒤·전체 사진은 꼭 올려주세요{needsDefectPhoto && ". 하자가 보이는 사진도 한 장 필요해요"}
         </p>
@@ -122,14 +247,12 @@ export function SellForm({ products }: { products: Product[] }) {
 
       <div className="px-4 pt-4">
         <button
-          disabled={!canSubmit}
+          disabled={!canSubmit || busy}
           className="h-13 w-full rounded-2xl bg-accent font-bold text-white disabled:opacity-40"
         >
           등록하기
         </button>
-        {submitted && (
-          <p className="mt-2 text-center text-xs text-sub">DB를 아직 안 붙여서 저장은 안 돼요. 화면 확인용이에요</p>
-        )}
+        {error && <p className="mt-2 text-center text-xs text-accent">{error}</p>}
       </div>
     </form>
   );

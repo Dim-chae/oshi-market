@@ -1,11 +1,12 @@
 import { Card } from "@/components/Card";
 import { ProductRow } from "@/components/ProductRow";
 import { TabBar } from "@/components/TabBar";
-import { searchProducts } from "@/lib/data";
+import { ListingRow } from "@/components/ListingRow";
+import { getFreeListings, searchProducts } from "@/lib/data";
 
 export default async function SearchPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const { q = "" } = await searchParams;
-  const results = await searchProducts(q);
+  const [results, free] = await Promise.all([searchProducts(q), getFreeListings({ query: q })]);
 
   return (
     <>
@@ -27,6 +28,15 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           results.map((s) => <ProductRow key={s.product.id} summary={s} />)
         )}
       </Card>
+
+      {free.length > 0 && (
+        <Card>
+          <p className="mb-1 text-xs text-sub">이런 매물도 있어요</p>
+          {free.map(({ listing }) => (
+            <ListingRow key={listing.id} listing={listing} />
+          ))}
+        </Card>
+      )}
 
       <TabBar current="/search" />
     </>

@@ -3,7 +3,7 @@ import type { Listing, Product, Seller } from "./types";
 // 안전결제 수수료. PG 원가 수준으로 구매자에게 붙인다 (요율은 PG 계약 후 확정)
 export const BUYER_FEE_RATE = 0.03;
 
-export type CartLine = { listing: Listing; product: Product; seller: Seller };
+export type CartLine = { listing: Listing; product?: Product; seller: Seller };
 
 export type SellerGroup = {
   seller: Seller;

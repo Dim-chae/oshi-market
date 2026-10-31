@@ -22,14 +22,19 @@ export type Product = {
   name: string;
   type: GoodsType;
   series?: string;
+  character?: string;
 };
 
 export type BodyGrade = "A" | "B" | "C";
 export type BoxGrade = "A" | "B" | "C" | "none";
 
+// 카탈로그 상품(productId)에 붙거나, 없으면 제목만 있는 자유 매물
 export type Listing = {
   id: string;
-  productId: string;
+  productId?: string;
+  title?: string;
+  franchiseName: string;
+  character?: string;
   sellerId: string;
   price: number;
   bodyGrade: BodyGrade;

@@ -4,7 +4,7 @@ import { GradeChips } from "@/components/GradeChips";
 import { TopBar } from "@/components/TopBar";
 import { ListingActions } from "./ListingActions";
 import { getListingDetail } from "@/lib/data";
-import { won } from "@/lib/format";
+import { listingName, won } from "@/lib/format";
 
 export default async function ListingPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -14,12 +14,14 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
 
   return (
     <>
-      <TopBar title="매물 상세" backHref={`/products/${product.id}`} />
+      <TopBar title="매물 상세" backHref={product ? `/products/${product.id}` : "/search"} />
       <div className="flex aspect-square items-center justify-center bg-line text-sm text-sub">판매자 사진</div>
 
       <div className="flex flex-col gap-2.5 bg-card px-4 py-5">
-        <span className="text-[13px] text-sub">치이카와</span>
-        <span className="font-display text-xl">{product.name}</span>
+        <span className="text-[13px] text-sub">
+          {[listing.franchiseName, listing.character].filter(Boolean).join(" · ")}
+        </span>
+        <span className="font-display text-xl">{listingName(listing, product)}</span>
         <span className="text-[22px] font-bold">{won(listing.price)}</span>
         <GradeChips bodyGrade={listing.bodyGrade} boxGrade={listing.boxGrade} sealed={listing.sealed} />
       </div>
