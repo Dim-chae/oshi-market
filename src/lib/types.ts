@@ -42,6 +42,7 @@ export type Listing = {
   sealed: boolean;
   memo?: string;
   status: "active" | "sold" | "hidden";
+  photos: string[];
   createdAt: string;
 };
 
@@ -59,4 +60,6 @@ export type ProductSummary = {
   product: Product;
   listingCount: number;
   minPrice: number | null;
+  // 매물 사진 중 대표 하나
+  photo?: string;
 };

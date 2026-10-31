@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Card } from "@/components/Card";
+import { Thumb } from "@/components/Thumb";
 import { TabBar } from "@/components/TabBar";
 import { ListingRow } from "@/components/ListingRow";
 import { getFranchises, getFreeListings, getRecentProducts } from "@/lib/data";
@@ -38,9 +39,9 @@ export default async function Home() {
       <Card>
         <h2 className="mb-3 font-display text-[17px]">새로 올라온 매물</h2>
         <div className="grid grid-cols-3 gap-2.5">
-          {recent.map(({ product, minPrice }) => (
+          {recent.map(({ product, minPrice, photo }) => (
             <Link key={product.id} href={`/products/${product.id}`} className="flex flex-col gap-1.5">
-              <div className="aspect-square rounded-2xl bg-line" />
+              <Thumb src={photo} type={product.type} className="aspect-square w-full rounded-2xl" />
               <span className="line-clamp-2 text-[13px]">{product.name}</span>
               {minPrice !== null && <span className="text-[13px] font-bold">{won(minPrice)}~</span>}
             </Link>

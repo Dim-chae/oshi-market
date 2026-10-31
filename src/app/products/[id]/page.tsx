@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Card } from "@/components/Card";
 import { GradeChips } from "@/components/GradeChips";
+import { Thumb } from "@/components/Thumb";
 import { TopBar } from "@/components/TopBar";
 import { getProduct, getProductListings } from "@/lib/data";
 import { won } from "@/lib/format";
@@ -16,9 +17,11 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
     <>
       <TopBar title="상품" backHref="/search" />
       <div className="flex items-center gap-4 bg-card px-4 py-5">
-        <div className="size-24 shrink-0 rounded-[18px] bg-line" />
+        <Thumb src={listings.find((x) => x.listing.photos.length)?.listing.photos[0]} type={product.type} className="size-24 shrink-0 rounded-[18px]" />
         <div className="flex flex-col gap-1">
-          <span className="text-xs text-sub">치이카와 · {GOODS_TYPE_LABEL[product.type]}</span>
+          <span className="text-xs text-sub">
+            {[product.character, GOODS_TYPE_LABEL[product.type]].filter(Boolean).join(" · ")}
+          </span>
           <span className="font-display text-xl">{product.name}</span>
         </div>
       </div>
@@ -32,8 +35,11 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
         <div className="flex flex-col gap-2">
           {listings.map(({ listing: l, seller }) => (
             <Link key={l.id} href={`/listings/${l.id}`} className="flex items-center gap-2.5 rounded-2xl border border-line p-3">
-              <GradeChips bodyGrade={l.bodyGrade} boxGrade={l.boxGrade} />
-              <span className="grow text-[13px] text-sub">{seller.nickname}</span>
+              <Thumb src={l.photos[0]} type={product.type} className="size-12 shrink-0 rounded-xl" />
+              <div className="flex grow flex-col gap-1">
+                <GradeChips bodyGrade={l.bodyGrade} boxGrade={l.boxGrade} />
+                <span className="text-[13px] text-sub">{seller.nickname}</span>
+              </div>
               <span className="text-[15px] font-bold">{won(l.price)}</span>
             </Link>
           ))}

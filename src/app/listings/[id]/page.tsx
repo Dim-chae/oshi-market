@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { Card } from "@/components/Card";
 import { GradeChips } from "@/components/GradeChips";
+import { Thumb } from "@/components/Thumb";
 import { TopBar } from "@/components/TopBar";
 import { ListingActions } from "./ListingActions";
 import { getListingDetail } from "@/lib/data";
@@ -15,7 +16,15 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
   return (
     <>
       <TopBar title="매물 상세" backHref={product ? `/products/${product.id}` : "/search"} />
-      <div className="flex aspect-square items-center justify-center bg-line text-sm text-sub">판매자 사진</div>
+      {listing.photos.length > 0 ? (
+        <div className="flex aspect-square snap-x snap-mandatory overflow-x-auto">
+          {listing.photos.map((src, i) => (
+            <Thumb key={src} src={src} alt={`매물 사진 ${i + 1}`} className="aspect-square w-full shrink-0 snap-center" />
+          ))}
+        </div>
+      ) : (
+        <Thumb type={product?.type} className="aspect-square w-full" />
+      )}
 
       <div className="flex flex-col gap-2.5 bg-card px-4 py-5">
         <span className="text-[13px] text-sub">

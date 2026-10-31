@@ -30,6 +30,7 @@ type ListingRow = {
   sealed: boolean;
   memo: string | null;
   status: Listing["status"];
+  photos: string[] | null;
   created_at: string;
 };
 
@@ -64,6 +65,7 @@ const toListing = (r: ListingRow): Listing => ({
   sealed: r.sealed,
   memo: r.memo ?? undefined,
   status: r.status,
+  photos: r.photos ?? [],
   createdAt: r.created_at,
 });
 
@@ -86,8 +88,13 @@ async function getActiveListingRows(): Promise<ListingRow[]> {
 
 function summarize(products: Product[], listings: ListingRow[]): ProductSummary[] {
   return products.map((product) => {
-    const prices = listings.filter((l) => l.product_id === product.id).map((l) => l.price);
-    return { product, listingCount: prices.length, minPrice: prices.length ? Math.min(...prices) : null };
+    const own = listings.filter((l) => l.product_id === product.id).sort((a, b) => a.price - b.price);
+    return {
+      product,
+      listingCount: own.length,
+      minPrice: own.length ? own[0].price : null,
+      photo: own.find((l) => l.photos?.length)?.photos?.[0],
+    };
   });
 }
 

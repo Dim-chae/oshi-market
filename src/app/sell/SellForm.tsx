@@ -5,8 +5,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Card } from "@/components/Card";
 import { useAuth } from "@/components/useAuth";
+import { uploadListingPhotos } from "@/lib/photos";
 import { supabase } from "@/lib/supabase";
 import type { BodyGrade, BoxGrade, Franchise, Product } from "@/lib/types";
+
+const MAX_PHOTOS = 8;
 
 const BODY_GRADES: { value: BodyGrade; hint: string }[] = [
   { value: "A", hint: "흠집·변색 없음" },
@@ -69,6 +72,7 @@ export function SellForm({
   const [sealed, setSealed] = useState(false);
   const [price, setPrice] = useState("");
   const [memo, setMemo] = useState("");
+  const [photos, setPhotos] = useState<{ file: File; preview: string }[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -81,7 +85,16 @@ export function SellForm({
   const isFree = productId === "free" || candidates.length === 0;
   const needsDefectPhoto = bodyGrade !== "A" || boxGrade === "B" || boxGrade === "C";
   const canSubmit =
-    franchise.trim() && (isFree ? title.trim() : candidates.some((p) => p.id === productId)) && Number(price) > 0;
+    franchise.trim() &&
+    (isFree ? title.trim() : candidates.some((p) => p.id === productId)) &&
+    Number(price) > 0 &&
+    photos.length > 0;
+
+  function addPhotos(files: FileList | null) {
+    if (!files) return;
+    const added = [...files].map((file) => ({ file, preview: URL.createObjectURL(file) }));
+    setPhotos((prev) => [...prev, ...added].slice(0, MAX_PHOTOS));
+  }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -89,6 +102,14 @@ export function SellForm({
     setBusy(true);
     setError("");
     const { data: seller } = await supabase.from("sellers").select("id").eq("user_id", user.id).single();
+    let photoUrls: string[];
+    try {
+      photoUrls = await uploadListingPhotos(user.id, photos.map((p) => p.file));
+    } catch {
+      setBusy(false);
+      setError("사진을 올리지 못했어요. 잠시 뒤 다시 해주세요");
+      return;
+    }
     const product = isFree ? undefined : products.find((p) => p.id === productId);
     const { data, error } = await supabase
       .from("listings")
@@ -103,6 +124,7 @@ export function SellForm({
         box_grade: boxGrade,
         sealed,
         memo: memo.trim() || null,
+        photos: photoUrls,
       })
       .select("id")
       .single();
@@ -220,8 +242,43 @@ export function SellForm({
 
       <Card>
         <h2 className="mb-3 font-display text-[17px]">사진</h2>
-        <input type="file" accept="image/*" multiple disabled className="text-sm" />
-        <p className="mt-2 text-xs text-sub">사진 올리기는 곧 붙여요</p>
+        <div className="flex flex-wrap gap-2">
+          {photos.map((p, i) => (
+            <div key={p.preview} className="relative size-[72px]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={p.preview} alt="" className="size-full rounded-xl object-cover" />
+              {i === 0 && (
+                <span className="absolute bottom-1 left-1 rounded-md bg-ink/70 px-1 text-[10px] text-white">대표</span>
+              )}
+              <button
+                type="button"
+                aria-label="사진 빼기"
+                onClick={() => setPhotos((prev) => prev.filter((x) => x !== p))}
+                className="absolute -top-1.5 -right-1.5 size-5 rounded-full bg-ink text-xs leading-none text-white"
+              >
+                ×
+              </button>
+            </div>
+          ))}
+          {photos.length < MAX_PHOTOS && (
+            <label className="flex size-[72px] cursor-pointer flex-col items-center justify-center rounded-xl border-[1.5px] border-dashed border-line text-sub">
+              <span className="text-xl leading-none">+</span>
+              <span className="text-[11px]">
+                {photos.length}/{MAX_PHOTOS}
+              </span>
+              <input
+                type="file"
+                accept="image/*"
+                multiple
+                className="hidden"
+                onChange={(e) => {
+                  addPhotos(e.target.files);
+                  e.target.value = "";
+                }}
+              />
+            </label>
+          )}
+        </div>
         <p className="mt-2 text-xs text-sub">
           앞·뒤·전체 사진은 꼭 올려주세요{needsDefectPhoto && ". 하자가 보이는 사진도 한 장 필요해요"}
         </p>
@@ -252,6 +309,7 @@ export function SellForm({
         >
           등록하기
         </button>
+        {busy && <p className="mt-2 text-center text-xs text-sub">사진 올리는 중…</p>}
         {error && <p className="mt-2 text-center text-xs text-accent">{error}</p>}
       </div>
     </form>
