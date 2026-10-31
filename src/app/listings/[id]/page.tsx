@@ -63,7 +63,11 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
         <ListingActions listingId={listing.id} sellerUserId={seller.userId} />
       ) : (
         <p className="mt-auto bg-card py-5 text-center text-sm text-sub">
-          {listing.status === "sold" ? "판매완료된 매물이에요" : "지금은 판매하지 않는 매물이에요"}
+          {listing.status === "sold"
+            ? "판매완료된 매물이에요"
+            : listing.status === "reserved"
+              ? "거래 중인 매물이에요"
+              : "지금은 판매하지 않는 매물이에요"}
         </p>
       )}
     </>

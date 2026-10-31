@@ -34,15 +34,24 @@ const CONFIRM: Record<Listing["status"], { title: string; body: string; action: 
   },
   hidden: { title: "이 매물을 숨길까요?", body: "목록에서 안 보여요. 다시 올리기로 언제든 되돌릴 수 있어요", action: "숨기기" },
   active: { title: "다시 올릴까요?", body: "목록에 다시 보이고 바로 살 수 있게 돼요", action: "다시 올리기" },
+  reserved: { title: "", body: "", action: "" },
 };
 
-const STATUS_LABEL: Record<Listing["status"], string> = { active: "판매 중", sold: "판매완료", hidden: "숨김" };
+const STATUS_LABEL: Record<Listing["status"], string> = {
+  active: "판매 중",
+  reserved: "거래 중",
+  sold: "판매완료",
+  hidden: "숨김",
+};
 
 export function MyPage() {
   const user = useAuth();
   const [seller, setSeller] = useState<SellerForm | null>(null);
   const [listings, setListings] = useState<MyListing[]>([]);
   const [saved, setSaved] = useState(false);
+  const [todo, setTodo] = useState(0);
+  const [bank, setBank] = useState({ bank: "", account: "", holder: "" });
+  const [bankSaved, setBankSaved] = useState(false);
   const [error, setError] = useState("");
   // 상태 바꾸기는 한 번 확인받고
   const [confirming, setConfirming] = useState<{ id: string; status: Listing["status"] } | null>(null);
@@ -66,6 +75,14 @@ export function MyPage() {
         .order("created_at", { ascending: false })
         .returns<MyListing[]>();
       setListings(rows ?? []);
+      const { count } = await supabase
+        .from("orders")
+        .select("id", { count: "exact", head: true })
+        .eq("seller_id", s.id)
+        .in("status", ["paid", "accepted"]);
+      setTodo(count ?? 0);
+      const { data: b } = await supabase.from("seller_bank").select("bank, account, holder").maybeSingle();
+      if (b) setBank(b);
     })();
   }, [user]);
 
@@ -84,6 +101,18 @@ export function MyPage() {
       .eq("id", seller.id);
     if (error) setError("저장하지 못했어요");
     else setSaved(true);
+  }
+
+  const editBank = (patch: Partial<typeof bank>) => {
+    setBankSaved(false);
+    setBank((prev) => ({ ...prev, ...patch }));
+  };
+
+  async function saveBank(e: React.FormEvent) {
+    e.preventDefault();
+    if (!seller) return;
+    const { error } = await supabase.from("seller_bank").upsert({ seller_id: seller.id, ...bank });
+    if (!error) setBankSaved(true);
   }
 
   async function setStatus(id: string, status: Listing["status"]) {
@@ -111,6 +140,15 @@ export function MyPage() {
 
   return (
     <div className="pb-4">
+      <Card className="flex gap-2">
+        <Link href="/orders" className="flex h-12 flex-1 items-center justify-center rounded-2xl bg-chip text-sm font-bold">
+          산 것
+        </Link>
+        <Link href="/orders?tab=sell" className="flex h-12 flex-1 items-center justify-center rounded-2xl bg-chip text-sm font-bold">
+          판 것{todo > 0 && <span className="ml-1 text-accent">할 일 {todo}</span>}
+        </Link>
+      </Card>
+
       {seller && (
         <Card>
           <form onSubmit={saveProfile}>
@@ -150,6 +188,44 @@ export function MyPage() {
         </Card>
       )}
 
+      {seller && (
+        <Card>
+          <form onSubmit={saveBank}>
+            <h2 className="mb-1 font-display text-[17px]">정산·입금 계좌</h2>
+            <p className="mb-3 text-xs text-sub">
+              직접 계좌이체 주문을 수락하면 그 구매자에게만 보여요. 다른 사람은 볼 수 없어요
+            </p>
+            <div className="flex flex-col gap-2">
+              <input
+                value={bank.bank}
+                onChange={(e) => editBank({ bank: e.target.value })}
+                placeholder="은행"
+                className={input}
+              />
+              <input
+                value={bank.account}
+                onChange={(e) => editBank({ account: e.target.value })}
+                placeholder="계좌번호"
+                inputMode="numeric"
+                className={input}
+              />
+              <input
+                value={bank.holder}
+                onChange={(e) => editBank({ holder: e.target.value })}
+                placeholder="예금주"
+                className={input}
+              />
+            </div>
+            <button
+              disabled={!bank.bank.trim() || !bank.account.trim() || !bank.holder.trim()}
+              className="mt-3 h-11 w-full rounded-2xl bg-ink text-sm font-bold text-white disabled:opacity-40"
+            >
+              {bankSaved ? "저장했어요" : "계좌 저장"}
+            </button>
+          </form>
+        </Card>
+      )}
+
       <Card>
         <div className="mb-2 flex items-baseline justify-between">
           <h2 className="font-display text-[17px]">내 판매 {listings.length}</h2>
@@ -174,22 +250,39 @@ export function MyPage() {
               </div>
             </Link>
             <div className="flex shrink-0 flex-col gap-1">
-              <Link href={`/listings/${l.id}/edit`} className="rounded-lg bg-chip px-2.5 py-1 text-center text-xs">
-                수정
-              </Link>
-              {l.status === "active" ? (
-                <>
-                  <button onClick={() => setConfirming({ id: l.id, status: "sold" })} className="rounded-lg bg-accent px-2.5 py-1 text-xs font-bold text-white">
-                    판매완료
-                  </button>
-                  <button onClick={() => setConfirming({ id: l.id, status: "hidden" })} className="rounded-lg bg-chip px-2.5 py-1 text-xs">
-                    숨기기
-                  </button>
-                </>
+              {l.status === "reserved" ? (
+                <Link href="/orders?tab=sell" className="rounded-lg bg-ink px-2.5 py-1 text-center text-xs font-bold text-white">
+                  주문 보기
+                </Link>
               ) : (
-                <button onClick={() => setConfirming({ id: l.id, status: "active" })} className="rounded-lg bg-chip px-2.5 py-1 text-xs">
-                  다시 올리기
-                </button>
+                <>
+                  <Link href={`/listings/${l.id}/edit`} className="rounded-lg bg-chip px-2.5 py-1 text-center text-xs">
+                    수정
+                  </Link>
+                  {l.status === "active" ? (
+                    <>
+                      <button
+                        onClick={() => setConfirming({ id: l.id, status: "sold" })}
+                        className="rounded-lg bg-accent px-2.5 py-1 text-xs font-bold text-white"
+                      >
+                        판매완료
+                      </button>
+                      <button
+                        onClick={() => setConfirming({ id: l.id, status: "hidden" })}
+                        className="rounded-lg bg-chip px-2.5 py-1 text-xs"
+                      >
+                        숨기기
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      onClick={() => setConfirming({ id: l.id, status: "active" })}
+                      className="rounded-lg bg-chip px-2.5 py-1 text-xs"
+                    >
+                      다시 올리기
+                    </button>
+                  )}
+                </>
               )}
             </div>
           </div>

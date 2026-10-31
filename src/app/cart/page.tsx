@@ -9,11 +9,11 @@ import { TabBar } from "@/components/TabBar";
 import { TopBar } from "@/components/TopBar";
 import { won } from "@/lib/format";
 import { useCartSummary } from "@/components/useCartSummary";
-import { BUYER_FEE_RATE } from "@/lib/pricing";
 
 export default function CartPage() {
   const { remove } = useCart();
-  const { cart, loading } = useCartSummary();
+  // 수수료는 결제 방법 고를 때 보여준다
+  const { cart, loading } = useCartSummary({ payment: "direct" });
 
   return (
     <>
@@ -34,8 +34,7 @@ export default function CartPage() {
             <SellerGroupCard key={g.seller.id} group={g} onRemove={remove} />
           ))}
           <Card className="flex flex-col gap-1.5">
-            <PriceRow label="상품·배송비" value={cart.subtotal} />
-            <PriceRow label={`안전결제 수수료 ${Math.round(BUYER_FEE_RATE * 100)}%`} value={cart.buyerFee} />
+            <PriceRow label="상품·배송비" value={cart.subtotal} strong />
             <p className="mt-1 text-xs text-sub">배송 방법과 결제 방법은 다음 단계에서 고를 수 있어요</p>
           </Card>
         </>

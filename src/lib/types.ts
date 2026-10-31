@@ -55,7 +55,8 @@ export type Listing = {
   boxGrade: BoxGrade;
   sealed: boolean;
   memo?: string;
-  status: "active" | "sold" | "hidden";
+  // reserved: 주문 들어가서 거래 중
+  status: "active" | "reserved" | "sold" | "hidden";
   photos: string[];
   shipMethods: ShipMethod[];
   // 세트(일괄)면 여러 장르·캐릭터 태그
@@ -85,4 +86,37 @@ export type ProductSummary = {
   minPrice: number | null;
   // 매물 사진 중 대표 하나
   photo?: string;
+};
+
+export type OrderStatus = "paid" | "accepted" | "shipped" | "completed" | "declined";
+
+export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
+  paid: "판매자 수락 대기",
+  accepted: "발송 준비 중",
+  shipped: "배송 중",
+  completed: "구매확정",
+  declined: "판매자가 취소 (환불)",
+};
+
+export type Order = {
+  id: string;
+  buyer_id: string;
+  seller_id: string;
+  status: OrderStatus;
+  payment_method: "safe" | "direct";
+  ship_method: ShipMethod;
+  items_total: number;
+  discount: number;
+  shipping_fee: number;
+  buyer_fee: number;
+  total: number;
+  recipient_name: string;
+  recipient_phone: string;
+  recipient_address: string;
+  tracking_company: string | null;
+  tracking_number: string | null;
+  created_at: string;
+  accept_by: string;
+  order_items: { listing_id: string; title: string; price: number }[];
+  sellers: { nickname: string; user_id: string | null };
 };

@@ -9,6 +9,9 @@ import { SellerGroupCard } from "@/components/SellerGroupCard";
 import { TopBar } from "@/components/TopBar";
 import { won } from "@/lib/format";
 import { useCartSummary } from "@/components/useCartSummary";
+import Link from "next/link";
+import { useAuth } from "@/components/useAuth";
+import { supabase } from "@/lib/supabase";
 import { BUYER_FEE_RATE, type PaymentMethod } from "@/lib/pricing";
 import type { ShipMethod } from "@/lib/types";
 
@@ -30,6 +33,10 @@ export default function CheckoutPage() {
   const router = useRouter();
   const [ship, setShip] = useState<Record<string, ShipMethod>>({});
   const [payment, setPayment] = useState<PaymentMethod>("safe");
+  const [recipient, setRecipient] = useState({ name: "", phone: "", address: "" });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const user = useAuth();
   const { cart, loading } = useCartSummary({ ship, payment });
 
   return (
@@ -38,9 +45,25 @@ export default function CheckoutPage() {
       <Card>
         <h2 className="mb-3 font-display text-[17px]">받는 곳</h2>
         <div className="flex flex-col gap-2">
-          <input placeholder="받는 사람" className="h-11 rounded-xl border border-line px-3 text-sm" />
-          <input placeholder="연락처" inputMode="tel" className="h-11 rounded-xl border border-line px-3 text-sm" />
-          <input placeholder="주소" className="h-11 rounded-xl border border-line px-3 text-sm" />
+          <input
+            value={recipient.name}
+            onChange={(e) => setRecipient({ ...recipient, name: e.target.value })}
+            placeholder="받는 사람"
+            className="h-11 rounded-xl border border-line px-3 text-sm"
+          />
+          <input
+            value={recipient.phone}
+            onChange={(e) => setRecipient({ ...recipient, phone: e.target.value })}
+            placeholder="연락처"
+            inputMode="tel"
+            className="h-11 rounded-xl border border-line px-3 text-sm"
+          />
+          <input
+            value={recipient.address}
+            onChange={(e) => setRecipient({ ...recipient, address: e.target.value })}
+            placeholder={cart.groups.some((g) => g.shipMethod === "half") ? "주소 (반값택배면 받을 편의점)" : "주소"}
+            className="h-11 rounded-xl border border-line px-3 text-sm"
+          />
         </div>
       </Card>
 
@@ -85,9 +108,48 @@ export default function CheckoutPage() {
       </Card>
 
       <div className="sticky bottom-0 mt-auto border-t border-line bg-card p-4">
+        {error && <p className="mb-2 text-center text-xs text-accent">{error}</p>}
+        {user === null ? (
+          <Link
+            href="/login?next=/checkout"
+            className="flex h-13 w-full items-center justify-center rounded-2xl bg-accent font-bold text-white"
+          >
+            로그인하고 주문하기
+          </Link>
+        ) : (
         <button
-          disabled={loading || cart.groups.length === 0}
-          onClick={() => {
+          disabled={
+            busy ||
+            loading ||
+            cart.groups.length === 0 ||
+            !recipient.name.trim() ||
+            !recipient.phone.trim() ||
+            !recipient.address.trim()
+          }
+          onClick={async () => {
+            setBusy(true);
+            setError("");
+            // 판매자마다 주문 하나
+            for (const g of cart.groups) {
+              const { error } = await supabase.rpc("place_order", {
+                p_seller_id: g.seller.id,
+                p_listing_ids: g.lines.map((l) => l.listing.id),
+                p_ship_method: g.shipMethod,
+                p_payment_method: payment,
+                p_name: recipient.name.trim(),
+                p_phone: recipient.phone.trim(),
+                p_address: recipient.address.trim(),
+              });
+              if (error) {
+                setBusy(false);
+                setError(
+                  error.message.includes("own")
+                    ? `${g.seller.nickname} 매물은 내 매물이라 살 수 없어요`
+                    : `${g.seller.nickname} 매물 중에 이미 팔린 게 있어요. 장바구니를 확인해주세요`,
+                );
+                return;
+              }
+            }
             clear();
             router.push("/checkout/done");
           }}
@@ -95,6 +157,7 @@ export default function CheckoutPage() {
         >
           {payment === "safe" ? `${won(cart.total)} 결제하기 (테스트)` : `${won(cart.total)} 주문하기 (테스트)`}
         </button>
+        )}
       </div>
     </>
   );
