@@ -8,6 +8,7 @@ const TABS = [
   { href: "/search", label: "검색" },
   { href: "/sell", label: "판매하기" },
   { href: "/cart", label: "장바구니" },
+  { href: "/me", label: "MY" },
 ];
 
 // children은 탭 바로 위에 같이 붙어 있는 바 (예: 장바구니 결제 바)
