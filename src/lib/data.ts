@@ -11,6 +11,7 @@ type ProductRow = {
 };
 type SellerRow = {
   id: string;
+  user_id: string | null;
   nickname: string;
   shipping_fee: number;
   free_shipping_over: number | null;
@@ -46,6 +47,7 @@ const toProduct = (r: ProductRow): Product => ({
 
 const toSeller = (r: SellerRow): Seller => ({
   id: r.id,
+  userId: r.user_id ?? undefined,
   nickname: r.nickname,
   shippingFee: r.shipping_fee,
   freeShippingOver: r.free_shipping_over ?? undefined,
@@ -262,4 +264,14 @@ export async function resolveName(query: string): Promise<{ franchise: string; c
   const character = characterRows.find((c) => same([c.name, ...c.aliases]));
   if (!character) return undefined;
   return { franchise: franchiseRows.find((f) => f.id === character.franchise_id)!.name, character: character.name };
+}
+
+export async function getSellerActiveCount(sellerId: string): Promise<number> {
+  const { count, error } = await supabase
+    .from("listings")
+    .select("id", { count: "exact", head: true })
+    .eq("seller_id", sellerId)
+    .eq("status", "active");
+  if (error) throw new Error(error.message);
+  return count ?? 0;
 }

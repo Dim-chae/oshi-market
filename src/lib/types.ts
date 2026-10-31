@@ -59,6 +59,8 @@ export type Listing = {
 
 export type Seller = {
   id: string;
+  // 로그인 계정. 예시 판매자는 없음
+  userId?: string;
   nickname: string;
   shippingFee: number;
   // 이 금액 이상 담으면 배송비 무료

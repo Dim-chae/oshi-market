@@ -3,11 +3,24 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/components/CartProvider";
+import { useAuth } from "@/components/useAuth";
 
-export function ListingActions({ listingId }: { listingId: string }) {
+export function ListingActions({ listingId, sellerUserId }: { listingId: string; sellerUserId?: string }) {
   const { ids, add } = useCart();
   const router = useRouter();
+  const user = useAuth();
   const inCart = ids.includes(listingId);
+
+  if (user && user.id === sellerUserId) {
+    return (
+      <div className="sticky bottom-0 mt-auto flex items-center gap-3 border-t border-line bg-card p-4">
+        <span className="grow text-sm text-sub">내가 올린 매물이에요</span>
+        <Link href="/me" className="rounded-2xl bg-ink px-5 py-3 text-sm font-bold text-white">
+          관리하기
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div className="sticky bottom-0 mt-auto flex gap-2 border-t border-line bg-card p-4">

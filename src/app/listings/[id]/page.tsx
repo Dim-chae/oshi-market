@@ -4,7 +4,7 @@ import { GradeChips } from "@/components/GradeChips";
 import { Thumb } from "@/components/Thumb";
 import { TopBar } from "@/components/TopBar";
 import { ListingActions } from "./ListingActions";
-import { getListingDetail } from "@/lib/data";
+import { getListingDetail, getSellerActiveCount } from "@/lib/data";
 import { listingName, won } from "@/lib/format";
 
 export default async function ListingPage({ params }: { params: Promise<{ id: string }> }) {
@@ -12,6 +12,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
   const detail = await getListingDetail(id);
   if (!detail) notFound();
   const { listing, product, seller } = detail;
+  const sellingCount = await getSellerActiveCount(seller.id);
 
   return (
     <>
@@ -44,11 +45,14 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
 
       <Card className="flex items-center gap-3">
         <div className="size-11 rounded-full bg-accent-soft" />
-        <span className="font-display text-base">{seller.nickname}</span>
+        <div className="flex flex-col gap-0.5">
+          <span className="font-display text-base">{seller.nickname}</span>
+          <span className="text-xs text-sub">판매 중 {sellingCount}</span>
+        </div>
       </Card>
 
       {listing.status === "active" ? (
-        <ListingActions listingId={listing.id} />
+        <ListingActions listingId={listing.id} sellerUserId={seller.userId} />
       ) : (
         <p className="mt-auto bg-card py-5 text-center text-sm text-sub">
           {listing.status === "sold" ? "판매완료된 매물이에요" : "지금은 판매하지 않는 매물이에요"}
