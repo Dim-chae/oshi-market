@@ -4,9 +4,18 @@ import { PriceRow } from "./PriceRow";
 import { Thumb } from "./Thumb";
 import { listingName, won } from "@/lib/format";
 import type { SellerGroup } from "@/lib/pricing";
+import { SHIP_METHOD_LABEL, type ShipMethod } from "@/lib/types";
 
-export function SellerGroupCard({ group, onRemove }: { group: SellerGroup; onRemove?: (listingId: string) => void }) {
-  const { seller, lines, discount, shippingFee, total, toFreeShipping } = group;
+export function SellerGroupCard({
+  group,
+  onRemove,
+  onShipChange,
+}: {
+  group: SellerGroup;
+  onRemove?: (listingId: string) => void;
+  onShipChange?: (method: ShipMethod) => void;
+}) {
+  const { seller, lines, discount, shippingFee, total, toFreeShipping, shipOptions, shipMethod } = group;
   const bundle = seller.bundleDiscount;
 
   return (
@@ -40,7 +49,25 @@ export function SellerGroupCard({ group, onRemove }: { group: SellerGroup; onRem
       </div>
       <div className="mt-3 flex flex-col gap-1.5 border-t border-line pt-3">
         {discount > 0 && <PriceRow label="묶음 할인" value={`-${won(discount)}`} tone="text-good" />}
-        <PriceRow label="배송비" value={shippingFee === 0 ? "무료" : shippingFee} tone={shippingFee === 0 ? "text-good" : undefined} />
+        {onShipChange && shipOptions.length > 1 && (
+          <div className="mb-1 flex gap-1.5">
+            {shipOptions.map((m) => (
+              <button
+                key={m}
+                type="button"
+                onClick={() => onShipChange(m)}
+                className={`flex-1 rounded-xl py-2 text-[13px] ${m === shipMethod ? "bg-ink font-bold text-white" : "bg-chip"}`}
+              >
+                {SHIP_METHOD_LABEL[m]} {won(m === "half" ? seller.halfShippingFee : seller.shippingFee)}
+              </button>
+            ))}
+          </div>
+        )}
+        <PriceRow
+          label={`배송비 (${SHIP_METHOD_LABEL[shipMethod]})`}
+          value={shippingFee === 0 ? "무료" : shippingFee}
+          tone={shippingFee === 0 ? "text-good" : undefined}
+        />
         {toFreeShipping !== null && (
           <p className="text-xs text-warn">{won(toFreeShipping)} 더 담으면 이 판매자 배송비 무료</p>
         )}

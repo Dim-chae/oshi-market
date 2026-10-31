@@ -36,6 +36,7 @@ export default function CartPage() {
           <Card className="flex flex-col gap-1.5">
             <PriceRow label="상품·배송비" value={cart.subtotal} />
             <PriceRow label={`안전결제 수수료 ${Math.round(BUYER_FEE_RATE * 100)}%`} value={cart.buyerFee} />
+            <p className="mt-1 text-xs text-sub">배송 방법과 결제 방법은 다음 단계에서 고를 수 있어요</p>
           </Card>
         </>
       )}

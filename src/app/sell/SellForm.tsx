@@ -11,11 +11,14 @@ import { supabase } from "@/lib/supabase";
 import {
   GOODS_TYPE_LABEL,
   PACKAGE_LABEL,
+  SHIP_METHOD_LABEL,
   type BodyGrade,
   type BoxGrade,
   type Franchise,
   type GoodsType,
+  type Listing,
   type Product,
+  type ShipMethod,
 } from "@/lib/types";
 
 const MAX_PHOTOS = 8;
@@ -78,27 +81,38 @@ export function SellForm({
   products,
   franchises,
   suggestions,
+  initial,
 }: {
   products: Product[];
   franchises: Franchise[];
   suggestions: { franchises: NameOption[]; characters: Record<string, NameOption[]> };
+  // 있으면 수정 모드
+  initial?: Listing;
 }) {
   const user = useAuth();
   const router = useRouter();
-  const [franchise, setFranchise] = useState(franchises[0]?.name ?? "");
-  const [character, setCharacter] = useState("");
-  const [goodsType, setGoodsType] = useState<GoodsType>("plush");
+  const [franchise, setFranchise] = useState(initial?.franchiseName ?? franchises[0]?.name ?? "");
+  const [character, setCharacter] = useState(initial?.character ?? "");
+  const [goodsType, setGoodsType] = useState<GoodsType>(initial?.goodsType ?? "plush");
   // "" = 아직 안 고름, "free" = 목록에 없어서 제목 직접 입력
-  const [productId, setProductId] = useState("");
-  const [title, setTitle] = useState("");
-  const [bodyGrade, setBodyGrade] = useState<BodyGrade>("A");
-  const [packState, setPackState] = useState<PackState>("sealed");
-  const [packGrade, setPackGrade] = useState<Exclude<BoxGrade, "none">>("A");
+  const [productId, setProductId] = useState(initial ? (initial.productId ?? "free") : "");
+  const [title, setTitle] = useState(initial?.title ?? "");
+  const [bodyGrade, setBodyGrade] = useState<BodyGrade>(initial?.bodyGrade ?? "A");
+  const [packState, setPackState] = useState<PackState>(
+    !initial || initial.sealed ? "sealed" : initial.boxGrade === "none" ? "none" : "opened",
+  );
+  const [packGrade, setPackGrade] = useState<Exclude<BoxGrade, "none">>(
+    initial && initial.boxGrade !== "none" ? initial.boxGrade : "A",
+  );
+  const [shipMethods, setShipMethods] = useState<ShipMethod[]>(initial?.shipMethods ?? ["normal"]);
   const sealed = packState === "sealed";
   const boxGrade: BoxGrade = packState === "none" ? "none" : packGrade;
-  const [price, setPrice] = useState("");
-  const [memo, setMemo] = useState("");
-  const [photos, setPhotos] = useState<{ file: File; preview: string }[]>([]);
+  const [price, setPrice] = useState(initial ? String(initial.price) : "");
+  const [memo, setMemo] = useState(initial?.memo ?? "");
+  // 이미 올라간 사진은 file 없이 preview(URL)만
+  const [photos, setPhotos] = useState<{ file?: File; preview: string }[]>(
+    initial?.photos.map((preview) => ({ preview })) ?? [],
+  );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -117,7 +131,8 @@ export function SellForm({
     franchise.trim() &&
     (isFree ? title.trim() : candidates.some((p) => p.id === productId)) &&
     Number(price) > 0 &&
-    photos.length > 0;
+    photos.length > 0 &&
+    shipMethods.length > 0;
 
   function addPhotos(files: FileList | null) {
     if (!files) return;
@@ -133,17 +148,13 @@ export function SellForm({
     if (!user) return;
     setBusy(true);
     setError("");
-    const { data: seller } = await supabase
-      .from("sellers")
-      .select("id")
-      .eq("user_id", user.id)
-      .single();
     let photoUrls: string[];
     try {
-      photoUrls = await uploadListingPhotos(
+      const uploaded = await uploadListingPhotos(
         user.id,
-        photos.map((p) => p.file),
+        photos.flatMap((p) => (p.file ? [p.file] : [])),
       );
+      photoUrls = photos.map((p) => (p.file ? uploaded.shift()! : p.preview));
     } catch {
       setBusy(false);
       setError("사진을 올리지 못했어요. 잠시 뒤 다시 해주세요");
@@ -152,10 +163,7 @@ export function SellForm({
     const product = isFree
       ? undefined
       : products.find((p) => p.id === productId);
-    const { data, error } = await supabase
-      .from("listings")
-      .insert({
-        seller_id: seller?.id,
+    const fields = {
         product_id: product?.id ?? null,
         title: product ? null : title.trim(),
         franchise_name: franchise.trim(),
@@ -167,12 +175,27 @@ export function SellForm({
         sealed,
         memo: memo.trim() || null,
         photos: photoUrls,
-      })
-      .select("id")
-      .single();
+        ship_methods: shipMethods,
+    };
+    let id = initial?.id;
+    if (initial) {
+      const { error } = await supabase.from("listings").update(fields).eq("id", initial.id);
+      if (error) id = undefined;
+    } else {
+      const { data: seller } = await supabase.from("sellers").select("id").eq("user_id", user.id).single();
+      const { data } = await supabase
+        .from("listings")
+        .insert({ ...fields, seller_id: seller?.id })
+        .select("id")
+        .single();
+      id = data?.id;
+    }
     setBusy(false);
-    if (error || !data) setError("등록하지 못했어요. 잠시 뒤 다시 해주세요");
-    else router.push(`/listings/${data.id}`);
+    if (!id) setError("저장하지 못했어요. 잠시 뒤 다시 해주세요");
+    else {
+      router.push(`/listings/${id}`);
+      router.refresh();
+    }
   }
 
   if (user === undefined) return null;
@@ -390,6 +413,24 @@ export function SellForm({
           rows={2}
           className="mt-2 w-full rounded-xl border border-line px-3 py-2 text-sm"
         />
+        <p className="mt-4 mb-2 text-[13px] font-bold">배송 방법 <span className="font-normal text-sub">(여러 개 가능)</span></p>
+        <div className="flex gap-1.5">
+          {(Object.keys(SHIP_METHOD_LABEL) as ShipMethod[]).map((m) => (
+            <button
+              key={m}
+              type="button"
+              onClick={() =>
+                setShipMethods((prev) => (prev.includes(m) ? prev.filter((x) => x !== m) : [...prev, m]))
+              }
+              className={`flex-1 rounded-xl py-2.5 text-sm ${
+                shipMethods.includes(m) ? "bg-accent font-bold text-white" : "bg-chip"
+              }`}
+            >
+              {SHIP_METHOD_LABEL[m]}
+            </button>
+          ))}
+        </div>
+        <p className="mt-1.5 text-xs text-sub">택배비는 MY에서 정해요</p>
       </Card>
 
       <div className="px-4 pt-4">
@@ -397,7 +438,7 @@ export function SellForm({
           disabled={!canSubmit || busy}
           className="h-13 w-full rounded-2xl bg-accent font-bold text-white disabled:opacity-40"
         >
-          등록하기
+          {initial ? "수정하기" : "등록하기"}
         </button>
         {busy && (
           <p className="mt-2 text-center text-xs text-sub">사진 올리는 중…</p>

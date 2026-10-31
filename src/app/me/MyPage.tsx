@@ -9,7 +9,13 @@ import { listingName, won } from "@/lib/format";
 import { supabase } from "@/lib/supabase";
 import type { GoodsType, Listing } from "@/lib/types";
 
-type SellerForm = { id: string; nickname: string; shippingFee: string; freeShippingOver: string };
+type SellerForm = {
+  id: string;
+  nickname: string;
+  shippingFee: string;
+  halfShippingFee: string;
+  freeShippingOver: string;
+};
 type MyListing = {
   id: string;
   title: string | null;
@@ -38,6 +44,7 @@ export function MyPage() {
         id: s.id,
         nickname: s.nickname,
         shippingFee: String(s.shipping_fee),
+        halfShippingFee: String(s.half_shipping_fee),
         freeShippingOver: s.free_shipping_over ? String(s.free_shipping_over) : "",
       });
       const { data: rows } = await supabase
@@ -59,6 +66,7 @@ export function MyPage() {
       .update({
         nickname: seller.nickname.trim(),
         shipping_fee: Number(seller.shippingFee) || 0,
+        half_shipping_fee: Number(seller.halfShippingFee) || 0,
         free_shipping_over: Number(seller.freeShippingOver) || null,
       })
       .eq("id", seller.id);
@@ -97,11 +105,18 @@ export function MyPage() {
             <h2 className="mb-3 font-display text-[17px]">내 정보</h2>
             <p className="mb-1.5 text-[13px] font-bold">닉네임</p>
             <input value={seller.nickname} onChange={(e) => edit({ nickname: e.target.value })} className={input} />
-            <p className="mt-3 mb-1.5 text-[13px] font-bold">배송비</p>
+            <p className="mt-3 mb-1.5 text-[13px] font-bold">일반택배 배송비</p>
             <input
               inputMode="numeric"
               value={seller.shippingFee}
               onChange={(e) => edit({ shippingFee: e.target.value.replace(/\D/g, "") })}
+              className={input}
+            />
+            <p className="mt-3 mb-1.5 text-[13px] font-bold">반값택배 배송비</p>
+            <input
+              inputMode="numeric"
+              value={seller.halfShippingFee}
+              onChange={(e) => edit({ halfShippingFee: e.target.value.replace(/\D/g, "") })}
               className={input}
             />
             <p className="mt-3 mb-1.5 text-[13px] font-bold">이 금액 이상이면 무료배송 (선택)</p>
@@ -147,6 +162,9 @@ export function MyPage() {
               </div>
             </Link>
             <div className="flex shrink-0 flex-col gap-1">
+              <Link href={`/listings/${l.id}/edit`} className="rounded-lg bg-chip px-2.5 py-1 text-center text-xs">
+                수정
+              </Link>
               {l.status === "active" ? (
                 <>
                   <button onClick={() => setStatus(l.id, "sold")} className="rounded-lg bg-accent px-2.5 py-1 text-xs font-bold text-white">

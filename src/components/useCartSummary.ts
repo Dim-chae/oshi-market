@@ -2,10 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { getCartLines } from "@/lib/data";
-import { summarizeCart, type CartLine, type CartSummary } from "@/lib/pricing";
+import { summarizeCart, type CartLine, type CartSummary, type PaymentMethod } from "@/lib/pricing";
+import type { ShipMethod } from "@/lib/types";
 import { useCart } from "./CartProvider";
 
-export function useCartSummary(): { cart: CartSummary; loading: boolean } {
+export function useCartSummary(
+  options: { ship?: Record<string, ShipMethod>; payment?: PaymentMethod } = {},
+): { cart: CartSummary; loading: boolean } {
   const { ids } = useCart();
   const [lines, setLines] = useState<CartLine[]>([]);
   const [loading, setLoading] = useState(true);
@@ -23,5 +26,5 @@ export function useCartSummary(): { cart: CartSummary; loading: boolean } {
     };
   }, [key]);
 
-  return { cart: summarizeCart(lines), loading };
+  return { cart: summarizeCart(lines, options), loading };
 }

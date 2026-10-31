@@ -14,6 +14,7 @@ type SellerRow = {
   user_id: string | null;
   nickname: string;
   shipping_fee: number;
+  half_shipping_fee: number;
   free_shipping_over: number | null;
   bundle_min_count: number | null;
   bundle_rate: number | null;
@@ -33,6 +34,7 @@ type ListingRow = {
   memo: string | null;
   status: Listing["status"];
   photos: string[] | null;
+  ship_methods: Listing["shipMethods"];
   created_at: string;
 };
 
@@ -50,6 +52,7 @@ const toSeller = (r: SellerRow): Seller => ({
   userId: r.user_id ?? undefined,
   nickname: r.nickname,
   shippingFee: r.shipping_fee,
+  halfShippingFee: r.half_shipping_fee,
   freeShippingOver: r.free_shipping_over ?? undefined,
   bundleDiscount:
     r.bundle_min_count && r.bundle_rate ? { minCount: r.bundle_min_count, rate: Number(r.bundle_rate) } : undefined,
@@ -70,6 +73,7 @@ const toListing = (r: ListingRow): Listing => ({
   memo: r.memo ?? undefined,
   status: r.status,
   photos: r.photos ?? [],
+  shipMethods: r.ship_methods,
   createdAt: r.created_at,
 });
 

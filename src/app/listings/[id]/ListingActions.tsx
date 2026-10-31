@@ -15,8 +15,8 @@ export function ListingActions({ listingId, sellerUserId }: { listingId: string;
     return (
       <div className="sticky bottom-0 mt-auto flex items-center gap-3 border-t border-line bg-card p-4">
         <span className="grow text-sm text-sub">내가 올린 매물이에요</span>
-        <Link href="/me" className="rounded-2xl bg-ink px-5 py-3 text-sm font-bold text-white">
-          관리하기
+        <Link href={`/listings/${listingId}/edit`} className="rounded-2xl bg-ink px-5 py-3 text-sm font-bold text-white">
+          수정하기
         </Link>
       </div>
     );

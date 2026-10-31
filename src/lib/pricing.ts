@@ -1,13 +1,19 @@
-import type { Listing, Product, Seller } from "./types";
+import type { Listing, Product, Seller, ShipMethod } from "./types";
 
 // 안전결제 수수료. PG 원가 수준으로 구매자에게 붙인다 (요율은 PG 계약 후 확정)
 export const BUYER_FEE_RATE = 0.03;
+
+// 안전결제(오시마켓이 돈 보관) 또는 판매자 계좌로 직접 이체(수수료 없음, 보호 없음)
+export type PaymentMethod = "safe" | "direct";
 
 export type CartLine = { listing: Listing; product?: Product; seller: Seller };
 
 export type SellerGroup = {
   seller: Seller;
   lines: CartLine[];
+  // 담은 매물 모두가 가능한 배송 방법
+  shipOptions: ShipMethod[];
+  shipMethod: ShipMethod;
   itemsTotal: number;
   discount: number;
   shippingFee: number;
@@ -23,17 +29,28 @@ export type CartSummary = {
   total: number;
 };
 
-function priceGroup(seller: Seller, lines: CartLine[]): SellerGroup {
+const feeOf = (seller: Seller, method: ShipMethod) => (method === "half" ? seller.halfShippingFee : seller.shippingFee);
+
+function priceGroup(seller: Seller, lines: CartLine[], chosen?: ShipMethod): SellerGroup {
+  const common = (["normal", "half"] as ShipMethod[]).filter((m) => lines.every((l) => l.listing.shipMethods.includes(m)));
+  // 같이 보낼 방법이 없으면 일반택배로
+  const shipOptions: ShipMethod[] = common.length ? common : ["normal"];
+  const shipMethod =
+    chosen && shipOptions.includes(chosen)
+      ? chosen
+      : [...shipOptions].sort((a, b) => feeOf(seller, a) - feeOf(seller, b))[0];
   const itemsTotal = lines.reduce((sum, l) => sum + l.listing.price, 0);
   const bundle = seller.bundleDiscount;
   const discount = bundle && lines.length >= bundle.minCount ? Math.round(itemsTotal * bundle.rate) : 0;
   const afterDiscount = itemsTotal - discount;
   const freeOver = seller.freeShippingOver;
   const isFree = freeOver !== undefined && afterDiscount >= freeOver;
-  const shippingFee = isFree ? 0 : seller.shippingFee;
+  const shippingFee = isFree ? 0 : feeOf(seller, shipMethod);
   return {
     seller,
     lines,
+    shipOptions,
+    shipMethod,
     itemsTotal,
     discount,
     shippingFee,
@@ -42,15 +59,18 @@ function priceGroup(seller: Seller, lines: CartLine[]): SellerGroup {
   };
 }
 
-export function summarizeCart(lines: CartLine[]): CartSummary {
+export function summarizeCart(
+  lines: CartLine[],
+  { ship = {}, payment = "safe" }: { ship?: Record<string, ShipMethod>; payment?: PaymentMethod } = {},
+): CartSummary {
   const bySeller = new Map<string, CartLine[]>();
   for (const line of lines) {
     const group = bySeller.get(line.seller.id) ?? [];
     group.push(line);
     bySeller.set(line.seller.id, group);
   }
-  const groups = [...bySeller.values()].map((group) => priceGroup(group[0].seller, group));
+  const groups = [...bySeller.values()].map((group) => priceGroup(group[0].seller, group, ship[group[0].seller.id]));
   const subtotal = groups.reduce((sum, g) => sum + g.total, 0);
-  const buyerFee = Math.round(subtotal * BUYER_FEE_RATE);
+  const buyerFee = payment === "safe" ? Math.round(subtotal * BUYER_FEE_RATE) : 0;
   return { groups, subtotal, buyerFee, total: subtotal + buyerFee };
 }

@@ -35,6 +35,9 @@ export const PACKAGE_LABEL: Record<GoodsType, string> = {
   etc: "포장",
 };
 
+export type ShipMethod = "normal" | "half";
+export const SHIP_METHOD_LABEL: Record<ShipMethod, string> = { normal: "일반택배", half: "반값택배" };
+
 export type BodyGrade = "A" | "B" | "C";
 export type BoxGrade = "A" | "B" | "C" | "none";
 
@@ -54,6 +57,7 @@ export type Listing = {
   memo?: string;
   status: "active" | "sold" | "hidden";
   photos: string[];
+  shipMethods: ShipMethod[];
   createdAt: string;
 };
 
@@ -62,7 +66,9 @@ export type Seller = {
   // 로그인 계정. 예시 판매자는 없음
   userId?: string;
   nickname: string;
+  // 일반택배
   shippingFee: number;
+  halfShippingFee: number;
   // 이 금액 이상 담으면 배송비 무료
   freeShippingOver?: number;
   // 같은 판매자 거 minCount개 이상이면 rate만큼 할인

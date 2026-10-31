@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Card } from "@/components/Card";
 import { useCart } from "@/components/CartProvider";
@@ -8,11 +9,28 @@ import { SellerGroupCard } from "@/components/SellerGroupCard";
 import { TopBar } from "@/components/TopBar";
 import { won } from "@/lib/format";
 import { useCartSummary } from "@/components/useCartSummary";
+import { BUYER_FEE_RATE, type PaymentMethod } from "@/lib/pricing";
+import type { ShipMethod } from "@/lib/types";
+
+const PAYMENTS: { value: PaymentMethod; label: string; hint: string }[] = [
+  {
+    value: "safe",
+    label: `안전결제 (수수료 ${Math.round(BUYER_FEE_RATE * 100)}%)`,
+    hint: "돈은 오시마켓이 보관하고 있다가, 받은 물건을 확인하고 구매확정하면 판매자에게 보내요",
+  },
+  {
+    value: "direct",
+    label: "판매자에게 직접 계좌이체 (수수료 없음)",
+    hint: "",
+  },
+];
 
 export default function CheckoutPage() {
   const { clear } = useCart();
   const router = useRouter();
-  const { cart, loading } = useCartSummary();
+  const [ship, setShip] = useState<Record<string, ShipMethod>>({});
+  const [payment, setPayment] = useState<PaymentMethod>("safe");
+  const { cart, loading } = useCartSummary({ ship, payment });
 
   return (
     <>
@@ -27,16 +45,43 @@ export default function CheckoutPage() {
       </Card>
 
       {cart.groups.map((g) => (
-        <SellerGroupCard key={g.seller.id} group={g} />
+        <SellerGroupCard
+          key={g.seller.id}
+          group={g}
+          onShipChange={(m) => setShip((prev) => ({ ...prev, [g.seller.id]: m }))}
+        />
       ))}
+
+      <Card>
+        <h2 className="mb-3 font-display text-[17px]">결제 방법</h2>
+        <div className="flex flex-col gap-2">
+          {PAYMENTS.map((p) => (
+            <button
+              key={p.value}
+              type="button"
+              onClick={() => setPayment(p.value)}
+              className={`rounded-2xl border px-3 py-3 text-left text-sm ${
+                p.value === payment ? "border-2 border-accent bg-accent-soft font-bold" : "border-line"
+              }`}
+            >
+              {p.label}
+            </button>
+          ))}
+        </div>
+        {payment === "safe" ? (
+          <p className="mt-2 text-xs text-sub">{PAYMENTS[0].hint}</p>
+        ) : (
+          <div className="mt-3 rounded-xl bg-warn-soft p-3 text-xs leading-relaxed text-warn">
+            <b>안전거래 보호를 받을 수 없어요.</b> 물건이 안 오거나 설명과 다르게 와도 오시마켓이 환불을 도와드릴 수
+            없어요. 판매자 계좌는 판매자가 주문을 수락하면 알려드려요.
+          </div>
+        )}
+      </Card>
 
       <Card className="flex flex-col gap-1.5">
         <PriceRow label="상품·배송비" value={cart.subtotal} />
-        <PriceRow label="안전결제 수수료" value={cart.buyerFee} />
+        {payment === "safe" && <PriceRow label="안전결제 수수료" value={cart.buyerFee} />}
         <PriceRow label="결제 금액" value={cart.total} strong />
-        <p className="mt-2 text-xs text-sub">
-          돈은 오시마켓이 보관하고 있다가, 받은 물건을 확인하고 구매확정하면 판매자에게 보내요
-        </p>
       </Card>
 
       <div className="sticky bottom-0 mt-auto border-t border-line bg-card p-4">
@@ -48,7 +93,7 @@ export default function CheckoutPage() {
           }}
           className="h-13 w-full rounded-2xl bg-accent font-bold text-white hover:bg-accent-dark disabled:opacity-40"
         >
-          {won(cart.total)} 결제하기 (테스트)
+          {payment === "safe" ? `${won(cart.total)} 결제하기 (테스트)` : `${won(cart.total)} 주문하기 (테스트)`}
         </button>
       </div>
     </>
