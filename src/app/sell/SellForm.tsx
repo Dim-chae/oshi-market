@@ -198,6 +198,7 @@ export function SellForm({
         if (data) setDefaultFees(data.ship_fees);
       });
   }, [user]);
+  const [editingFees, setEditingFees] = useState(Object.keys(initial?.shipFees ?? {}).length > 0);
   const feeInput = (m: ShipMethod) => shipFees[m] ?? String(defaultFees[m]);
   const feeToSave = (m: ShipMethod) => {
     const v = Number(feeInput(m));
@@ -585,30 +586,42 @@ export function SellForm({
                   prev.includes(m) ? prev.filter((x) => x !== m) : [...prev, m],
                 )
               }
-              className={`flex-1 rounded-xl py-2.5 text-sm ${
+              className={`flex flex-col items-center rounded-xl py-2 text-sm ${
                 shipMethods.includes(m)
                   ? "bg-accent font-bold text-white"
                   : "bg-chip"
               }`}
             >
               {SHIP_METHOD_LABEL[m]}
+              <span className="text-xs font-normal opacity-80">
+                {Number(feeInput(m)).toLocaleString("ko-KR")}원
+              </span>
             </button>
           ))}
         </div>
-        {shipMethods.map((m) => (
-          <label key={m} className="mt-2 flex items-center gap-2 text-sm">
-            <span className="w-24 shrink-0 text-sub">{SHIP_METHOD_LABEL[m]}</span>
-            <input
-              inputMode="numeric"
-              value={feeInput(m)}
-              onChange={(e) =>
-                setShipFees((prev) => ({ ...prev, [m]: e.target.value.replace(/\D/g, "") }))
-              }
-              className="h-10 grow rounded-xl border border-line px-3 text-sm"
-            />
-            <span className="text-sub">원</span>
-          </label>
-        ))}
+        {/* 택배비는 MY 기본값. 이 매물만 다르게 받을 때만 펼쳐서 고친다 */}
+        {editingFees ? (
+          <div className="mt-2 grid grid-cols-2 gap-1.5">
+            {shipMethods.map((m) => (
+              <label key={m} className="flex min-w-0 items-center gap-1 rounded-xl border border-line px-2 text-xs">
+                <span className="shrink-0 text-sub">{SHIP_METHOD_LABEL[m].split(" ")[0]}</span>
+                <input
+                  inputMode="numeric"
+                  value={feeInput(m)}
+                  onChange={(e) =>
+                    setShipFees((prev) => ({ ...prev, [m]: e.target.value.replace(/\D/g, "") }))
+                  }
+                  className="h-9 w-0 grow text-right text-sm outline-none"
+                />
+                <span className="text-sub">원</span>
+              </label>
+            ))}
+          </div>
+        ) : (
+          <button type="button" onClick={() => setEditingFees(true)} className="mt-2 text-xs text-sub underline">
+            이 매물만 택배비 다르게
+          </button>
+        )}
       </Card>
 
       <div className="px-4 pt-4">
