@@ -93,7 +93,7 @@ export function OrderDetail({ id }: { id: string }) {
       {isSeller && order.status === "paid" && (
         <Card>
           <h2 className="mb-1 font-display text-[17px]">아직 갖고 있나요?</h2>
-          <p className="mb-3 text-xs text-sub">다른 데서 팔렸으면 &lsquo;없어요&rsquo;를 눌러주세요. 패널티 없어요</p>
+          <p className="mb-3 text-xs text-sub">없어요를 눌러도 패널티는 없어요</p>
           <div className="flex gap-2">
             <button onClick={() => setConfirming("accept")} className="h-12 flex-1 rounded-2xl bg-accent font-bold text-white">
               보낼게요
@@ -136,7 +136,6 @@ export function OrderDetail({ id }: { id: string }) {
       {!isSeller && order.status === "shipped" && (
         <Card>
           <h2 className="mb-1 font-display text-[17px]">물건 받았나요?</h2>
-          <p className="mb-3 text-xs text-sub">상태가 설명과 다르면 구매확정 전에 알려주세요 (클레임은 곧 붙여요)</p>
           <button onClick={() => setConfirming("complete")} className="h-12 w-full rounded-2xl bg-accent font-bold text-white">
             구매확정
           </button>

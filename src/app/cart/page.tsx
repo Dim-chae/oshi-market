@@ -29,13 +29,11 @@ export default function CartPage() {
         </Card>
       ) : (
         <>
-          <p className="mx-4 mt-3 text-[13px] text-sub">같은 판매자 거는 배송비 한 번만 내요</p>
           {cart.groups.map((g) => (
             <SellerGroupCard key={g.seller.id} group={g} onRemove={remove} />
           ))}
           <Card className="flex flex-col gap-1.5">
             <PriceRow label="상품·배송비" value={cart.subtotal} strong />
-            <p className="mt-1 text-xs text-sub">배송 방법과 결제 방법은 다음 단계에서 고를 수 있어요</p>
           </Card>
         </>
       )}

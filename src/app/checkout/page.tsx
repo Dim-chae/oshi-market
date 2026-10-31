@@ -15,16 +15,14 @@ import { supabase } from "@/lib/supabase";
 import { BUYER_FEE_RATE, type PaymentMethod } from "@/lib/pricing";
 import type { ShipMethod } from "@/lib/types";
 
-const PAYMENTS: { value: PaymentMethod; label: string; hint: string }[] = [
+const PAYMENTS: { value: PaymentMethod; label: string }[] = [
   {
     value: "safe",
     label: `안전결제 (수수료 ${Math.round(BUYER_FEE_RATE * 100)}%)`,
-    hint: "돈은 오시마켓이 보관하고 있다가, 받은 물건을 확인하고 구매확정하면 판매자에게 보내요",
   },
   {
     value: "direct",
     label: "판매자에게 직접 계좌이체 (수수료 없음)",
-    hint: "",
   },
 ];
 
@@ -91,9 +89,7 @@ export default function CheckoutPage() {
             </button>
           ))}
         </div>
-        {payment === "safe" ? (
-          <p className="mt-2 text-xs text-sub">{PAYMENTS[0].hint}</p>
-        ) : (
+        {payment === "direct" && (
           <div className="mt-3 rounded-xl bg-warn-soft p-3 text-xs leading-relaxed text-warn">
             <b>안전거래 보호를 받을 수 없어요.</b> 물건이 안 오거나 설명과 다르게 와도 오시마켓이 환불을 도와드릴 수
             없어요. 판매자 계좌는 판매자가 주문을 수락하면 알려드려요.

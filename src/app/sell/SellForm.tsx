@@ -310,7 +310,6 @@ export function SellForm({
           <>
             <p className="mb-1.5 text-[13px] font-bold">
               장르{" "}
-              <span className="font-normal text-sub">(섞였으면 여러 개)</span>
             </p>
             <MultiNamePicker
               options={suggestions.franchises}
@@ -437,9 +436,6 @@ export function SellForm({
                   onChange={setTitle}
                   placeholder="예: 우사기 쿠지 A상 인형"
                 />
-                <p className="mt-1.5 text-xs text-sub">
-                  다른 사람이 쓴 이름이 뜨면 그걸 골라주세요. 같은 상품끼리 모여요
-                </p>
               </>
             )}
           </>
@@ -549,7 +545,7 @@ export function SellForm({
           className="mt-2 w-full rounded-xl border border-line px-3 py-2 text-sm"
         />
         <p className="mt-4 mb-2 text-[13px] font-bold">
-          배송 방법 <span className="font-normal text-sub">(여러 개 가능)</span>
+          배송 방법
         </p>
         <div className="flex gap-1.5">
           {(Object.keys(SHIP_METHOD_LABEL) as ShipMethod[]).map((m) => (
@@ -571,7 +567,6 @@ export function SellForm({
             </button>
           ))}
         </div>
-        <p className="mt-1.5 text-xs text-sub">택배비는 MY에서 정해요</p>
       </Card>
 
       <div className="px-4 pt-4">

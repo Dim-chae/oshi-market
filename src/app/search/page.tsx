@@ -27,7 +27,6 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
       </form>
 
       <Card>
-        <p className="mb-1 text-xs text-sub">매물 있는 것만 · 매물 많은 순</p>
         {results.length === 0 ? (
           <p className="py-8 text-center text-sm text-sub">아직 매물이 없어요</p>
         ) : (

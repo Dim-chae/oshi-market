@@ -193,7 +193,7 @@ export function MyPage() {
           <form onSubmit={saveBank}>
             <h2 className="mb-1 font-display text-[17px]">정산·입금 계좌</h2>
             <p className="mb-3 text-xs text-sub">
-              직접 계좌이체 주문을 수락하면 그 구매자에게만 보여요. 다른 사람은 볼 수 없어요
+              수락한 계좌이체 주문의 구매자에게만 보여요
             </p>
             <div className="flex flex-col gap-2">
               <input
