@@ -19,6 +19,9 @@ export default async function Home() {
     <>
       <div className="flex flex-col gap-3.5 bg-card px-4 pt-4 pb-5">
         <span className="font-display text-[26px] text-accent">오시마켓</span>
+        <p className="rounded-xl bg-accent-soft px-3 py-2 text-xs text-accent">
+          지금은 미리 보기 중이에요. 올라온 매물은 예시라 실제로 살 수 없어요
+        </p>
         <Link href="/search" className="flex h-12 items-center rounded-2xl bg-bg px-4 text-sm text-sub">
           작품, 캐릭터, 상품 이름
         </Link>
