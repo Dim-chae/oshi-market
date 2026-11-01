@@ -18,9 +18,8 @@ const needsSeller = (o: Order) =>
 
 export function OrderList() {
   const user = useAuth();
-  const [tab, setTab] = useState<"buy" | "sell">(
-    useSearchParams().get("tab") === "sell" ? "sell" : "buy",
-  );
+  // MY에서 판매내역(?tab=sell) / 구매내역으로 따로 들어온다
+  const tab = useSearchParams().get("tab") === "sell" ? "sell" : "buy";
   const [orders, setOrders] = useState<Order[] | null>(null);
 
   useEffect(() => {
@@ -64,25 +63,16 @@ export function OrderList() {
     );
   }
 
-  const tabClass = (active: boolean) =>
-    `flex-1 rounded py-2.5 text-sm ${active ? "bg-ink font-bold text-white" : "bg-chip"}`;
-
   return (
-    <div className="pb-4">
-      <div className="flex gap-1.5 bg-card px-4 py-3">
-        <button
-          onClick={() => setTab("buy")}
-          className={tabClass(tab === "buy")}
-        >
-          구매내역
-        </button>
-        <button
-          onClick={() => setTab("sell")}
-          className={tabClass(tab === "sell")}
-        >
-          판매내역
-        </button>
-      </div>
+    <div className="flex grow flex-col bg-card">
+      <header className="flex h-14 items-center gap-3 border-b border-line bg-card px-4 md:px-0">
+        <Link href="/me" aria-label="뒤로" className="text-2xl leading-none">
+          ‹
+        </Link>
+        <h1 className="text-base font-bold">
+          {tab === "sell" ? "판매내역" : "구매내역"}
+        </h1>
+      </header>
       <Card>
         {orders === null ? (
           <p className="py-6 text-center text-sm text-sub">불러오는 중</p>
