@@ -7,3 +7,91 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+# 오시마켓 — 에이전트 인수인계 (2026-11-01 기준)
+
+이 저장소에서 일하는 AI 에이전트(Codex 등)를 위한 인수인계 문서다.
+기획·결정 사항의 원본은 `docs/SPEC.md`. 작업 전에 SPEC.md를 먼저 읽고, 결정이 바뀌면 SPEC.md도 같이 고친다. `CLAUDE.md`에도 같은 규칙이 있다.
+
+## 1. 무엇인가
+
+- 덕후(오타쿠) 굿즈 중고거래 웹서비스. 같은 상품 매물을 모아 시세 비교, 상태 등급, 안전결제(지금은 테스트), 위시리스트("N명이 찾는 중")
+- 주소: https://oshi.market (예비: https://oshi-market.oshi-market.workers.dev)
+- 저장소: github.com/Dim-chae/oshi-market (private, `main`)
+- 단계: 실사용자 테스트 전 MVP. 실결제 없음. 예시 매물은 사진 없는 회색 자리표시
+
+## 2. 스택
+
+- Next.js 16.4.2 (App Router) + React 19.1 + Tailwind v4 + TypeScript
+- Supabase (Postgres·Auth·Storage), 프로젝트 ref `bagxwxvpzxepsdsrdvoi`
+- Cloudflare Workers 배포: OpenNext `@opennextjs/cloudflare` 1.20.12, wrangler 4.151.1 (`wrangler.jsonc`, `open-next.config.ts`)
+- 패키지는 나온 지 2주 넘은 버전으로 `--save-exact` 고정
+
+## 3. 실행 · 배포
+
+```bash
+npm install
+npm run dev          # http://localhost:3000
+npx tsc --noEmit     # 커밋 전 필수
+npm run lint         # 기존 경고 9개(react-hooks set-state-in-effect 등)는 알고 둔 것. 에러 0이면 통과
+CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... npm run deploy
+```
+
+- `.env.local`(gitignore): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. 둘 다 공개용 값
+- 비밀 값(Cloudflare 토큰·계정 ID, Supabase 개인 접근 토큰)은 저장소·파일에 넣지 않는다. 필요하면 사용자에게 받아 그 명령에서만 쓴다
+- CI 자동 배포 아직 없음. 작업 단위로 커밋하고 push
+
+## 4. DB 변경 규칙
+
+- 변경은 `supabase/NNN_설명.sql` 새 파일로. 실행한 파일은 고치지 않는다. 마지막 번호 036
+- 실행: Supabase SQL Editor 또는 Management API (`POST https://api.supabase.com/v1/projects/bagxwxvpzxepsdsrdvoi/database/query`, Bearer 개인 토큰)
+- 테스트는 `begin; ... rollback;`. 사용자 흉내: `select set_config('request.jwt.claims', '{"sub":"<uuid>","role":"authenticated"}', true); set local role authenticated;`
+- 권한은 RLS. 상태 바꾸기(주문·클레임·후기·상품 승인)는 전부 `security definer` 함수로만
+
+## 5. 데이터 모델
+
+- `franchises`(장르, aliases) / `characters`(장르별, aliases): 장르 26개, 오타쿠 장르만 (캐릭터 브랜드·디즈니 X)
+- `products`(카탈로그): `status` approved/pending, `aliases`, `photo`, `created_by`. 사용자는 "등록 요청"(pending, 사진 필수)만, 운영자가 승인/합치기/거절
+- `listings`(매물): product_id 또는 title, franchise_name, character, goods_type(10종), body_grade/box_grade/sealed, photos[], ship_methods(normal/half), ship_fees, quantity, is_set·set_*, status(active/reserved/sold/hidden)
+- `sellers`(사용자 = 판매자 겸 구매자, 가입 시 자동 생성, 닉네임 덕친NNNN): ship_fees, store_chains, free_shipping_over, bundle_*, interests, avatar_url
+- `orders`, `order_items`, `seller_bank`, `claims`, `reviews`, `notifications`(order_id 또는 listing_id), `wishes`(product_id 또는 keyword), `admins`
+- 함수: `place_order`, `respond_order`, `request_ship_change`, `answer_ship_change`, `ship_order`, `complete_order`, `expire_orders`(pg_cron 10분), `file_claim`·`respond_claim`·`answer_refund`·`ship_return`·`confirm_return`·`withdraw_claim`, `write_review`, `seller_reviews`, `seller_completed_count`, `product_wish_counts`, `approve_product`·`merge_product`·`reject_product`, `is_admin`
+- 트리거: 주문 상태 변경 → 상대방 알림, 새 매물 → 위시한 사람 알림
+
+## 6. 화면 (src/app)
+
+- `/` 홈: 아이콘 헤더, 전체·관심 장르 칩, 최신 매물 격자 (`HomeFeed`, `ListingCard`)
+- `/search` 최근 검색 + 결과 격자 (단어 순서 무관, 장르·캐릭터 이름이면 `/browse`로)
+- `/browse`, `/products/[id]`(가격 비교·위시·"N명이 찾는 중"), `/group`(같은 이름 자유 매물)
+- `/listings/[id]`(넓은 화면 2단), `/listings/[id]/edit`, `/sellers/[id]`(평점·후기·장르 칩)
+- `/sell` 판매 등록 (탭바 없는 전체 화면)
+- `/cart`, `/checkout`, `/orders`(`?tab=sell`이면 판매내역), `/orders/[id]`(수락·송장·구매확정·클레임·후기)
+- `/me` MY (`?v=profile|shipping|bank|listings|wish`), `/notifications`, `/admin`(운영자)
+- 데이터 함수는 `src/lib/data.ts` (`getFeed`, `getFranchises`는 서버 메모리 5분 캐시)
+- md(768px) 이상: `DesktopHeader` + max-w-5xl 본문, 하단 `TabBar` 숨김
+
+## 7. 꼭 지킬 규칙
+
+- 화면 문구는 명사형으로 짧게. "~해요/~어요" 설명 문구 금지, 확인창은 질문 제목만, 입력칸 "예: ..." 금지
+- 디자인: Noto Sans KR 하나, 각진 모서리(4px), 그림자 없음, 버튼·선택은 검정(accent), 포인트색(point #e8384f)은 할 일·오류·배지에만. 칩은 테두리형, 단일 선택은 회색 트랙 세그먼트, 다중 선택은 체크박스 줄
+- 모바일 먼저, 넓은 화면도 확인. 참고 앱은 번개장터·당근 (구조만 참고, 그대로 베끼지 않음)
+- 상품명·장르 정보를 지어내지 않는다. 실제 상품명은 확인된 것만. 토벌수첩(tobeol.com)은 참고만, 긁지 않음
+- 화면 확인: 로컬 `next dev` + 헤드리스 Chrome 스크린샷. 판매·MY는 로그인 필요
+
+## 8. 운영 정보
+
+- 운영자: `admins` 테이블 (사용자 본인 계정 1개)
+- 예시 판매자 3명은 `sellers.user_id` null (id `00000000-0000-0000-0000-00000000000{1,2,3}`)
+- Supabase Auth Site URL/Redirect URL: oshi.market (+ workers.dev)
+- 로그인: 이메일 매직링크 (커스텀 SMTP 없음)
+
+## 9. 다음 할 일 (자세한 건 SPEC.md)
+
+1. GitHub Actions 자동 배포(토큰은 사용자가 저장소 Secrets에), 대화창에 노출된 토큰 폐기
+2. 판매 등록에서 상품 고를 때 "N명이 찾는 중" 표시, 판매 등록에서 상품 등록 요청 연결
+3. 장르 등록 요청 (위시리스트에서 목록에 없는 장르)
+4. 운영자 화면 확장: 클레임 운영자 확인, 중복 상품 합치기
+5. 배송 완료 후 N일 자동 구매확정, 수령 후 3일 클레임 기한
+6. 주문 알림 메일 (발송 서비스 + 도메인 인증)
+7. 실결제(토스페이먼츠) 전 법적 준비, 더치트 제휴 문의, 신고 계좌 자체 차단
+8. 홈·검색 서버 응답 속도 (0.6~1.4초, 로딩 뼈대로 체감만 가림)
