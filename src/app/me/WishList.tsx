@@ -153,7 +153,12 @@ export function WishList({ userId }: { userId: string }) {
       .single();
     setBusy(false);
     if (error || !data) {
-      setError("같은 이름의 상품이 이미 있거나 요청 중");
+      // 23505 = 같은 장르에 같은 이름(공백·대소문자 무시)
+      setError(
+        error?.code === "23505"
+          ? "같은 이름의 상품이 이미 있거나 요청 중"
+          : "등록 실패. 새로고침 후 다시",
+      );
       return;
     }
     await wish(data.id);
