@@ -121,7 +121,7 @@ export function ClaimSection({
           onClick={() => setFiling(true)}
           className="mx-auto mt-3 block text-xs text-sub underline"
         >
-          상품이 설명과 달라요
+          클레임 접수
         </button>
       );
     return (
