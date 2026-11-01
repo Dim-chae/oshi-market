@@ -46,6 +46,8 @@ description: "오시마켓 작업별 구현 결과, 실제 수행한 로컬 검�
 - 기존 OpenNext 빌드 산출물로 Wrangler dry-run 통과 후 Worker를 배포했다. 버전: `2245cd6f-ea54-4c70-b87d-a6ac04074583`. 주소: https://oshi.market, https://oshi-market.oshi-market.workers.dev.
 - 운영 사이트 `/`, `/sell`, `/admin`의 HTTP 200과 앱 HTML을 확인했다. 헤드리스 Chromium에서 비로그인 `/admin`의 접근 차단 문구도 확인했다.
 
-원격 `main` push 완료. [첫 Actions 실행](https://github.com/Dim-chae/oshi-market/actions/runs/41320027045)은 타입·린트·설정·DB 검사를 통과했으나 `ubuntu-latest`의 Ubuntu 26 전환으로 Playwright 1.56.1 브라우저 설치가 실패했다. 러너를 지원되는 Ubuntu 24.04로 고정하고 회귀 테스트를 추가했다. 자동 배포 토큰 등록과 수정 후 Actions 전체 성공 확인은 진행 중이다.
+원격 `main` push 완료. [첫 Actions 실행](https://github.com/Dim-chae/oshi-market/actions/runs/41320027045)은 타입·린트·설정·DB 검사를 통과했으나 `ubuntu-latest`의 Ubuntu 26 전환으로 Playwright 1.56.1 브라우저 설치가 실패했다. 러너를 지원되는 Ubuntu 24.04로 고정하고 회귀 테스트를 추가했다. 로컬 설정 테스트 5개와 타입 검사를 통과했다.
+
+[수정 후 Actions 실행](https://github.com/Dim-chae/oshi-market/actions/runs/41320266713)은 타입·린트·설정 테스트 5개·DB 테스트 7개·모바일/데스크톱 UI 테스트 10개를 모두 통과했다. 배포 작업도 OpenNext 빌드를 완료했으나 `CLOUDFLARE_API_TOKEN` 미등록으로 Wrangler 인증 단계에서 실패했다. 토큰 등록 후 이 실행의 실패 작업을 재실행하면 된다. 앞서 로컬 OAuth로 배포한 운영 버전에는 영향이 없다.
 
 실제 결제·환불·클레임 상태 변경 테스트는 운영 데이터에 수행하지 않았다.
