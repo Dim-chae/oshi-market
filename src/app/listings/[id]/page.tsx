@@ -61,6 +61,40 @@ export default async function ListingPage({
             <span className="font-bold text-lg">{title}</span>
             <span className="text-[22px] font-bold">{won(listing.price)}</span>
             <GradeChips listing={listing} />
+            <dl className="mt-2 flex flex-col gap-1.5 border-t border-line pt-3 text-[13px]">
+              {listing.shipMethods.map((m) => (
+                <div key={m} className="flex gap-3">
+                  <dt className="w-16 shrink-0 text-sub">
+                    {SHIP_METHOD_LABEL[m]}
+                  </dt>
+                  <dd>
+                    {won(shipFeeOf(listing, seller, m))}
+                    {m === "half" && (
+                      <span className="ml-1.5 text-sub">
+                        {seller.storeChains
+                          .map((c) => STORE_LABEL[c])
+                          .join("·")}
+                      </span>
+                    )}
+                  </dd>
+                </div>
+              ))}
+              {(seller.freeShippingOver || seller.bundleDiscount) && (
+                <div className="flex gap-3">
+                  <dt className="w-16 shrink-0 text-sub">혜택</dt>
+                  <dd>
+                    {[
+                      seller.freeShippingOver &&
+                        `${won(seller.freeShippingOver)} 이상 무료배송`,
+                      seller.bundleDiscount &&
+                        `${seller.bundleDiscount.minCount}개 이상 ${Math.round(seller.bundleDiscount.rate * 100)}% 할인`,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </dd>
+                </div>
+              )}
+            </dl>
           </div>
 
           {listing.memo && (
@@ -75,13 +109,6 @@ export default async function ListingPage({
             <div className="flex flex-col gap-0.5">
               <span className="font-bold text-[15px]">{seller.nickname}</span>
               <span className="text-xs text-sub">판매 중 {sellingCount}</span>
-              {listing.shipMethods.map((m) => (
-                <span key={m} className="text-xs text-sub">
-                  {SHIP_METHOD_LABEL[m]} {won(shipFeeOf(listing, seller, m))}
-                  {m === "half" &&
-                    ` (${seller.storeChains.map((c) => STORE_LABEL[c]).join("·")})`}
-                </span>
-              ))}
             </div>
           </Card>
 
