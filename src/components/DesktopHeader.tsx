@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Bell } from "./Bell";
 import { useCart } from "./CartProvider";
 import { rememberSearch } from "./RecentSearches";
 
@@ -39,7 +40,8 @@ export function DesktopHeader() {
             className="h-10 w-full max-w-md rounded bg-bg px-3 text-sm outline-none"
           />
         </form>
-        <nav className="flex gap-5 text-sm">
+        <nav className="flex items-center gap-5 text-sm">
+          <Bell />
           {LINKS.map((l) => (
             <Link
               key={l.href}

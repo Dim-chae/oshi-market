@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Card } from "@/components/Card";
 import { TabBar } from "@/components/TabBar";
+import { Bell } from "@/components/Bell";
 import { InterestGenres } from "@/components/InterestGenres";
 import { RecentFeed } from "@/components/RecentFeed";
 import { getFranchises, getFreeListings, getRecentProducts } from "@/lib/data";
@@ -17,9 +18,12 @@ export default async function Home() {
   return (
     <>
       <div className="flex flex-col gap-3.5 bg-card px-4 pt-3 pb-4 md:hidden">
-        <span className="font-black text-[22px] tracking-tight text-point">
-          오시마켓
-        </span>
+        <div className="flex items-center justify-between">
+          <span className="font-black text-[22px] tracking-tight text-point">
+            오시마켓
+          </span>
+          <Bell />
+        </div>
         <Link
           href="/search"
           className="flex h-12 items-center rounded bg-bg px-4 text-sm text-sub"
