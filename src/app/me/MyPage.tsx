@@ -8,6 +8,7 @@ import { Thumb } from "@/components/Thumb";
 import { useAuth } from "@/components/useAuth";
 import { listingName, won } from "@/lib/format";
 import { uploadListingPhotos } from "@/lib/photos";
+import { WishList } from "./WishList";
 import { supabase } from "@/lib/supabase";
 import {
   SHIP_METHOD_LABEL,
@@ -479,6 +480,14 @@ export function MyPage() {
       </div>
     );
 
+  if (view === "wish" && user)
+    return (
+      <div className="flex grow flex-col bg-card">
+        <SubHeader title="위시리스트" />
+        <WishList userId={user.id} />
+      </div>
+    );
+
   if (view === "listings") {
     const shown = listings.filter((l) => l.status === listFilter);
     const btn = "h-9 flex-1 rounded bg-chip text-[13px]";
@@ -632,6 +641,7 @@ export function MyPage() {
           }
         />
         <Row label="구매내역" href="/orders" />
+        <Row label="위시리스트" onClick={() => go("wish")} />
         <Row
           label="내 매물"
           onClick={() => go("listings")}

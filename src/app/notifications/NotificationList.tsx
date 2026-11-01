@@ -9,6 +9,7 @@ import { supabase } from "@/lib/supabase";
 type Notification = {
   id: string;
   order_id: string | null;
+  listing_id: string | null;
   title: string;
   body: string | null;
   read_at: string | null;
@@ -33,7 +34,7 @@ export function NotificationList() {
     (async () => {
       const { data } = await supabase
         .from("notifications")
-        .select("id, order_id, title, body, read_at, created_at")
+        .select("id, order_id, listing_id, title, body, read_at, created_at")
         .order("created_at", { ascending: false })
         .limit(50)
         .returns<Notification[]>();
@@ -69,7 +70,13 @@ export function NotificationList() {
         list.map((n) => (
           <Link
             key={n.id}
-            href={n.order_id ? `/orders/${n.order_id}` : "#"}
+            href={
+              n.order_id
+                ? `/orders/${n.order_id}`
+                : n.listing_id
+                  ? `/listings/${n.listing_id}`
+                  : "#"
+            }
             className="flex items-start gap-2.5 border-b border-chip py-3 last:border-b-0"
           >
             <span

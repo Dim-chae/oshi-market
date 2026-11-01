@@ -509,13 +509,13 @@ export async function getFeed({
     listing: toListing(r),
     name: r.products?.name ?? r.title ?? "",
   }));
-  const q = query.trim().toLowerCase();
-  if (!q) return items;
+  const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length) return items;
+  // 단어마다 이름·캐릭터·장르 어딘가에 있으면 (순서 상관없이)
   return items
-    .filter(({ listing, name }) =>
-      [name, listing.character ?? "", listing.franchiseName].some((s) =>
-        s.toLowerCase().includes(q),
-      ),
-    )
+    .filter(({ listing, name }) => {
+      const hay = [name, listing.character ?? "", listing.franchiseName].join(" ").toLowerCase();
+      return words.every((w) => hay.includes(w));
+    })
     .slice(0, limit);
 }

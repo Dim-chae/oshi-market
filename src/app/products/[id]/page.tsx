@@ -4,7 +4,8 @@ import { Card } from "@/components/Card";
 import { GradeChips } from "@/components/GradeChips";
 import { Thumb } from "@/components/Thumb";
 import { TopBar } from "@/components/TopBar";
-import { getProduct, getProductListings } from "@/lib/data";
+import { WishButton } from "@/components/WishButton";
+import { getFranchises, getProduct, getProductListings } from "@/lib/data";
 import { won } from "@/lib/format";
 import { GOODS_TYPE_LABEL } from "@/lib/types";
 
@@ -18,6 +19,9 @@ export default async function ProductPage({
     getProduct(id),
     getProductListings(id),
   ]);
+  const franchise =
+    (await getFranchises()).find((f) => f.id === product?.franchiseId)?.name ??
+    "";
   if (!product) notFound();
 
   return (
@@ -39,6 +43,13 @@ export default async function ProductPage({
                 .join(" · ")}
             </span>
             <span className="font-bold text-lg">{product.name}</span>
+            <div className="mt-1">
+              <WishButton
+                productId={product.id}
+                productName={product.name}
+                franchise={franchise}
+              />
+            </div>
           </div>
         </div>
 
