@@ -1,5 +1,5 @@
 ---
-description: "Local development setup, Mew command buttons, and Next.js learning and deployment resources for Oshi Market."
+description: "Local development setup, Mew command buttons including Workers deployment, and Next.js resources for Oshi Market."
 ---
 
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
@@ -34,9 +34,12 @@ The buttons in [`.mew/cmd-button.json`](.mew/cmd-button.json) run from the proje
 | 개발 서버 | `npm run dev` |
 | 빌드 | `npm run build` |
 | 린트 | `npm run lint` |
+| Workers 배포 | `npm run deploy` |
 
-The development server keeps running until stopped. Build and lint sessions keep their
-output available through the terminal icon. These buttons run locally; they do not deploy.
+The development server keeps running until stopped. Build, lint, and deployment sessions
+keep their output available through the terminal icon. **Workers 배포** builds the app
+with OpenNext and deploys it to Cloudflare Workers using the existing project configuration
+and Cloudflare credentials. The other buttons run locally.
 Validate the button configuration with `node --test tests/mew-command-buttons.test.mjs`.
 
 ## Learn More
