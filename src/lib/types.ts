@@ -6,7 +6,16 @@ export type Franchise = {
 };
 
 export type GoodsType =
-  "plush" | "mascot" | "figure" | "acrylic" | "badge" | "etc";
+  | "plush"
+  | "mascot"
+  | "figure"
+  | "acrylic"
+  | "badge"
+  | "stationery"
+  | "living"
+  | "bag"
+  | "apparel"
+  | "etc";
 
 export const GOODS_TYPE_LABEL: Record<GoodsType, string> = {
   plush: "인형",
@@ -14,6 +23,10 @@ export const GOODS_TYPE_LABEL: Record<GoodsType, string> = {
   figure: "피규어",
   acrylic: "아크릴",
   badge: "캔뱃지",
+  stationery: "문구",
+  living: "생활용품",
+  bag: "가방·파우치",
+  apparel: "의류",
   etc: "기타",
 };
 
@@ -25,6 +38,8 @@ export type Product = {
   type: GoodsType;
   series?: string;
   character?: string;
+  // 사용자가 등록한 대표 사진
+  photo?: string;
 };
 
 // 처음 받은 포장을 종류별로 부르는 이름
@@ -34,6 +49,10 @@ export const PACKAGE_LABEL: Record<GoodsType, string> = {
   figure: "박스",
   acrylic: "포장",
   badge: "포장",
+  stationery: "포장",
+  living: "포장",
+  bag: "택",
+  apparel: "택",
   etc: "포장",
 };
 

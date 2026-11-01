@@ -7,6 +7,7 @@ import { TopBar } from "@/components/TopBar";
 import { WishButton } from "@/components/WishButton";
 import { getFranchises, getProduct, getProductListings } from "@/lib/data";
 import { won } from "@/lib/format";
+import { supabase } from "@/lib/supabase";
 import { GOODS_TYPE_LABEL } from "@/lib/types";
 
 export default async function ProductPage({
@@ -23,6 +24,10 @@ export default async function ProductPage({
     (await getFranchises()).find((f) => f.id === product?.franchiseId)?.name ??
     "";
   if (!product) notFound();
+  const { data: counts } = await supabase.rpc("product_wish_counts", {
+    p_ids: [id],
+  });
+  const waiting = Number(counts?.[0]?.n ?? 0);
 
   return (
     <>
@@ -43,6 +48,11 @@ export default async function ProductPage({
                 .join(" · ")}
             </span>
             <span className="font-bold text-lg">{product.name}</span>
+            {waiting > 0 && (
+              <span className="text-[13px] font-bold text-point">
+                {waiting}명이 찾는 중
+              </span>
+            )}
             <div className="mt-1">
               <WishButton
                 productId={product.id}

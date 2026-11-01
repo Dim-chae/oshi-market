@@ -394,30 +394,37 @@ export function MyPage() {
               </span>
             </label>
           ))}
-          <div className="border-b border-line py-3.5">
-            <p className="mb-2.5 text-[15px]">반값택배 편의점</p>
-            <div className="flex rounded bg-chip p-1">
-              {STORE_CHAINS.map((m) => (
+          <div className="border-b border-line py-2">
+            <p className="py-1.5 text-[13px] text-sub">
+              반값택배 보낼 수 있는 편의점
+            </p>
+            {STORE_CHAINS.map((m) => {
+              const on = seller.storeChains.includes(m);
+              return (
                 <button
                   key={m}
                   type="button"
                   onClick={() =>
                     edit({
-                      storeChains: seller.storeChains.includes(m)
+                      storeChains: on
                         ? seller.storeChains.filter((x) => x !== m)
                         : [...seller.storeChains, m],
                     })
                   }
-                  className={`flex-1 rounded-sm py-2 text-[13px] ${
-                    seller.storeChains.includes(m)
-                      ? "border border-line bg-card font-bold"
-                      : "text-sub"
-                  }`}
+                  className="flex w-full items-center gap-2.5 py-2.5 text-left text-[15px]"
                 >
-                  {STORE_LABEL[m]}
+                  <span
+                    aria-hidden="true"
+                    className={`flex size-5 items-center justify-center rounded-sm border text-[11px] ${
+                      on ? "border-ink bg-ink text-white" : "border-line"
+                    }`}
+                  >
+                    {on && "✓"}
+                  </span>
+                  <span className={on ? "" : "text-sub"}>{STORE_LABEL[m]}</span>
                 </button>
-              ))}
-            </div>
+              );
+            })}
           </div>
           <label className="flex items-center justify-between py-3.5 text-[15px]">
             무료배송 기준

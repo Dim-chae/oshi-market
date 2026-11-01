@@ -36,6 +36,20 @@ const ICON: Record<GoodsType | "default", React.ReactNode> = {
     </>
   ),
   badge: <circle cx="24" cy="24" r="15" />,
+  stationery: <rect x="13" y="9" width="22" height="30" rx="3" />,
+  living: (
+    <>
+      <path d="M12 14h20v16a8 8 0 0 1-8 8h-4a8 8 0 0 1-8-8z" />
+      <rect x="32" y="18" width="6" height="10" rx="3" />
+    </>
+  ),
+  bag: (
+    <>
+      <path d="M10 18h28l-3 20H13z" />
+      <rect x="18" y="9" width="12" height="11" rx="5" fill="none" strokeWidth="3" stroke="currentColor" />
+    </>
+  ),
+  apparel: <path d="M17 9l-9 6 4 7 4-2v18h16V20l4 2 4-7-9-6c-1 3-4 5-7 5s-6-2-7-5z" />,
   etc: <rect x="11" y="11" width="26" height="26" rx="7" />,
   default: <rect x="11" y="11" width="26" height="26" rx="7" />,
 };

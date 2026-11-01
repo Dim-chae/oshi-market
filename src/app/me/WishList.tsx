@@ -3,135 +3,319 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { NamePicker, type NameOption } from "@/components/NamePicker";
-import { getFeed, type FeedItem } from "@/lib/data";
+import { Thumb } from "@/components/Thumb";
+import { getFeed, toProduct, type ProductRow } from "@/lib/data";
+import { hangulIncludes } from "@/lib/hangul";
+import { uploadListingPhotos } from "@/lib/photos";
 import { supabase } from "@/lib/supabase";
+import { GOODS_TYPE_LABEL, type GoodsType, type Product } from "@/lib/types";
 
 type Wish = {
   id: string;
-  franchise: string;
-  keyword: string;
   product_id: string | null;
+  keyword: string;
+  franchise: string;
 };
+type Franchise = { id: string; name: string; aliases: string[] };
 
-const matches = (w: Wish, { listing, name }: FeedItem) =>
-  (w.product_id !== null && w.product_id === listing.productId) ||
-  ((listing.franchiseName === w.franchise ||
-    listing.setFranchises.includes(w.franchise)) &&
-    w.keyword
-      .toLowerCase()
-      .split(/\s+/)
-      .every((word) => name.toLowerCase().includes(word)));
+const TYPES = Object.keys(GOODS_TYPE_LABEL) as GoodsType[];
+const squash = (s: string) => s.replace(/\s+/g, "").toLowerCase();
 
-// 찾는 굿즈: 장르 + 키워드. 맞는 매물이 올라오면 알림(DB 트리거)
+// 위시 = 상품 단위. 장르 고르고 상품 이름을 치면 기존 상품부터 보여주고, 없으면 새로 등록
 export function WishList({ userId }: { userId: string }) {
+  const [franchises, setFranchises] = useState<Franchise[]>([]);
+  const [characters, setCharacters] = useState<Record<string, NameOption[]>>(
+    {},
+  );
+  const [products, setProducts] = useState<Product[]>([]);
   const [wishes, setWishes] = useState<Wish[]>([]);
-  const [franchises, setFranchises] = useState<NameOption[]>([]);
-  const [feed, setFeed] = useState<FeedItem[]>([]);
+  const [selling, setSelling] = useState<Record<string, number>>({});
+  const [waiting, setWaiting] = useState<Record<string, number>>({});
   const [franchise, setFranchise] = useState("");
-  const [keyword, setKeyword] = useState("");
+  const [name, setName] = useState("");
+  const [creating, setCreating] = useState(false);
+  const [character, setCharacter] = useState("");
+  const [type, setType] = useState<GoodsType>("mascot");
+  const [photo, setPhoto] = useState<File | null>(null);
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  async function load() {
+  async function loadWishes() {
     const { data } = await supabase
       .from("wishes")
-      .select("id, franchise, keyword, product_id")
+      .select("id, product_id, keyword, franchise")
       .order("created_at", { ascending: false })
       .returns<Wish[]>();
     setWishes(data ?? []);
   }
 
+  async function loadProducts() {
+    const { data } = await supabase
+      .from("products")
+      .select("*")
+      .returns<ProductRow[]>();
+    const list = (data ?? []).map(toProduct);
+    setProducts(list);
+    const { data: counts } = await supabase.rpc("product_wish_counts", {
+      p_ids: list.map((p) => p.id),
+    });
+    setWaiting(
+      Object.fromEntries(
+        (counts ?? []).map((c: { product_id: string; n: number }) => [
+          c.product_id,
+          Number(c.n),
+        ]),
+      ),
+    );
+  }
+
   useEffect(() => {
-    load();
+    loadWishes();
+    loadProducts();
     supabase
       .from("franchises")
-      .select("name, aliases")
+      .select("id, name, aliases")
       .order("name")
-      .then(({ data }) =>
-        setFranchises(
-          (data ?? []).map((f) => ({ name: f.name, aliases: f.aliases ?? [] })),
-        ),
-      );
-    getFeed({ limit: 500 }).then(setFeed);
+      .returns<Franchise[]>()
+      .then(({ data }) => setFranchises(data ?? []));
+    supabase
+      .from("characters")
+      .select("franchise_id, name, aliases")
+      .then(({ data }) => {
+        const byFranchise: Record<string, NameOption[]> = {};
+        for (const c of data ?? [])
+          (byFranchise[c.franchise_id] ??= []).push({
+            name: c.name,
+            aliases: c.aliases ?? [],
+          });
+        setCharacters(byFranchise);
+      });
+    getFeed({ limit: 500 }).then((items) => {
+      const n: Record<string, number> = {};
+      for (const { listing } of items)
+        if (listing.productId)
+          n[listing.productId] = (n[listing.productId] ?? 0) + 1;
+      setSelling(n);
+    });
   }, []);
 
-  async function add(e: React.FormEvent) {
-    e.preventDefault();
+  const f = franchises.find((x) => x.name === franchise);
+  const q = name.trim();
+  const candidates =
+    f && q
+      ? products
+          .filter((p) => p.franchiseId === f.id && hangulIncludes(p.name, q))
+          .slice(0, 8)
+      : [];
+  const exact = candidates.some((p) => squash(p.name) === squash(q));
+  const wished = new Set(wishes.map((w) => w.product_id));
+
+  async function wish(productId: string) {
+    await supabase.from("wishes").insert({
+      user_id: userId,
+      product_id: productId,
+      franchise,
+      keyword: products.find((p) => p.id === productId)?.name ?? q,
+    });
+    await Promise.all([loadWishes(), loadProducts()]);
+  }
+
+  async function createAndWish() {
+    if (!f) return;
+    setBusy(true);
     setError("");
-    const { error } = await supabase
-      .from("wishes")
-      .insert({ user_id: userId, franchise, keyword: keyword.trim() });
-    if (error) {
-      setError("이미 있는 위시");
+    let photoUrl: string | null = null;
+    try {
+      if (photo) [photoUrl] = await uploadListingPhotos(userId, [photo]);
+    } catch {
+      setError("사진 업로드 실패");
+      setBusy(false);
       return;
     }
-    setKeyword("");
-    load();
+    const { data, error } = await supabase
+      .from("products")
+      .insert({
+        franchise_id: f.id,
+        name: q,
+        type,
+        character: character || null,
+        photo: photoUrl,
+        created_by: userId,
+      })
+      .select("id")
+      .single();
+    setBusy(false);
+    if (error || !data) {
+      setError("같은 이름의 상품이 이미 있음");
+      return;
+    }
+    await wish(data.id);
+    setCreating(false);
+    setName("");
+    setCharacter("");
+    setPhoto(null);
   }
 
   async function remove(id: string) {
     await supabase.from("wishes").delete().eq("id", id);
-    setWishes((prev) => prev.filter((w) => w.id !== id));
+    await Promise.all([loadWishes(), loadProducts()]);
   }
+
+  const chip = (on: boolean) =>
+    `shrink-0 rounded px-3 py-1.5 text-[13px] ${on ? "border border-ink font-bold" : "border border-line text-sub"}`;
 
   return (
     <>
-      <form
-        onSubmit={add}
-        className="border-b-8 border-bg px-4 pt-2 pb-5 md:border-b md:border-line md:px-0"
-      >
+      <section className="border-b-8 border-bg px-4 pt-2 pb-5 md:border-b md:border-line md:px-0">
         <NamePicker
-          options={franchises}
+          options={franchises.map((x) => ({
+            name: x.name,
+            aliases: x.aliases ?? [],
+          }))}
           value={franchise}
-          onChange={setFranchise}
+          onChange={(v) => {
+            setFranchise(v);
+            setCreating(false);
+          }}
           placeholder="장르"
         />
         <input
-          value={keyword}
-          onChange={(e) => setKeyword(e.target.value)}
-          placeholder="찾는 굿즈"
-          className="h-13 w-full border-b border-line bg-transparent text-[15px] outline-none placeholder:text-sub focus:border-ink"
+          value={name}
+          onChange={(e) => {
+            setName(e.target.value);
+            setCreating(false);
+          }}
+          placeholder="상품 이름"
+          disabled={!franchise}
+          className="h-13 w-full border-b border-line bg-transparent text-[15px] outline-none placeholder:text-sub focus:border-ink disabled:opacity-40"
         />
-        <button
-          disabled={!franchise || !keyword.trim()}
-          className="mt-4 h-11 w-full rounded bg-accent text-sm font-bold text-white disabled:bg-line disabled:text-sub"
-        >
-          추가
-        </button>
+
+        {candidates.map((p) => (
+          <div
+            key={p.id}
+            className="flex items-center gap-3 border-b border-line py-2.5"
+          >
+            <Thumb
+              src={p.photo}
+              type={p.type}
+              className="size-11 shrink-0 rounded"
+            />
+            <Link href={`/products/${p.id}`} className="min-w-0 grow">
+              <span className="block truncate text-sm">{p.name}</span>
+              <span className="text-xs text-sub">
+                {GOODS_TYPE_LABEL[p.type]}
+                {waiting[p.id] ? ` · ${waiting[p.id]}명이 찾는 중` : ""}
+              </span>
+            </Link>
+            <button
+              type="button"
+              disabled={wished.has(p.id)}
+              onClick={() => wish(p.id)}
+              className={chip(wished.has(p.id))}
+            >
+              {wished.has(p.id) ? "위시 ✓" : "위시"}
+            </button>
+          </div>
+        ))}
+
+        {franchise && q && !exact && !creating && (
+          <button
+            type="button"
+            onClick={() => setCreating(true)}
+            className="mt-3 w-full rounded border border-dashed border-line py-3 text-sm"
+          >
+            &lsquo;{q}&rsquo; 새 상품으로 등록
+          </button>
+        )}
+
+        {creating && (
+          <div className="mt-2">
+            <NamePicker
+              options={(f && characters[f.id]) || []}
+              value={character}
+              onChange={setCharacter}
+              placeholder="캐릭터 (선택)"
+            />
+            <div className="flex gap-1.5 overflow-x-auto border-b border-line py-3">
+              {TYPES.map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => setType(t)}
+                  className={chip(t === type)}
+                >
+                  {GOODS_TYPE_LABEL[t]}
+                </button>
+              ))}
+            </div>
+            <label className="flex cursor-pointer items-center justify-between border-b border-line py-3.5 text-[15px]">
+              <span>사진 (선택)</span>
+              <span className="text-sm text-sub">
+                {photo ? photo.name.slice(0, 16) : "선택 ›"}
+              </span>
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => setPhoto(e.target.files?.[0] ?? null)}
+              />
+            </label>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={createAndWish}
+              className="mt-4 h-11 w-full rounded bg-accent text-sm font-bold text-white disabled:bg-line disabled:text-sub"
+            >
+              등록하고 위시
+            </button>
+          </div>
+        )}
         {error && (
           <p className="mt-2 text-center text-xs text-point">{error}</p>
         )}
-      </form>
+      </section>
 
       <div className="px-4 md:px-0">
         {wishes.length === 0 && (
           <p className="py-12 text-center text-sm text-sub">위시 없음</p>
         )}
         {wishes.map((w) => {
-          const count = feed.filter((item) => matches(w, item)).length;
+          const p = products.find((x) => x.id === w.product_id);
           return (
             <div
               key={w.id}
-              className="flex items-center gap-3 border-b border-line py-3.5 last:border-b-0"
+              className="flex items-center gap-3 border-b border-line py-3 last:border-b-0"
             >
+              <Thumb
+                src={p?.photo}
+                type={p?.type}
+                className="size-14 shrink-0 rounded"
+              />
               <Link
-                href={`/search?q=${encodeURIComponent(w.keyword)}`}
+                href={
+                  p
+                    ? `/products/${p.id}`
+                    : `/search?q=${encodeURIComponent(w.keyword)}`
+                }
                 className="flex min-w-0 grow flex-col gap-0.5"
               >
-                <span className="truncate text-[15px]">{w.keyword}</span>
+                <span className="truncate text-[15px]">
+                  {p?.name ?? w.keyword}
+                </span>
                 <span className="text-xs text-sub">
-                  {w.franchise}
-                  {count > 0 ? (
-                    <span className="ml-1.5 font-bold text-point">
-                      판매 중 {count}
+                  {p && selling[p.id] ? (
+                    <span className="font-bold text-point">
+                      판매 중 {selling[p.id]}
                     </span>
                   ) : (
-                    " · 판매 중 없음"
+                    "판매 중 없음"
                   )}
+                  {p && waiting[p.id] ? ` · ${waiting[p.id]}명이 찾는 중` : ""}
                 </span>
               </Link>
               <button
                 onClick={() => remove(w.id)}
-                aria-label={`${w.keyword} 삭제`}
+                aria-label="위시 삭제"
                 className="px-1 text-sub"
               >
                 ×

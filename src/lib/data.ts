@@ -8,13 +8,14 @@ import type {
   ShipMethod,
 } from "./types";
 
-type ProductRow = {
+export type ProductRow = {
   id: string;
   franchise_id: string;
   name: string;
   type: Product["type"];
   series: string | null;
   character: string | null;
+  photo: string | null;
 };
 type SellerRow = {
   id: string;
@@ -51,13 +52,14 @@ type ListingRow = {
   created_at: string;
 };
 
-const toProduct = (r: ProductRow): Product => ({
+export const toProduct = (r: ProductRow): Product => ({
   id: r.id,
   franchiseId: r.franchise_id,
   name: r.name,
   type: r.type,
   series: r.series ?? undefined,
   character: r.character ?? undefined,
+  photo: r.photo ?? undefined,
 });
 
 const toSeller = (r: SellerRow): Seller => ({
@@ -514,7 +516,9 @@ export async function getFeed({
   // 단어마다 이름·캐릭터·장르 어딘가에 있으면 (순서 상관없이)
   return items
     .filter(({ listing, name }) => {
-      const hay = [name, listing.character ?? "", listing.franchiseName].join(" ").toLowerCase();
+      const hay = [name, listing.character ?? "", listing.franchiseName]
+        .join(" ")
+        .toLowerCase();
       return words.every((w) => hay.includes(w));
     })
     .slice(0, limit);
