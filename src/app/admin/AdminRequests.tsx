@@ -1,0 +1,196 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { Thumb } from "@/components/Thumb";
+import { useAuth } from "@/components/useAuth";
+import { toProduct, type ProductRow } from "@/lib/data";
+import { hangulIncludes } from "@/lib/hangul";
+import { supabase } from "@/lib/supabase";
+import { GOODS_TYPE_LABEL, type GoodsType, type Product } from "@/lib/types";
+
+const TYPES = Object.keys(GOODS_TYPE_LABEL) as GoodsType[];
+
+// 운영자: 상품 등록 요청 처리 (정식 이름으로 승인 / 기존 상품에 합치기 / 거절)
+export function AdminRequests() {
+  const user = useAuth();
+  const [admin, setAdmin] = useState<boolean | null>(null);
+  const [all, setAll] = useState<Product[]>([]);
+  const [genres, setGenres] = useState<Record<string, string>>({});
+
+  const load = useCallback(async () => {
+    const { data } = await supabase
+      .from("products")
+      .select("*")
+      .returns<ProductRow[]>();
+    setAll((data ?? []).map(toProduct));
+  }, []);
+
+  useEffect(() => {
+    if (!user) return;
+    supabase.rpc("is_admin").then(({ data }) => setAdmin(!!data));
+    supabase
+      .from("franchises")
+      .select("id, name")
+      .then(({ data }) =>
+        setGenres(Object.fromEntries((data ?? []).map((f) => [f.id, f.name]))),
+      );
+    load();
+  }, [user, load]);
+
+  if (user === undefined || admin === null) return null;
+  if (!user || !admin)
+    return (
+      <p className="py-16 text-center text-sm text-sub">운영자만 볼 수 있음</p>
+    );
+
+  const pending = all.filter((p) => p.pending);
+  return (
+    <div className="flex grow flex-col bg-card">
+      <header className="flex h-14 items-center gap-3 border-b border-line px-4 md:px-0">
+        <Link href="/me" aria-label="뒤로" className="text-2xl leading-none">
+          ‹
+        </Link>
+        <h1 className="text-base font-bold">상품 등록 요청 {pending.length}</h1>
+      </header>
+      {pending.length === 0 && (
+        <p className="py-16 text-center text-sm text-sub">요청 없음</p>
+      )}
+      {pending.map((p) => (
+        <Request
+          key={p.id}
+          product={p}
+          genre={genres[p.franchiseId] ?? ""}
+          approved={all.filter(
+            (x) => !x.pending && x.franchiseId === p.franchiseId,
+          )}
+          onDone={load}
+        />
+      ))}
+    </div>
+  );
+}
+
+function Request({
+  product,
+  genre,
+  approved,
+  onDone,
+}: {
+  product: Product;
+  genre: string;
+  approved: Product[];
+  onDone: () => void;
+}) {
+  const [name, setName] = useState(product.name);
+  const [character, setCharacter] = useState(product.character ?? "");
+  const [type, setType] = useState<GoodsType>(product.type);
+  const [mergeQuery, setMergeQuery] = useState("");
+  const [error, setError] = useState("");
+
+  async function run(fn: string, args: Record<string, unknown>) {
+    setError("");
+    const { error } = await supabase.rpc(fn, { p_id: product.id, ...args });
+    if (error) setError("처리 실패");
+    else onDone();
+  }
+
+  const q = mergeQuery.trim();
+  const targets = q
+    ? approved
+        .filter((x) =>
+          [x.name, ...(x.aliases ?? [])].some((n) => hangulIncludes(n, q)),
+        )
+        .slice(0, 5)
+    : [];
+  const field =
+    "h-11 w-full border-b border-line bg-transparent text-[15px] outline-none focus:border-ink";
+
+  return (
+    <section className="border-b-8 border-bg px-4 py-4 md:border-b md:border-line md:px-0">
+      <div className="flex gap-3">
+        <a href={product.photo} target="_blank" rel="noreferrer">
+          <Thumb
+            src={product.photo}
+            type={product.type}
+            className="size-24 shrink-0 rounded"
+          />
+        </a>
+        <div className="min-w-0 grow text-sm">
+          <p className="text-xs text-sub">{genre}</p>
+          <p className="mt-0.5 text-sub">요청 이름: {product.name}</p>
+        </div>
+      </div>
+      <input
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+        placeholder="정식 이름"
+        className={field}
+      />
+      <input
+        value={character}
+        onChange={(e) => setCharacter(e.target.value)}
+        placeholder="캐릭터"
+        className={field}
+      />
+      <div className="flex gap-1.5 overflow-x-auto py-3">
+        {TYPES.map((t) => (
+          <button
+            key={t}
+            type="button"
+            onClick={() => setType(t)}
+            className={`shrink-0 rounded px-3 py-1.5 text-[13px] ${
+              t === type
+                ? "border border-ink font-bold"
+                : "border border-line text-sub"
+            }`}
+          >
+            {GOODS_TYPE_LABEL[t]}
+          </button>
+        ))}
+      </div>
+      <div className="flex gap-2">
+        <button
+          disabled={!name.trim()}
+          onClick={() =>
+            run("approve_product", {
+              p_name: name,
+              p_character: character,
+              p_type: type,
+            })
+          }
+          className="h-10 flex-1 rounded bg-accent text-sm font-bold text-white disabled:bg-line"
+        >
+          승인
+        </button>
+        <button
+          onClick={() => run("reject_product", {})}
+          className="h-10 flex-1 rounded bg-chip text-sm"
+        >
+          거절
+        </button>
+      </div>
+      <input
+        value={mergeQuery}
+        onChange={(e) => setMergeQuery(e.target.value)}
+        placeholder="기존 상품에 합치기 (이름 검색)"
+        className={`mt-2 ${field}`}
+      />
+      {targets.map((t) => (
+        <div
+          key={t.id}
+          className="flex items-center justify-between py-2 text-sm"
+        >
+          <span className="truncate">{t.name}</span>
+          <button
+            onClick={() => run("merge_product", { p_into: t.id })}
+            className="shrink-0 text-[13px] font-bold"
+          >
+            여기로 합치기
+          </button>
+        </div>
+      ))}
+      {error && <p className="mt-2 text-xs text-point">{error}</p>}
+    </section>
+  );
+}

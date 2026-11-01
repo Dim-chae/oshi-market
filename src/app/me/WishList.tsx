@@ -104,7 +104,12 @@ export function WishList({ userId }: { userId: string }) {
   const candidates =
     f && q
       ? products
-          .filter((p) => p.franchiseId === f.id && hangulIncludes(p.name, q))
+          .filter(
+            (p) =>
+              p.franchiseId === f.id &&
+              !p.pending &&
+              [p.name, ...(p.aliases ?? [])].some((n) => hangulIncludes(n, q)),
+          )
           .slice(0, 8)
       : [];
   const exact = candidates.some((p) => squash(p.name) === squash(q));
@@ -126,7 +131,8 @@ export function WishList({ userId }: { userId: string }) {
     setError("");
     let photoUrl: string | null = null;
     try {
-      if (photo) [photoUrl] = await uploadListingPhotos(userId, [photo]);
+      if (!photo) throw new Error("photo required");
+      [photoUrl] = await uploadListingPhotos(userId, [photo]);
     } catch {
       setError("사진 업로드 실패");
       setBusy(false);
@@ -141,12 +147,13 @@ export function WishList({ userId }: { userId: string }) {
         character: character || null,
         photo: photoUrl,
         created_by: userId,
+        status: "pending",
       })
       .select("id")
       .single();
     setBusy(false);
     if (error || !data) {
-      setError("같은 이름의 상품이 이미 있음");
+      setError("같은 이름의 상품이 이미 있거나 요청 중");
       return;
     }
     await wish(data.id);
@@ -224,7 +231,7 @@ export function WishList({ userId }: { userId: string }) {
             onClick={() => setCreating(true)}
             className="mt-3 w-full rounded border border-dashed border-line py-3 text-sm"
           >
-            &lsquo;{q}&rsquo; 새 상품으로 등록
+            &lsquo;{q}&rsquo; 상품 등록 요청
           </button>
         )}
 
@@ -249,7 +256,7 @@ export function WishList({ userId }: { userId: string }) {
               ))}
             </div>
             <label className="flex cursor-pointer items-center justify-between border-b border-line py-3.5 text-[15px]">
-              <span>사진 (선택)</span>
+              <span>사진</span>
               <span className="text-sm text-sub">
                 {photo ? photo.name.slice(0, 16) : "선택 ›"}
               </span>
@@ -262,11 +269,11 @@ export function WishList({ userId }: { userId: string }) {
             </label>
             <button
               type="button"
-              disabled={busy}
+              disabled={busy || !photo}
               onClick={createAndWish}
               className="mt-4 h-11 w-full rounded bg-accent text-sm font-bold text-white disabled:bg-line disabled:text-sub"
             >
-              등록하고 위시
+              등록 요청하고 위시
             </button>
           </div>
         )}
@@ -303,7 +310,9 @@ export function WishList({ userId }: { userId: string }) {
                   {p?.name ?? w.keyword}
                 </span>
                 <span className="text-xs text-sub">
-                  {p && selling[p.id] ? (
+                  {p?.pending ? (
+                    "검토 중"
+                  ) : p && selling[p.id] ? (
                     <span className="font-bold text-point">
                       판매 중 {selling[p.id]}
                     </span>

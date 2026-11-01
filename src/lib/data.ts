@@ -16,6 +16,8 @@ export type ProductRow = {
   series: string | null;
   character: string | null;
   photo: string | null;
+  status: "approved" | "pending";
+  aliases: string[] | null;
 };
 type SellerRow = {
   id: string;
@@ -60,6 +62,8 @@ export const toProduct = (r: ProductRow): Product => ({
   series: r.series ?? undefined,
   character: r.character ?? undefined,
   photo: r.photo ?? undefined,
+  pending: r.status === "pending",
+  aliases: r.aliases ?? [],
 });
 
 const toSeller = (r: SellerRow): Seller => ({

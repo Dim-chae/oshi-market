@@ -148,6 +148,7 @@ export function MyPage() {
   const [bankSaved, setBankSaved] = useState(false);
   const [error, setError] = useState("");
   const [uploading, setUploading] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [listError, setListError] = useState("");
   // 상태 바꾸기는 한 번 확인받고
   const [confirming, setConfirming] = useState<{
@@ -164,6 +165,7 @@ export function MyPage() {
         .eq("user_id", user.id)
         .single();
       if (!s) return;
+      supabase.rpc("is_admin").then(({ data }) => setIsAdmin(!!data));
       setSeller({
         id: s.id,
         nickname: s.nickname,
@@ -669,6 +671,7 @@ export function MyPage() {
       <div className={group}>
         <p className={groupTitle}>기타</p>
         <Row label="알림" href="/notifications" />
+        {isAdmin && <Row label="상품 등록 요청 (운영자)" href="/admin" />}
         <button
           onClick={() => supabase.auth.signOut()}
           className="w-full py-3.5 text-left text-[15px] text-sub"

@@ -40,6 +40,10 @@ export type Product = {
   character?: string;
   // 사용자가 등록한 대표 사진
   photo?: string;
+  // 등록 요청 후 운영자 확인 전
+  pending?: boolean;
+  // 다른 이름(사용자가 요청할 때 쓴 이름 등). 검색에 쓴다
+  aliases?: string[];
 };
 
 // 처음 받은 포장을 종류별로 부르는 이름
