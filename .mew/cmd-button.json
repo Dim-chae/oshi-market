@@ -1,0 +1,7 @@
+{
+  "commands": [
+    { "name": "개발 서버", "command": "npm run dev" },
+    { "name": "빌드", "command": "npm run build" },
+    { "name": "린트", "command": "npm run lint" }
+  ]
+}

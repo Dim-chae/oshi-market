@@ -1,3 +1,7 @@
+---
+description: "Local development setup, Mew command buttons, and Next.js learning and deployment resources for Oshi Market."
+---
+
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
 ## Getting Started
@@ -19,6 +23,21 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+
+## Mew command buttons
+
+Open this project in Mew and click **▶** in the project header (or press **Alt+R**).
+The buttons in [`.mew/cmd-button.json`](.mew/cmd-button.json) run from the project root:
+
+| Button | Command |
+| --- | --- |
+| 개발 서버 | `npm run dev` |
+| 빌드 | `npm run build` |
+| 린트 | `npm run lint` |
+
+The development server keeps running until stopped. Build and lint sessions keep their
+output available through the terminal icon. These buttons run locally; they do not deploy.
+Validate the button configuration with `node --test tests/mew-command-buttons.test.mjs`.
 
 ## Learn More
 
