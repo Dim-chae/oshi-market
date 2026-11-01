@@ -6,6 +6,7 @@ import { Card } from "@/components/Card";
 import { PriceRow } from "@/components/PriceRow";
 import { useAuth } from "@/components/useAuth";
 import { won } from "@/lib/format";
+import { ClaimSection } from "./ClaimSection";
 import { supabase } from "@/lib/supabase";
 import {
   ORDER_STATUS_LABEL,
@@ -77,8 +78,14 @@ export function OrderDetail({ id }: { id: string }) {
   const ended =
     order.status === "declined" ||
     order.status === "cancelled" ||
-    order.status === "expired";
-  const step = STEPS.indexOf(order.status as (typeof STEPS)[number]);
+    order.status === "expired" ||
+    order.status === "returned";
+  // 클레임 중엔 발송 단계에 머문다
+  const step = STEPS.indexOf(
+    (order.status === "claimed"
+      ? "shipped"
+      : order.status) as (typeof STEPS)[number],
+  );
   const hoursLeft = Math.max(
     0,
     Math.round((new Date(order.accept_by).getTime() - Date.now()) / 3_600_000),
@@ -259,6 +266,13 @@ export function OrderDetail({ id }: { id: string }) {
           </button>
         </Card>
       )}
+
+      <ClaimSection
+        order={order}
+        isSeller={isSeller}
+        userId={user.id}
+        onChanged={load}
+      />
 
       {!isSeller && order.payment_method === "direct" && !ended && (
         <Card>

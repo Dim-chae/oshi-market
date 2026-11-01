@@ -13,7 +13,8 @@ import { ORDER_STATUS_LABEL, type Order } from "@/lib/types";
 // 판매자가 할 일: 수락(구매자 답 기다리는 중 빼고)·송장 입력
 const needsSeller = (o: Order) =>
   (o.status === "paid" && o.ship_change_fee === null) ||
-  o.status === "accepted";
+  o.status === "accepted" ||
+  o.status === "claimed";
 
 export function OrderList() {
   const user = useAuth();
@@ -92,7 +93,9 @@ export function OrderList() {
             const needsMe =
               tab === "sell"
                 ? needsSeller(o)
-                : o.status === "shipped" || o.ship_change_fee !== null;
+                : o.status === "shipped" ||
+                  o.status === "claimed" ||
+                  o.ship_change_fee !== null;
             return (
               <Link
                 key={o.id}
