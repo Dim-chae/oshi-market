@@ -34,3 +34,16 @@ description: "오시마켓 작업별 구현 결과, 실제 수행한 로컬 검�
 - [037 마이그레이션](../supabase/037_admin_claims.sql)은 운영 DB 미적용. DB 테스트는 최소 인증·주문 fixture에 기존 024와 새 037을 적용한 결과다.
 - GitHub `production` 환경 Variables·Secrets 등록, 원격 push 및 Actions 실행, 실제 Workers 배포는 수행하지 않았다. [활성화 순서](../README.md#deploy-on-cloudflare-workers)를 따른다.
 - 실제 결제·송금·환불은 실행하지 않는다. 기존 반품·구매확정 흐름을 유지한다.
+
+## 2026-11-02 — 운영 DB 적용과 Worker 배포
+
+목적: 앞선 구현을 운영 DB와 기존 `oshi-market` Worker에 반영하고 자동 배포에 필요한 GitHub 설정을 진행했다.
+
+- Supabase 운영 프로젝트에 037을 트랜잭션으로 적용했다. 처리 이력 테이블·함수 생성, RLS 활성화, 익명 함수 실행 차단, 인증 사용자의 이력 직접 입력·수정·삭제 차단을 확인했다.
+- 운영 REST API의 익명 `admin_claims` 호출이 `42501`로 거부됨을 확인했다.
+- GitHub `production` 환경, 공개 Supabase Variables 2개, `CLOUDFLARE_ACCOUNT_ID` Secret을 등록했다. 자동 배포용 `CLOUDFLARE_API_TOKEN` 등록은 사용자 진행 대기 중이다. OAuth 로그인에는 API 토큰 생성 권한이 없어 대신 생성하지 않았다.
+- 기존 Worker의 호환성 날짜·플래그·ASSETS 바인딩과 `oshi.market` 도메인을 조회해 저장소 설정과 일치함을 확인했다.
+- 기존 OpenNext 빌드 산출물로 Wrangler dry-run 통과 후 Worker를 배포했다. 버전: `2245cd6f-ea54-4c70-b87d-a6ac04074583`. 주소: https://oshi.market, https://oshi-market.oshi-market.workers.dev.
+- 운영 사이트 `/`, `/sell`, `/admin`의 HTTP 200과 앱 HTML을 확인했다. 헤드리스 Chromium에서 비로그인 `/admin`의 접근 차단 문구도 확인했다.
+
+자동 배포 토큰 등록, 원격 코드 반영과 Actions 실행 검증은 아직 완료하지 않았다. 실제 결제·환불·클레임 상태 변경 테스트는 운영 데이터에 수행하지 않았다.

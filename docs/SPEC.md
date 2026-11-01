@@ -5,7 +5,7 @@ description: "오시마켓의 상품 분류, 판매·주문·클레임 흐름, �
 # 오시마켓 기획·개발 문서
 
 새 기능을 만들기 전에 이 문서를 먼저 읽고, 결정이 바뀌면 같이 고친다.
-마지막 갱신: 2026-11-01
+마지막 갱신: 2026-11-02
 
 ## 한 줄 소개
 
@@ -88,7 +88,7 @@ description: "오시마켓의 상품 분류, 판매·주문·클레임 흐름, �
   - 부분환불: 구매자 수락 → 거래 종료(completed), 거절 → 운영자 확인
   - 반품: 구매자 반송 송장 → 판매자 "반품 받음" → returned(전액 환불), 매물은 수량 돌려놓고 숨김
   - 구매자는 반송 전까지 클레임 취소 가능(다시 배송 중)
-  - 운영자: `/admin` → 클레임 관리에서 disputed 주문 확인, 사유 입력 후 반품 진행 또는 기각 (`037_admin_claims.sql`, 운영 DB 적용 전)
+  - 운영자: `/admin` → 클레임 관리에서 disputed 주문 확인, 사유 입력 후 반품 진행 또는 기각 (`037_admin_claims.sql`, 2026-11-02 운영 DB 적용·권한 확인 완료)
     - 반품 진행: return_requested로 바꾸고 기존 반송·반품 확인 흐름으로 연결. 기각: 클레임 resolved, 주문 shipped로 복귀
     - 처리 사유·운영자·시각은 `claim_decisions`에 보존(운영자 조회만 가능), 양쪽에 알림. 중복 중재 차단. 실제 환불·결제 실행 없음
     - 상세 권한·선택 근거: [운영자 클레임 중재 결정](ADR-001-admin-claims.md)
@@ -148,7 +148,7 @@ description: "오시마켓의 상품 분류, 판매·주문·클레임 흐름, �
 - 검색어 없으면 최근 검색어만 (브라우저, 최근 10개, 개별·전체 삭제)
 - 판매자는 MY에서 자기 매물 삭제 가능. 주문 이력 있으면 삭제 불가(숨기기만)
 - DB 변경은 `supabase/NNN_*.sql`로 남기고 순서대로 실행
-- GitHub Actions: `main` push 또는 `main`에서 수동 실행 시 검사 후 Workers 배포. PR은 검사만. 설정·DB 적용 순서는 [README 배포 안내](../README.md#deploy-on-cloudflare-workers), 로컬 검증 기록은 [작업 기록](WORKLOG.md) 참고. 원격 워크플로 실행은 아직 미확인
+- GitHub Actions: `main` push 또는 `main`에서 수동 실행 시 검사 후 Workers 배포. PR은 검사만. production 환경·공개 Variables·계정 ID 설정 완료, 배포 API 토큰 등록과 원격 워크플로 실행은 아직 미확인. 2026-11-02 로컬 OAuth 인증으로 Worker 배포 완료. 설정 절차는 [README 배포 안내](../README.md#deploy-on-cloudflare-workers), 적용·검증 결과는 [작업 기록](WORKLOG.md) 참고
 - 주소: https://oshi.market (2026-11-01 Cloudflare에서 1년 등록, 자동 갱신). 예비 주소 https://oshi-market.oshi-market.workers.dev. Supabase Site URL은 oshi.market, Redirect URL엔 둘 다
 
 ## 다음 할 일
@@ -159,5 +159,5 @@ description: "오시마켓의 상품 분류, 판매·주문·클레임 흐름, �
 4. 2주 지난 매물 확인
 5. 치이카와 인기 상품 카탈로그 채우기
 6. 실결제(토스페이먼츠) 붙이기 전 법적 준비
-7. 자동 배포 활성화: GitHub production 환경 Variables·Secrets 등록, 037 마이그레이션 적용 후 워크플로 push·원격 실행 확인
+7. 자동 배포 활성화: GitHub production 배포 토큰 등록 후 워크플로 push·원격 실행 확인. 037 운영 DB 적용·공개 Variables와 계정 ID 설정 완료
 8. 더치트 제휴 문의(사업자등록 후), 신고 계좌 자체 차단, 직접 이체 판매자 조건
