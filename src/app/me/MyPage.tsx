@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Card } from "@/components/Card";
 import { Thumb } from "@/components/Thumb";
 import { useAuth } from "@/components/useAuth";
@@ -57,8 +58,72 @@ const STATUS_LABEL: Record<Listing["status"], string> = {
   hidden: "숨김",
 };
 
+function Row({
+  label,
+  right,
+  onClick,
+  href,
+}: {
+  label: string;
+  right?: React.ReactNode;
+  onClick?: () => void;
+  href?: string;
+}) {
+  const body = (
+    <>
+      <span>{label}</span>
+      <span className="flex items-center gap-1.5 text-sm text-sub">
+        {right}
+        <span aria-hidden="true">›</span>
+      </span>
+    </>
+  );
+  const cls = "flex w-full items-center justify-between py-3.5 text-[15px]";
+  return href ? (
+    <Link href={href} className={cls}>
+      {body}
+    </Link>
+  ) : (
+    <button type="button" onClick={onClick} className={cls}>
+      {body}
+    </button>
+  );
+}
+
+function SubHeader({ title }: { title: string }) {
+  return (
+    <header className="sticky top-0 z-10 flex h-14 items-center gap-3 border-b border-line bg-card px-4 md:static md:px-0">
+      <Link href="/me" aria-label="뒤로" className="text-2xl leading-none">
+        ‹
+      </Link>
+      <h1 className="text-base font-bold">{title}</h1>
+    </header>
+  );
+}
+
+function SaveButton({
+  label,
+  disabled,
+}: {
+  label: string;
+  disabled?: boolean;
+}) {
+  return (
+    <button
+      disabled={disabled}
+      className="mt-6 h-12 w-full rounded bg-accent text-sm font-bold text-white disabled:bg-line disabled:text-sub"
+    >
+      {label}
+    </button>
+  );
+}
+
 export function MyPage() {
   const user = useAuth();
+  const router = useRouter();
+  // 메뉴 화면 → 각 설정은 ?v= 로 한 단계 들어간다 (뒤로가기 그대로 동작)
+  const view = useSearchParams().get("v");
+  const [listFilter, setListFilter] = useState<Listing["status"]>("active");
   const [seller, setSeller] = useState<SellerForm | null>(null);
   const [listings, setListings] = useState<MyListing[]>([]);
   const [saved, setSaved] = useState(false);
@@ -183,49 +248,89 @@ export function MyPage() {
     );
   }
 
-  const input = "h-11 w-full rounded border border-line px-3 text-sm";
+  const input =
+    "h-12 w-full border-b border-line bg-transparent text-[15px] outline-none placeholder:text-sub focus:border-ink";
   const edit = (patch: Partial<SellerForm>) => {
     setSaved(false);
     setSeller((prev) => (prev ? { ...prev, ...patch } : prev));
   };
+  const go = (v: string) => router.push(`/me?v=${v}`);
+  const confirmSheet = confirming && (
+    <div
+      className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 sm:items-center"
+      onClick={() => setConfirming(null)}
+    >
+      <div
+        className="w-full max-w-[480px] rounded-t-lg bg-card p-5"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <h2 className="text-base font-bold">
+          {CONFIRM[confirming.status].title}
+        </h2>
+        <div className="mt-4 flex gap-2">
+          <button
+            onClick={() => setConfirming(null)}
+            className="h-12 flex-1 rounded bg-chip text-sm"
+          >
+            취소
+          </button>
+          <button
+            onClick={() => {
+              if (confirming.status === "deleted") remove(confirming.id);
+              else setStatus(confirming.id, confirming.status);
+              setConfirming(null);
+            }}
+            className="h-12 flex-1 rounded bg-accent text-sm font-bold text-white"
+          >
+            {CONFIRM[confirming.status].action}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+  const activeCount = listings.filter((l) => l.status === "active").length;
 
-  return (
-    <div className="pb-4">
-      <Card className="flex gap-2">
-        <Link
-          href="/orders"
-          className="flex h-12 flex-1 items-center justify-center rounded bg-chip text-sm font-bold"
-        >
-          구매내역
-        </Link>
-        <Link
-          href="/orders?tab=sell"
-          className="flex h-12 flex-1 items-center justify-center rounded bg-chip text-sm font-bold"
-        >
-          판매내역
-          {todo > 0 && <span className="ml-1 text-point">할 일 {todo}</span>}
-        </Link>
-      </Card>
+  if (view === "profile" && seller)
+    return (
+      <div className="flex grow flex-col bg-card">
+        <SubHeader title="프로필" />
+        <form onSubmit={saveProfile} className="px-4 py-4 md:px-0">
+          <input
+            value={seller.nickname}
+            onChange={(e) => edit({ nickname: e.target.value })}
+            placeholder="닉네임"
+            className={input}
+          />
+          <SaveButton
+            label={saved ? "저장됨" : "저장"}
+            disabled={!seller.nickname.trim()}
+          />
+          {error && (
+            <p className="mt-2 text-center text-xs text-point">{error}</p>
+          )}
+        </form>
+      </div>
+    );
 
-      {seller && (
-        <Card>
-          <form onSubmit={saveProfile}>
-            <h2 className="mb-3 font-bold text-[15px]">내 정보</h2>
-            <p className="mb-1.5 text-[13px] font-bold">닉네임</p>
-            <input
-              value={seller.nickname}
-              onChange={(e) => edit({ nickname: e.target.value })}
-              className={input}
-            />
-            <p className="mt-3 mb-1.5 text-[13px] font-bold">기본 택배비</p>
-            {SHIP_METHODS.map((m) => (
-              <label key={m} className="mt-1.5 flex items-center gap-2 text-sm">
-                <span className="w-16 shrink-0 text-sub">
-                  {SHIP_METHOD_LABEL[m]}
-                </span>
+  if (view === "shipping" && seller)
+    return (
+      <div className="flex grow flex-col bg-card">
+        <SubHeader title="배송비 설정" />
+        <form onSubmit={saveProfile} className="px-4 py-2 md:px-0">
+          {SHIP_METHODS.map((m) => (
+            <label
+              key={m}
+              className="flex items-center justify-between border-b border-line py-3.5 text-[15px]"
+            >
+              {SHIP_METHOD_LABEL[m]}
+              <span className="flex items-center gap-1">
                 <input
                   inputMode="numeric"
-                  value={seller.shipFees[m]}
+                  value={
+                    seller.shipFees[m]
+                      ? Number(seller.shipFees[m]).toLocaleString("ko-KR")
+                      : ""
+                  }
                   onChange={(e) =>
                     edit({
                       shipFees: {
@@ -234,15 +339,15 @@ export function MyPage() {
                       },
                     })
                   }
-                  className="h-10 w-0 grow rounded border border-line px-3 text-sm"
+                  className="w-20 text-right outline-none"
                 />
-                <span className="text-sub">원</span>
-              </label>
-            ))}
-            <p className="mt-3 mb-1.5 text-[13px] font-bold">
-              반값택배 보낼 수 있는 편의점
-            </p>
-            <div className="flex gap-1.5">
+                원
+              </span>
+            </label>
+          ))}
+          <div className="border-b border-line py-3.5">
+            <p className="mb-2.5 text-[15px]">반값택배 편의점</p>
+            <div className="flex rounded bg-chip p-1">
               {STORE_CHAINS.map((m) => (
                 <button
                   key={m}
@@ -254,122 +359,139 @@ export function MyPage() {
                         : [...seller.storeChains, m],
                     })
                   }
-                  className={`flex-1 rounded py-2 text-sm ${
+                  className={`flex-1 rounded-sm py-2 text-[13px] ${
                     seller.storeChains.includes(m)
-                      ? "bg-accent font-bold text-white"
-                      : "bg-chip"
+                      ? "border border-line bg-card font-bold"
+                      : "text-sub"
                   }`}
                 >
                   {STORE_LABEL[m]}
                 </button>
               ))}
             </div>
-            <p className="mt-3 mb-1.5 text-[13px] font-bold">
-              이 금액 이상이면 무료배송 (선택)
-            </p>
-            <input
-              inputMode="numeric"
-              value={seller.freeShippingOver}
-              onChange={(e) =>
-                edit({ freeShippingOver: e.target.value.replace(/\D/g, "") })
-              }
-
-              className={input}
-            />
-            <button
-              disabled={!seller.nickname.trim()}
-              className="mt-3 h-11 w-full rounded bg-ink text-sm font-bold text-white disabled:opacity-40"
-            >
-              {saved ? "저장됨" : "저장"}
-            </button>
-            {error && (
-              <p className="mt-2 text-center text-xs text-point">{error}</p>
-            )}
-          </form>
-        </Card>
-      )}
-
-      {seller && (
-        <Card>
-          <form onSubmit={saveBank}>
-            <h2 className="mb-3 font-bold text-[15px]">정산 계좌</h2>
-            <div className="flex flex-col gap-2">
+          </div>
+          <label className="flex items-center justify-between py-3.5 text-[15px]">
+            무료배송 기준
+            <span className="flex items-center gap-1">
               <input
-                value={bank.bank}
-                onChange={(e) => editBank({ bank: e.target.value })}
-                placeholder="은행"
-                className={input}
-              />
-              <input
-                value={bank.account}
-                onChange={(e) => editBank({ account: e.target.value })}
-                placeholder="계좌번호"
                 inputMode="numeric"
-                className={input}
+                value={
+                  seller.freeShippingOver
+                    ? Number(seller.freeShippingOver).toLocaleString("ko-KR")
+                    : ""
+                }
+                onChange={(e) =>
+                  edit({ freeShippingOver: e.target.value.replace(/\D/g, "") })
+                }
+                placeholder="없음"
+                className="w-24 text-right outline-none placeholder:text-sub"
               />
-              <input
-                value={bank.holder}
-                onChange={(e) => editBank({ holder: e.target.value })}
-                placeholder="예금주"
-                className={input}
-              />
-            </div>
-            <button
-              disabled={
-                !bank.bank.trim() || !bank.account.trim() || !bank.holder.trim()
-              }
-              className="mt-3 h-11 w-full rounded bg-ink text-sm font-bold text-white disabled:opacity-40"
-            >
-              {bankSaved ? "저장됨" : "계좌 저장"}
-            </button>
-          </form>
-        </Card>
-      )}
+              원 이상
+            </span>
+          </label>
+          <SaveButton label={saved ? "저장됨" : "저장"} />
+          {error && (
+            <p className="mt-2 text-center text-xs text-point">{error}</p>
+          )}
+        </form>
+      </div>
+    );
 
-      <Card>
-        <div className="mb-2 flex items-baseline justify-between">
-          <h2 className="font-bold text-[15px]">내 판매 {listings.length}</h2>
-          <Link href="/sell" className="text-[13px] text-accent">
-            + 새로 올리기
-          </Link>
+  if (view === "bank" && seller)
+    return (
+      <div className="flex grow flex-col bg-card">
+        <SubHeader title="정산 계좌" />
+        <form onSubmit={saveBank} className="px-4 py-2 md:px-0">
+          <input
+            value={bank.bank}
+            onChange={(e) => editBank({ bank: e.target.value })}
+            placeholder="은행"
+            className={input}
+          />
+          <input
+            value={bank.account}
+            onChange={(e) => editBank({ account: e.target.value })}
+            placeholder="계좌번호"
+            inputMode="numeric"
+            className={input}
+          />
+          <input
+            value={bank.holder}
+            onChange={(e) => editBank({ holder: e.target.value })}
+            placeholder="예금주"
+            className={input}
+          />
+          <SaveButton
+            label={bankSaved ? "저장됨" : "저장"}
+            disabled={
+              !bank.bank.trim() || !bank.account.trim() || !bank.holder.trim()
+            }
+          />
+        </form>
+      </div>
+    );
+
+  if (view === "listings") {
+    const shown = listings.filter((l) => l.status === listFilter);
+    const btn = "h-9 flex-1 rounded bg-chip text-[13px]";
+    return (
+      <div className="flex grow flex-col bg-bg md:bg-card">
+        <SubHeader title="내 매물" />
+        <div className="flex gap-1.5 overflow-x-auto bg-card px-4 py-3 md:px-0">
+          {(["active", "reserved", "sold", "hidden"] as const).map((st) => (
+            <button
+              key={st}
+              type="button"
+              onClick={() => setListFilter(st)}
+              className={`shrink-0 rounded px-3 py-1.5 text-[13px] ${
+                st === listFilter ? "bg-ink font-bold text-white" : "bg-chip"
+              }`}
+            >
+              {STATUS_LABEL[st]}{" "}
+              {listings.filter((l) => l.status === st).length}
+            </button>
+          ))}
         </div>
-        {listings.length === 0 && (
-          <p className="py-6 text-center text-sm text-sub">등록한 매물 없음</p>
+        {listError && (
+          <p className="bg-card px-4 pb-2 text-xs text-point">{listError}</p>
         )}
-        {listError && <p className="mb-2 text-xs text-point">{listError}</p>}
-        {listings.map((l) => (
+        {shown.length === 0 && (
+          <p className="bg-card py-12 text-center text-sm text-sub">
+            매물 없음
+          </p>
+        )}
+        {shown.map((l) => (
           <div
             key={l.id}
-            className="flex items-center gap-3 border-b border-chip py-3 last:border-b-0"
+            className="mt-2 bg-card px-4 py-4 md:mt-0 md:border-b md:border-line md:px-0"
           >
             <Link
               href={`/listings/${l.id}`}
-              className="flex min-w-0 grow items-center gap-3"
+              className="flex items-center gap-3"
             >
               <Thumb
                 src={l.photos[0]}
                 type={l.goods_type}
-                className={`size-14 shrink-0 rounded ${l.status === "active" ? "" : "opacity-40"}`}
+                className="size-20 shrink-0 rounded"
               />
-              <div className="flex min-w-0 flex-col gap-0.5">
-                <span className="truncate text-sm">
+              <span className="flex min-w-0 flex-col gap-1">
+                <span className="truncate text-[15px]">
                   {listingName(
                     { title: l.title ?? undefined },
                     l.products ?? undefined,
                   )}
                 </span>
-                <span className="text-xs text-sub">
-                  {won(l.price)}
-                  {l.quantity > 1 && ` · ${l.quantity}개`} ·{" "}
-                  {STATUS_LABEL[l.status]}
-                </span>
-              </div>
+                <span className="text-base font-bold">{won(l.price)}</span>
+                {l.quantity > 1 && (
+                  <span className="text-xs text-sub">{l.quantity}개</span>
+                )}
+              </span>
             </Link>
-            <div className="flex shrink-0 flex-col gap-1">
+            <div className="mt-3 flex gap-2">
               {l.status === "reserved" ? (
                 <Link
                   href="/orders?tab=sell"
-                  className="rounded bg-ink px-2.5 py-1 text-center text-xs font-bold text-white"
+                  className={`${btn} flex items-center justify-center`}
                 >
                   주문 보기
                 </Link>
@@ -377,7 +499,7 @@ export function MyPage() {
                 <>
                   <Link
                     href={`/listings/${l.id}/edit`}
-                    className="rounded bg-chip px-2.5 py-1 text-center text-xs"
+                    className={`${btn} flex items-center justify-center`}
                   >
                     수정
                   </Link>
@@ -387,7 +509,7 @@ export function MyPage() {
                         onClick={() =>
                           setConfirming({ id: l.id, status: "sold" })
                         }
-                        className="rounded bg-accent px-2.5 py-1 text-xs font-bold text-white"
+                        className={btn}
                       >
                         판매완료
                       </button>
@@ -395,7 +517,7 @@ export function MyPage() {
                         onClick={() =>
                           setConfirming({ id: l.id, status: "hidden" })
                         }
-                        className="rounded bg-chip px-2.5 py-1 text-xs"
+                        className={btn}
                       >
                         숨기기
                       </button>
@@ -405,7 +527,7 @@ export function MyPage() {
                       onClick={() =>
                         setConfirming({ id: l.id, status: "active" })
                       }
-                      className="rounded bg-chip px-2.5 py-1 text-xs"
+                      className={btn}
                     >
                       다시 올리기
                     </button>
@@ -414,7 +536,7 @@ export function MyPage() {
                     onClick={() =>
                       setConfirming({ id: l.id, status: "deleted" })
                     }
-                    className="rounded px-2.5 py-1 text-xs text-sub"
+                    className="h-9 shrink-0 rounded px-2 text-[13px] text-sub"
                   >
                     삭제
                   </button>
@@ -423,48 +545,72 @@ export function MyPage() {
             </div>
           </div>
         ))}
-      </Card>
+        {confirmSheet}
+      </div>
+    );
+  }
 
-      <button
-        onClick={() => supabase.auth.signOut()}
-        className="mx-auto mt-4 block text-xs text-sub"
-      >
-        로그아웃
-      </button>
-
-      {confirming && (
-        <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 sm:items-center"
-          onClick={() => setConfirming(null)}
+  const group = "mt-2 bg-card px-4 py-2 md:px-0";
+  const groupTitle = "pt-3 pb-1 text-[13px] font-bold text-sub";
+  return (
+    <div className="flex grow flex-col">
+      <div className="bg-card px-4 pt-5 pb-5 md:px-0">
+        <h1 className="mb-4 text-xl font-bold">MY</h1>
+        <button
+          type="button"
+          onClick={() => go("profile")}
+          className="flex w-full items-center gap-3 text-left"
         >
-          <div
-            className="w-full max-w-[480px] rounded-t-lg bg-card p-5"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <h2 className="font-bold text-base">
-              {CONFIRM[confirming.status].title}
-            </h2>
-            <div className="mt-4 flex gap-2">
-              <button
-                onClick={() => setConfirming(null)}
-                className="h-12 flex-1 rounded bg-chip text-sm"
-              >
-                취소
-              </button>
-              <button
-                onClick={() => {
-                  if (confirming.status === "deleted") remove(confirming.id);
-                  else setStatus(confirming.id, confirming.status);
-                  setConfirming(null);
-                }}
-                className="h-12 flex-1 rounded bg-accent text-sm font-bold text-white"
-              >
-                {CONFIRM[confirming.status].action}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+          <span className="size-14 shrink-0 rounded-full bg-chip" />
+          <span className="flex grow flex-col gap-0.5">
+            <span className="text-lg font-bold">{seller?.nickname ?? ""}</span>
+            <span className="text-[13px] text-sub">판매 중 {activeCount}</span>
+          </span>
+          <span aria-hidden="true" className="text-sub">
+            ›
+          </span>
+        </button>
+      </div>
+
+      <div className={group}>
+        <p className={groupTitle}>나의 거래</p>
+        <Row
+          label="판매내역"
+          href="/orders?tab=sell"
+          right={
+            todo > 0 && (
+              <span className="font-bold text-point">할 일 {todo}</span>
+            )
+          }
+        />
+        <Row label="구매내역" href="/orders" />
+        <Row
+          label="내 매물"
+          onClick={() => go("listings")}
+          right={listings.length}
+        />
+      </div>
+
+      <div className={group}>
+        <p className={groupTitle}>판매 설정</p>
+        <Row label="배송비" onClick={() => go("shipping")} />
+        <Row
+          label="정산 계좌"
+          onClick={() => go("bank")}
+          right={bank.bank || "등록하기"}
+        />
+      </div>
+
+      <div className={group}>
+        <p className={groupTitle}>기타</p>
+        <Row label="알림" href="/notifications" />
+        <button
+          onClick={() => supabase.auth.signOut()}
+          className="w-full py-3.5 text-left text-[15px] text-sub"
+        >
+          로그아웃
+        </button>
+      </div>
     </div>
   );
 }
