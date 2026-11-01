@@ -1,0 +1,33 @@
+import { createServer } from 'node:http';
+
+const products = [
+  { id: 'test-p1', franchise_id: 'chiikawa', name: '테스트 인형', type: 'plush', status: 'approved', aliases: [] },
+  { id: 'test-p2', franchise_id: 'chiikawa', name: '테스트 인형 2', type: 'plush', status: 'approved', aliases: [] },
+  { id: 'test-p3', franchise_id: 'chiikawa', name: '테스트 피규어', type: 'figure', status: 'approved', aliases: [] },
+];
+createServer(async (request, response) => {
+  response.setHeader('Access-Control-Allow-Origin', '*');
+  response.setHeader('Access-Control-Allow-Headers', '*');
+  response.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE, OPTIONS');
+  response.setHeader('Content-Type', 'application/json');
+  if (request.method === 'OPTIONS') { response.end(); return; }
+  const url = new URL(request.url, 'http://127.0.0.1:45433');
+  const table = url.pathname.split('/').pop();
+  let data = [];
+  if (table === 'products') data = products;
+  if (table === 'franchises') data = [{ id: 'chiikawa', name: '치이카와', aliases: [] }];
+  if (table === 'sellers') data = { ship_fees: { normal: 3800, half: 2000 } };
+  if (table === 'is_admin') data = true;
+  if (table === 'product_wish_counts') {
+    let body = ''; for await (const chunk of request) body += chunk;
+    const { p_ids = [] } = JSON.parse(body || '{}');
+    data = p_ids.includes('test-p1') ? [{ product_id: 'test-p1', n: 7 }] : [];
+  }
+  if (table === 'admin_claims') data = [{
+    order_id: '00000000-0000-0000-0000-000000000100', reason: 'damaged',
+    detail: '테스트 파손 내용', photos: [], status: 'disputed', created_at: '2026-11-01T00:00:00Z',
+    order_total: 12000, item_title: '테스트 주문 상품', refund_amount: null, return_tracking: null,
+  }];
+  if (table === 'resolve_claim') data = null;
+  response.end(JSON.stringify(data));
+}).listen(45433, '127.0.0.1');

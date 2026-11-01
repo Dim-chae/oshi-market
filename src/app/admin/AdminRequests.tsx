@@ -8,6 +8,7 @@ import { toProduct, type ProductRow } from "@/lib/data";
 import { hangulIncludes } from "@/lib/hangul";
 import { supabase } from "@/lib/supabase";
 import { GOODS_TYPE_LABEL, type GoodsType, type Product } from "@/lib/types";
+import { AdminClaims } from "./AdminClaims";
 
 const TYPES = Object.keys(GOODS_TYPE_LABEL) as GoodsType[];
 
@@ -17,6 +18,9 @@ export function AdminRequests() {
   const [admin, setAdmin] = useState<boolean | null>(null);
   const [all, setAll] = useState<Product[]>([]);
   const [genres, setGenres] = useState<Record<string, string>>({});
+  const [tab, setTab] = useState<"products" | "claims">("products");
+  const [authError, setAuthError] = useState(false);
+  const [adminUser, setAdminUser] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     const { data } = await supabase
@@ -27,8 +31,19 @@ export function AdminRequests() {
   }, []);
 
   useEffect(() => {
+    let active = true;
     if (!user) return;
-    supabase.rpc("is_admin").then(({ data }) => setAdmin(!!data));
+    supabase.rpc("is_admin").then(({ data, error }) => {
+      if (!active) return;
+      setAdmin(!error && !!data);
+      setAuthError(!!error);
+      setAdminUser(user.id);
+    });
+    return () => { active = false; };
+  }, [user]);
+
+  useEffect(() => {
+    if (!user || !admin || adminUser !== user.id) return;
     supabase
       .from("franchises")
       .select("id, name")
@@ -36,9 +51,10 @@ export function AdminRequests() {
         setGenres(Object.fromEntries((data ?? []).map((f) => [f.id, f.name]))),
       );
     load();
-  }, [user, load]);
+  }, [user, admin, adminUser, load]);
 
-  if (user === undefined || admin === null) return null;
+  if (user === undefined || (user && (admin === null || adminUser !== user.id))) return <p role="status" className="py-16 text-center text-sm">권한 확인 중</p>;
+  if (authError) return <p role="alert" className="py-16 text-center text-sm text-point">권한 확인 실패 · 새로고침 필요</p>;
   if (!user || !admin)
     return (
       <p className="py-16 text-center text-sm text-sub">운영자만 볼 수 있음</p>
@@ -51,12 +67,17 @@ export function AdminRequests() {
         <Link href="/me" aria-label="뒤로" className="text-2xl leading-none">
           ‹
         </Link>
-        <h1 className="text-base font-bold">상품 등록 요청 {pending.length}</h1>
+        <h1 className="text-base font-bold">운영자</h1>
       </header>
-      {pending.length === 0 && (
+      <nav aria-label="운영자 메뉴" className="flex border-b border-line">
+        <button aria-current={tab === "products" ? "page" : undefined} onClick={() => setTab("products")} className={`min-h-11 flex-1 text-sm ${tab === "products" ? "border-b-2 border-ink font-bold" : ""}`}>상품 등록 요청 {pending.length}</button>
+        <button aria-current={tab === "claims" ? "page" : undefined} onClick={() => setTab("claims")} className={`min-h-11 flex-1 text-sm ${tab === "claims" ? "border-b-2 border-ink font-bold" : ""}`}>클레임 관리</button>
+      </nav>
+      {tab === "claims" && <AdminClaims />}
+      {tab === "products" && pending.length === 0 && (
         <p className="py-16 text-center text-sm text-sub">요청 없음</p>
       )}
-      {pending.map((p) => (
+      {tab === "products" && pending.map((p) => (
         <Request
           key={p.id}
           product={p}

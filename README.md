@@ -1,5 +1,5 @@
 ---
-description: "Local development setup, Mew command buttons including Workers deployment, and Next.js resources for Oshi Market."
+description: "Oshi Market local development, automated tests, Mew commands, and Cloudflare Workers deployment setup and activation."
 ---
 
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
@@ -51,8 +51,52 @@ To learn more about Next.js, take a look at the following resources:
 
 You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
 
-## Deploy on Vercel
+## Tests
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+npx tsc --noEmit
+npm run lint
+npm test
+npm run test:db
+npx playwright install chromium
+npm run test:ui
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Database tests require Docker and use an isolated, disposable `postgres:17-alpine`
+container with no published ports. They load the existing claims migration and the
+new admin migration against a minimal Supabase auth/order fixture. They do not connect
+to the production database. UI tests start Next.js and a local Supabase fixture on
+ports 45432 and 45433; both ports must be free. Browser tests cover mobile and desktop.
+For an existing Chromium installation, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to its path.
+
+## Deploy on Cloudflare Workers
+
+The [workflow](.github/workflows/deploy.yml) checks types, lint, configuration tests,
+Postgres tests, and browser tests. A push to `main` or a manual run on `main` deploys
+only after checks pass. Pull requests run checks without deploying. Deployments use
+Node.js 22 and the existing `npm run deploy` OpenNext build/deploy script.
+
+Before the first deployment:
+
+1. Apply [037_admin_claims.sql](supabase/037_admin_claims.sql) through Supabase SQL
+   Editor after the existing migrations. This adds the admin-only claim queue,
+   decisions, and audit history. The workflow does not apply database migrations.
+2. Create the GitHub environment **production**. In its Variables, set
+   `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to the public
+   project values used in local development. Repository-level Variables also work.
+3. In the environment's Secrets, set `CLOUDFLARE_API_TOKEN` and
+   `CLOUDFLARE_ACCOUNT_ID`. Use a token scoped to the existing Worker's account with
+   permission to deploy Workers and update its configured domain. Never commit the
+   token. Configure environment approval rules if your release process requires them.
+4. Push the workflow to `main`, then inspect **Actions → Check and deploy Workers**.
+   For a manual retry, choose **Run workflow** on `main`. Check the deployment output
+   and the site after completion.
+
+The application targets `oshi.market` via [wrangler.jsonc](wrangler.jsonc). Local
+deployment through Mew's **Workers 배포** button uses the same script and requires
+the Cloudflare environment variables in the Mew host's execution environment.
+
+See [GitHub's environment configuration guide](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments)
+for environment Variables, Secrets, and protection rules. The feature contract is in
+[SPEC](docs/SPEC.md), with local verification and outstanding activation steps in the
+[work log](docs/WORKLOG.md).

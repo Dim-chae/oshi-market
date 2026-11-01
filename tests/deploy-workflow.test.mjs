@@ -1,0 +1,26 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import { parse } from 'yaml';
+
+const workflow = parse(readFileSync(new URL('../.github/workflows/deploy.yml', import.meta.url), 'utf8'));
+test('production deployment is restricted to main after all checks', () => {
+  assert.deepEqual(workflow.on.push.branches, ['main']);
+  assert.equal(workflow.jobs.deploy.needs, 'check');
+  assert.equal(workflow.jobs.deploy.if, "github.ref == 'refs/heads/main' && github.event_name != 'pull_request'");
+  assert.equal(workflow.jobs.deploy.environment, 'production');
+  assert.deepEqual(workflow.permissions, { contents: 'read' });
+  assert.equal(workflow.concurrency['cancel-in-progress'], false);
+  const runs = workflow.jobs.check.steps.map((step) => step.run);
+  for (const command of ['npx tsc --noEmit', 'npm run lint', 'npm test', 'npm run test:db', 'npm run test:ui']) assert.ok(runs.includes(command));
+});
+test('only deployment step receives Cloudflare credentials', () => {
+  assert.equal(workflow.jobs.check.env, undefined);
+  assert.ok(workflow.jobs.deploy.env.NEXT_PUBLIC_SUPABASE_URL);
+  for (const step of workflow.jobs.deploy.steps) {
+    if (step.run === 'npm run deploy') {
+      assert.equal(step.env.CLOUDFLARE_API_TOKEN, '${{ secrets.CLOUDFLARE_API_TOKEN }}');
+      assert.equal(step.env.CLOUDFLARE_ACCOUNT_ID, '${{ secrets.CLOUDFLARE_ACCOUNT_ID }}');
+    } else assert.equal(step.env?.CLOUDFLARE_API_TOKEN, undefined);
+  }
+});

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Card } from "@/components/Card";
+import { ProductChoices } from "@/components/ProductChoices";
 import {
   NamePicker,
   SuggestInput,
@@ -509,21 +510,7 @@ export function SellForm({
             </div>
 
             {candidates.length > 0 && (
-              <div className="border-b border-line py-2">
-                {[...candidates, { id: "free", name: "직접 입력" }].map((p) => (
-                  <button
-                    key={p.id}
-                    type="button"
-                    onClick={() => setProductId(p.id)}
-                    className={`flex w-full items-center justify-between py-2.5 text-left text-[15px] ${
-                      p.id === productId ? "font-bold" : "text-sub"
-                    }`}
-                  >
-                    {p.name}
-                    {p.id === productId && <span aria-hidden="true">✓</span>}
-                  </button>
-                ))}
-              </div>
+              <ProductChoices key={candidates.map((p) => p.id).join(",")} products={candidates} value={productId} onChange={setProductId} />
             )}
 
             {isFree && (
