@@ -8,3 +8,5 @@
 - 비밀 키(service_role, 개인 접근 토큰)는 저장소에 넣지 않는다. publishable key만 `.env.local`
 - 배포: Cloudflare Workers (OpenNext). `npm run deploy` (CLOUDFLARE_API_TOKEN·CLOUDFLARE_ACCOUNT_ID 환경변수, 토큰은 사용자에게 받아 그때만 씀). NEXT_PUBLIC_SUPABASE_* 는 빌드 때 `.env.local`에서 읽음
 - 패키지 버전은 나온 지 2주 넘은 걸로 고정(--save-exact)
+- 저장소: github.com/Dim-chae/oshi-market (private, main). 작업 단위로 커밋하고 push
+- 화면은 모바일 먼저. md(768px) 이상은 상단 DesktopHeader + 넓은 본문(max-w-5xl), 하단 TabBar 숨김
