@@ -1,0 +1,76 @@
+-- 예시 매물을 장르별로 고르게: 치이카와 예시는 5개만 남기고 숨김, 다른 장르 8개에 4개씩 (사진 없음, 일반적인 이름)
+update listings set status = 'hidden'
+where seller_id in (select id from sellers where user_id is null) and franchise_name = '치이카와' and status = 'active'
+  and id not in (
+    select id from listings where seller_id in (select id from sellers where user_id is null)
+      and franchise_name = '치이카와' and status = 'active'
+    order by created_at desc limit 5);
+
+insert into products (id, franchise_id, name, type, character) values
+  ('xsanrio0','sanrio','헬로키티 누이','plush','헬로키티'),
+  ('xsanrio1','sanrio','쿠로미 마스코트','mascot','쿠로미'),
+  ('xsanrio2','sanrio','시나모롤 아크릴 스탠드','acrylic','시나모롤'),
+  ('xsanrio3','sanrio','폼폼푸린 파우치','bag','폼폼푸린'),
+  ('xpokemo0','pokemon','피카츄 인형','plush','피카츄'),
+  ('xpokemo1','pokemon','잠만보 마스코트','mascot','잠만보'),
+  ('xpokemo2','pokemon','이브이 피규어','figure','이브이'),
+  ('xpokemo3','pokemon','고라파덕 머그컵','living','고라파덕'),
+  ('xjujuts0','jujutsu','고죠 사토루 누이','plush','고죠 사토루'),
+  ('xjujuts1','jujutsu','이타도리 유지 아크릴 스탠드','acrylic','이타도리 유지'),
+  ('xjujuts2','jujutsu','후시구로 메구미 캔뱃지','badge','후시구로 메구미'),
+  ('xjujuts3','jujutsu','게토 스구루 피규어','figure','게토 스구루'),
+  ('xkimets0','kimetsu','카마도 탄지로 피규어','figure','카마도 탄지로'),
+  ('xkimets1','kimetsu','카마도 네즈코 누이','plush','카마도 네즈코'),
+  ('xkimets2','kimetsu','렌고쿠 쿄쥬로 아크릴 스탠드','acrylic','렌고쿠 쿄쥬로'),
+  ('xkimets3','kimetsu','토미오카 기유 캔뱃지','badge','토미오카 기유'),
+  ('xhaikyu0','haikyu','히나타 쇼요 캔뱃지','badge','히나타 쇼요'),
+  ('xhaikyu1','haikyu','카게야마 토비오 아크릴 스탠드','acrylic','카게야마 토비오'),
+  ('xhaikyu2','haikyu','코즈메 켄마 누이','plush','코즈메 켄마'),
+  ('xhaikyu3','haikyu','쿠로오 테츠로 클리어파일','stationery','쿠로오 테츠로'),
+  ('xbluear0','bluearchive','호시노 아크릴 스탠드','acrylic','호시노'),
+  ('xbluear1','bluearchive','시로코 피규어','figure','시로코'),
+  ('xbluear2','bluearchive','아리스 마스코트','mascot','아리스'),
+  ('xbluear3','bluearchive','유우카 캔뱃지','badge','유우카'),
+  ('xgenshi0','genshin','종려 아크릴 스탠드','acrylic','종려'),
+  ('xgenshi1','genshin','푸리나 캔뱃지','badge','푸리나'),
+  ('xgenshi2','genshin','나히다 누이','plush','나히다'),
+  ('xgenshi3','genshin','카에데하라 카즈하 피규어','figure','카에데하라 카즈하'),
+  ('xmiku0','miku','하츠네 미쿠 피규어','figure','하츠네 미쿠'),
+  ('xmiku1','miku','하츠네 미쿠 누이','plush','하츠네 미쿠'),
+  ('xmiku2','miku','카가미네 린 아크릴 스탠드','acrylic','카가미네 린'),
+  ('xmiku3','miku','메구리네 루카 캔뱃지','badge','메구리네 루카')
+on conflict (id) do nothing;
+
+insert into listings (product_id, seller_id, price, body_grade, box_grade, sealed, franchise_name, character, goods_type, ship_methods, created_at) values
+  ('xsanrio0','00000000-0000-0000-0000-000000000001',24500,'B','B',false,'산리오','헬로키티','plush','{half,normal}',now() - interval '37 minutes'),
+  ('xsanrio1','00000000-0000-0000-0000-000000000002',9000,'A','A',true,'산리오','쿠로미','mascot','{half,normal}',now() - interval '74 minutes'),
+  ('xsanrio2','00000000-0000-0000-0000-000000000003',15000,'A','A',true,'산리오','시나모롤','acrylic','{half,normal}',now() - interval '111 minutes'),
+  ('xsanrio3','00000000-0000-0000-0000-000000000001',18500,'A','A',true,'산리오','폼폼푸린','bag','{half,normal}',now() - interval '148 minutes'),
+  ('xpokemo0','00000000-0000-0000-0000-000000000002',30500,'A','A',true,'포켓몬스터','피카츄','plush','{half,normal}',now() - interval '185 minutes'),
+  ('xpokemo1','00000000-0000-0000-0000-000000000003',9500,'A','A',true,'포켓몬스터','잠만보','mascot','{half,normal}',now() - interval '222 minutes'),
+  ('xpokemo2','00000000-0000-0000-0000-000000000001',17500,'A','A',true,'포켓몬스터','이브이','figure','{normal}',now() - interval '259 minutes'),
+  ('xpokemo3','00000000-0000-0000-0000-000000000002',12500,'A','A',true,'포켓몬스터','고라파덕','living','{half,normal}',now() - interval '296 minutes'),
+  ('xjujuts0','00000000-0000-0000-0000-000000000003',18000,'B','none',false,'주술회전','고죠 사토루','plush','{half,normal}',now() - interval '333 minutes'),
+  ('xjujuts1','00000000-0000-0000-0000-000000000001',7000,'A','A',true,'주술회전','이타도리 유지','acrylic','{half,normal}',now() - interval '370 minutes'),
+  ('xjujuts2','00000000-0000-0000-0000-000000000002',4000,'A','A',true,'주술회전','후시구로 메구미','badge','{half,normal}',now() - interval '407 minutes'),
+  ('xjujuts3','00000000-0000-0000-0000-000000000003',22000,'A','A',true,'주술회전','게토 스구루','figure','{normal}',now() - interval '444 minutes'),
+  ('xkimets0','00000000-0000-0000-0000-000000000001',43000,'A','A',true,'귀멸의 칼날','카마도 탄지로','figure','{normal}',now() - interval '481 minutes'),
+  ('xkimets1','00000000-0000-0000-0000-000000000002',27500,'A','A',true,'귀멸의 칼날','카마도 네즈코','plush','{half,normal}',now() - interval '518 minutes'),
+  ('xkimets2','00000000-0000-0000-0000-000000000003',8000,'A','A',true,'귀멸의 칼날','렌고쿠 쿄쥬로','acrylic','{half,normal}',now() - interval '555 minutes'),
+  ('xkimets3','00000000-0000-0000-0000-000000000001',5000,'A','A',false,'귀멸의 칼날','토미오카 기유','badge','{half,normal}',now() - interval '592 minutes'),
+  ('xhaikyu0','00000000-0000-0000-0000-000000000002',5000,'A','A',true,'하이큐!!','히나타 쇼요','badge','{half,normal}',now() - interval '629 minutes'),
+  ('xhaikyu1','00000000-0000-0000-0000-000000000003',9000,'A','A',true,'하이큐!!','카게야마 토비오','acrylic','{half,normal}',now() - interval '666 minutes'),
+  ('xhaikyu2','00000000-0000-0000-0000-000000000001',32000,'A','none',false,'하이큐!!','코즈메 켄마','plush','{half,normal}',now() - interval '703 minutes'),
+  ('xhaikyu3','00000000-0000-0000-0000-000000000002',5500,'A','A',true,'하이큐!!','쿠로오 테츠로','stationery','{half,normal}',now() - interval '740 minutes'),
+  ('xbluear0','00000000-0000-0000-0000-000000000003',14500,'A','A',true,'블루 아카이브','호시노','acrylic','{half,normal}',now() - interval '777 minutes'),
+  ('xbluear1','00000000-0000-0000-0000-000000000001',25500,'A','A',true,'블루 아카이브','시로코','figure','{normal}',now() - interval '814 minutes'),
+  ('xbluear2','00000000-0000-0000-0000-000000000002',15500,'A','A',true,'블루 아카이브','아리스','mascot','{half,normal}',now() - interval '851 minutes'),
+  ('xbluear3','00000000-0000-0000-0000-000000000003',3500,'A','none',false,'블루 아카이브','유우카','badge','{half,normal}',now() - interval '888 minutes'),
+  ('xgenshi0','00000000-0000-0000-0000-000000000001',7500,'A','A',true,'원신','종려','acrylic','{half,normal}',now() - interval '925 minutes'),
+  ('xgenshi1','00000000-0000-0000-0000-000000000002',4500,'A','A',true,'원신','푸리나','badge','{half,normal}',now() - interval '962 minutes'),
+  ('xgenshi2','00000000-0000-0000-0000-000000000003',25500,'B','B',false,'원신','나히다','plush','{half,normal}',now() - interval '999 minutes'),
+  ('xgenshi3','00000000-0000-0000-0000-000000000001',17500,'A','A',true,'원신','카에데하라 카즈하','figure','{normal}',now() - interval '1036 minutes'),
+  ('xmiku0','00000000-0000-0000-0000-000000000002',28500,'A','A',true,'보컬로이드','하츠네 미쿠','figure','{normal}',now() - interval '1073 minutes'),
+  ('xmiku1','00000000-0000-0000-0000-000000000003',25000,'A','A',true,'보컬로이드','하츠네 미쿠','plush','{half,normal}',now() - interval '1110 minutes'),
+  ('xmiku2','00000000-0000-0000-0000-000000000001',14000,'A','A',true,'보컬로이드','카가미네 린','acrylic','{half,normal}',now() - interval '1147 minutes'),
+  ('xmiku3','00000000-0000-0000-0000-000000000002',5000,'A','A',true,'보컬로이드','메구리네 루카','badge','{half,normal}',now() - interval '1184 minutes');
