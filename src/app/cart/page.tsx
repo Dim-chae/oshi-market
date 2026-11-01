@@ -9,6 +9,7 @@ import { TabBar } from "@/components/TabBar";
 import { TopBar } from "@/components/TopBar";
 import { won } from "@/lib/format";
 import { useCartSummary } from "@/components/useCartSummary";
+import { EmptyCart } from "./EmptyCart";
 
 export default function CartPage() {
   const { remove, setShip } = useCart();
@@ -21,15 +22,7 @@ export default function CartPage() {
       {loading ? (
         <p className="py-10 text-center text-sm text-sub">불러오는 중</p>
       ) : cart.groups.length === 0 ? (
-        <Card>
-          <p className="py-8 text-center text-sm text-sub">담은 상품 없음</p>
-          <Link
-            href="/search"
-            className="block text-center text-sm text-accent"
-          >
-            매물 보러 가기
-          </Link>
-        </Card>
+        <EmptyCart />
       ) : (
         <>
           {cart.groups.map((g) => (

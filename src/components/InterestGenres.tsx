@@ -1,14 +1,21 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { hangulIncludes } from "@/lib/hangul";
 import type { Franchise } from "@/lib/types";
 import { useInterests } from "./useInterests";
 
-// 홈 장르 칸: 관심 장르만. 처음엔 고르게 한다
+// 홈 장르 칩: 전체 + 관심 장르. 편집 시트에서 고른다
 // 장르 이름으로 저장 (목록에 없는 장르도 직접 추가할 수 있게)
-export function InterestGenres({ all }: { all: Franchise[] }) {
+export function InterestGenres({
+  all,
+  selected,
+  onSelect,
+}: {
+  all: Franchise[];
+  selected: string;
+  onSelect: (name: string) => void;
+}) {
   const [ids, saveIds] = useInterests();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState<string[]>([]);
@@ -25,8 +32,8 @@ export function InterestGenres({ all }: { all: Franchise[] }) {
     await saveIds(draft);
   }
 
-  if (ids === null) return <div className="h-10" />;
-  const mine = ids;
+  // 불러오는 동안에도 "전체" 칩은 보인다
+  const mine = ids ?? [];
   const query = q.trim();
   // 목록 장르 + 직접 추가한 장르
   const options = [
@@ -47,45 +54,32 @@ export function InterestGenres({ all }: { all: Franchise[] }) {
 
   return (
     <>
-      <div className="mb-3 flex items-center justify-between">
-        <h2 className="text-[15px] font-bold">관심 장르</h2>
-        {mine.length > 0 && (
+      {/* 전체 · 관심 장르 칩 한 줄. 고르면 아래 피드가 그 장르만 */}
+      <div className="flex gap-1.5 overflow-x-auto">
+        {["", ...mine].map((name) => (
           <button
-            onClick={() => {
-              setDraft(ids);
-              setQ("");
-              setEditing(true);
-            }}
-            className="text-xs text-sub"
+            key={name || "all"}
+            type="button"
+            onClick={() => onSelect(name)}
+            className={`shrink-0 rounded px-3.5 py-1.5 text-[13px] ${
+              name === selected ? "bg-ink font-bold text-white" : "bg-chip"
+            }`}
           >
-            편집
+            {name || "전체"}
           </button>
-        )}
-      </div>
-      {mine.length === 0 ? (
+        ))}
         <button
+          type="button"
           onClick={() => {
-            setDraft([]);
+            setDraft(mine);
             setQ("");
             setEditing(true);
           }}
-          className="h-11 w-full rounded border border-line text-sm"
+          className="shrink-0 rounded border border-line px-3.5 py-1.5 text-[13px] text-sub"
         >
-          관심 장르 선택
+          {mine.length ? "편집" : "+ 관심 장르"}
         </button>
-      ) : (
-        <div className="flex flex-wrap gap-1.5">
-          {mine.map((name) => (
-            <Link
-              key={name}
-              href={`/browse?f=${encodeURIComponent(name)}`}
-              className="rounded bg-chip px-3 py-1.5 text-[13px]"
-            >
-              {name}
-            </Link>
-          ))}
-        </div>
-      )}
+      </div>
 
       {editing && (
         <div

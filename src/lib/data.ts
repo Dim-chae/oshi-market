@@ -487,3 +487,33 @@ export async function getListingsByTitle(franchise: string, title: string) {
       .order("price"),
   ).map(toLine);
 }
+
+export type FeedItem = { listing: Listing; name: string };
+
+// 홈·검색 격자용: 판매 중 매물 하나하나, 최신순. query 있으면 상품 이름·제목·캐릭터로 거른다
+export async function getFeed({
+  query = "",
+  limit = 60,
+}: { query?: string; limit?: number } = {}): Promise<FeedItem[]> {
+  const rows = check<(ListingRow & { products: { name: string } | null })[]>(
+    await supabase
+      .from("listings")
+      .select("*, products(name)")
+      .eq("status", "active")
+      .order("created_at", { ascending: false })
+      .limit(query.trim() ? 300 : limit),
+  );
+  const items = rows.map((r) => ({
+    listing: toListing(r),
+    name: r.products?.name ?? r.title ?? "",
+  }));
+  const q = query.trim().toLowerCase();
+  if (!q) return items;
+  return items
+    .filter(({ listing, name }) =>
+      [name, listing.character ?? "", listing.franchiseName].some((s) =>
+        s.toLowerCase().includes(q),
+      ),
+    )
+    .slice(0, limit);
+}

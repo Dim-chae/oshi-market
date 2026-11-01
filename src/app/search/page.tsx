@@ -1,10 +1,8 @@
-import { Card } from "@/components/Card";
-import { ProductRow } from "@/components/ProductRow";
 import { TabBar } from "@/components/TabBar";
-import { FreeListings } from "@/components/FreeListings";
+import { ListingCard } from "@/components/ListingCard";
 import { redirect } from "next/navigation";
 import { RecentSearches, SearchForm } from "@/components/RecentSearches";
-import { getFreeListings, resolveName, searchProducts } from "@/lib/data";
+import { getFeed, resolveName } from "@/lib/data";
 
 export default async function SearchPage({
   searchParams,
@@ -20,35 +18,33 @@ export default async function SearchPage({
     redirect(`/browse?f=${encodeURIComponent(named.franchise)}${c}`);
   }
   const query = q.trim();
-  const [results, free] = query
-    ? await Promise.all([searchProducts(q), getFreeListings({ query: q })])
-    : [[], []];
+  const items = await getFeed({ query, limit: query ? 120 : 20 });
 
   return (
     <>
       <SearchForm q={q} />
 
-      {!query ? (
-        <RecentSearches />
-      ) : results.length + free.length === 0 ? (
-        <Card>
-          <p className="py-8 text-center text-sm text-sub">검색 결과 없음</p>
-        </Card>
-      ) : (
-        results.length > 0 && (
-          <Card>
-            {results.map((s) => (
-              <ProductRow key={s.product.id} summary={s} />
+      {!query && <RecentSearches />}
+      <section className="bg-card px-4 pt-3 pb-8 md:px-0">
+        <h2 className="mb-3 text-base font-bold">
+          {query ? (
+            <>
+              매물 <span className="font-normal text-sub">{items.length}</span>
+            </>
+          ) : (
+            "최근 등록"
+          )}
+        </h2>
+        {items.length === 0 ? (
+          <p className="py-12 text-center text-sm text-sub">검색 결과 없음</p>
+        ) : (
+          <div className="grid grid-cols-3 gap-x-2.5 gap-y-5 md:grid-cols-5 md:gap-x-4">
+            {items.map((item) => (
+              <ListingCard key={item.listing.id} item={item} />
             ))}
-          </Card>
-        )
-      )}
-
-      {free.length > 0 && (
-        <Card>
-          <FreeListings listings={free.map((x) => x.listing)} />
-        </Card>
-      )}
+          </div>
+        )}
+      </section>
 
       <TabBar current="/search" />
     </>

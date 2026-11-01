@@ -32,17 +32,22 @@ export function SearchForm({ q }: { q: string }) {
       onSubmit={(e) =>
         rememberSearch(new FormData(e.currentTarget).get("q")?.toString() ?? "")
       }
-      className="sticky top-0 z-10 flex h-14 items-center gap-2 border-b border-line bg-card px-4"
+      className="sticky top-0 z-10 flex h-14 items-center gap-3 bg-card px-4 md:static md:px-0"
     >
+      <Link
+        href="/"
+        aria-label="뒤로"
+        className="text-2xl leading-none md:hidden"
+      >
+        ‹
+      </Link>
       <input
         name="q"
         defaultValue={q}
         placeholder="검색"
-        className="h-10 grow rounded bg-bg px-3 text-sm outline-none"
+        enterKeyHint="search"
+        className="h-10 grow rounded bg-chip px-3 text-[15px] outline-none placeholder:text-sub"
       />
-      <button className="h-10 rounded bg-ink px-4 text-sm font-bold text-white">
-        검색
-      </button>
     </form>
   );
 }
@@ -58,9 +63,9 @@ export function RecentSearches() {
   };
 
   return (
-    <section className="mt-2 bg-card px-4 py-4">
+    <section className="bg-card px-4 pt-3 pb-5 md:px-0">
       <div className="mb-2 flex items-center justify-between">
-        <h2 className="text-[13px] font-bold">최근 검색</h2>
+        <h2 className="text-base font-bold">최근 검색</h2>
         <button onClick={() => update([])} className="text-xs text-sub">
           전체 삭제
         </button>
@@ -69,7 +74,7 @@ export function RecentSearches() {
         {list.map((term) => (
           <span
             key={term}
-            className="flex items-center rounded bg-chip text-[13px]"
+            className="flex items-center rounded border border-line text-[13px]"
           >
             <Link
               href={`/search?q=${encodeURIComponent(term)}`}

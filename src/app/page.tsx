@@ -1,49 +1,42 @@
 import Link from "next/link";
-import { Card } from "@/components/Card";
 import { TabBar } from "@/components/TabBar";
 import { Bell } from "@/components/Bell";
-import { InterestGenres } from "@/components/InterestGenres";
-import { RecentFeed } from "@/components/RecentFeed";
-import { getFranchises, getFreeListings, getRecentProducts } from "@/lib/data";
+import { CartIcon } from "@/components/CartIcon";
+import { HomeFeed } from "@/components/HomeFeed";
+import { getFeed, getFranchises } from "@/lib/data";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const [franchises, recent, free] = await Promise.all([
-    getFranchises(),
-    getRecentProducts(30),
-    getFreeListings({ limit: 40 }),
-  ]);
+  const [franchises, items] = await Promise.all([getFranchises(), getFeed()]);
 
   return (
     <>
-      <div className="flex flex-col gap-3.5 bg-card px-4 pt-3 pb-4 md:hidden">
-        <div className="flex items-center justify-between">
-          <span className="font-black text-[22px] tracking-tight text-point">
-            오시마켓
-          </span>
+      <header className="flex h-14 items-center justify-between bg-card px-4 md:hidden">
+        <span className="text-[22px] font-black tracking-tight text-point">
+          오시마켓
+        </span>
+        <div className="flex items-center gap-4">
+          <Link href="/search" aria-label="검색">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={1.6}
+              strokeLinecap="round"
+              className="size-6"
+              aria-hidden="true"
+            >
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+          </Link>
           <Bell />
+          <CartIcon />
         </div>
-        <Link
-          href="/search"
-          className="flex h-12 items-center rounded bg-bg px-4 text-sm text-sub"
-        >
-          검색
-        </Link>
-      </div>
+      </header>
 
-      <Card>
-        <InterestGenres all={franchises} />
-      </Card>
-
-      <Card>
-        <h2 className="mb-3 font-bold text-[15px]">최근 등록</h2>
-        <RecentFeed
-          franchises={franchises}
-          recent={recent}
-          free={free.map((x) => x.listing)}
-        />
-      </Card>
+      <HomeFeed franchises={franchises} items={items} />
 
       <TabBar current="/" />
     </>
