@@ -26,38 +26,40 @@ export default async function ListingPage({
         title="매물 상세"
         backHref={product ? `/products/${product.id}` : "/search"}
       />
-      {listing.photos.length > 0 ? (
-        <div className="flex aspect-square snap-x snap-mandatory overflow-x-auto">
-          {listing.photos.map((src, i) => (
-            <Thumb
-              key={src}
-              src={src}
-              alt={`매물 사진 ${i + 1}`}
-              className="aspect-square w-full shrink-0 snap-center"
-            />
-          ))}
-        </div>
-      ) : (
-        <Thumb type={product?.type} className="aspect-square w-full" />
-      )}
+      <div className="md:mt-4 md:grid md:grid-cols-2 md:gap-8 md:bg-card md:p-6">
+        {listing.photos.length > 0 ? (
+          <div className="flex aspect-square snap-x snap-mandatory overflow-x-auto">
+            {listing.photos.map((src, i) => (
+              <Thumb
+                key={src}
+                src={src}
+                alt={`매물 사진 ${i + 1}`}
+                className="aspect-square w-full shrink-0 snap-center"
+              />
+            ))}
+          </div>
+        ) : (
+          <Thumb type={product?.type} className="aspect-square w-full" />
+        )}
 
-      <div className="flex flex-col gap-2.5 bg-card px-4 py-4">
-        <span className="text-[13px] text-sub">
-          {listing.isSet
-            ? `세트 · ${[...listing.setFranchises, ...listing.setCharacters].join(" · ")}`
-            : // 상품 이름에 캐릭터가 들어 있으면 장르만
-              [
-                listing.franchiseName,
-                title.includes(listing.character ?? "")
-                  ? null
-                  : listing.character,
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-        </span>
-        <span className="font-bold text-lg">{title}</span>
-        <span className="text-[22px] font-bold">{won(listing.price)}</span>
-        <GradeChips listing={listing} />
+        <div className="flex flex-col gap-2.5 bg-card px-4 py-4 md:px-0 md:py-0">
+          <span className="text-[13px] text-sub">
+            {listing.isSet
+              ? `세트 · ${[...listing.setFranchises, ...listing.setCharacters].join(" · ")}`
+              : // 상품 이름에 캐릭터가 들어 있으면 장르만
+                [
+                  listing.franchiseName,
+                  title.includes(listing.character ?? "")
+                    ? null
+                    : listing.character,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+          </span>
+          <span className="font-bold text-lg">{title}</span>
+          <span className="text-[22px] font-bold">{won(listing.price)}</span>
+          <GradeChips listing={listing} />
+        </div>
       </div>
 
       {listing.memo && (

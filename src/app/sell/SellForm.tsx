@@ -356,7 +356,7 @@ export function SellForm({
   const label = "mb-1.5 text-[13px] font-bold";
 
   return (
-    <form onSubmit={submit}>
+    <form onSubmit={submit} className="md:mx-auto md:w-full md:max-w-xl">
       <Card>
         <div className="flex gap-2 overflow-x-auto pb-1">
           {photos.length < MAX_PHOTOS && (

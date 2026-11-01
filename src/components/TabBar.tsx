@@ -5,7 +5,9 @@ import { useCart } from "./CartProvider";
 
 // 24px 선 아이콘
 const ICON: Record<string, React.ReactNode> = {
-  "/": <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" />,
+  "/": (
+    <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" />
+  ),
   "/search": (
     <>
       <circle cx="11" cy="11" r="7" />
@@ -52,7 +54,7 @@ export function TabBar({
   return (
     <div className="sticky bottom-0 mt-auto">
       {children}
-      <nav className="flex h-15 border-t border-line bg-card pb-[env(safe-area-inset-bottom)]">
+      <nav className="flex h-15 md:hidden border-t border-line bg-card pb-[env(safe-area-inset-bottom)]">
         {TABS.map((tab) => (
           <Link
             key={tab.href}

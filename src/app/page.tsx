@@ -16,7 +16,7 @@ export default async function Home() {
 
   return (
     <>
-      <div className="flex flex-col gap-3.5 bg-card px-4 pt-3 pb-4">
+      <div className="flex flex-col gap-3.5 bg-card px-4 pt-3 pb-4 md:hidden">
         <span className="font-black text-[22px] tracking-tight text-point">
           오시마켓
         </span>

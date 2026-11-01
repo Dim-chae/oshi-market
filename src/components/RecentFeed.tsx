@@ -42,7 +42,7 @@ export function RecentFeed({
 
   return (
     <>
-      <div className="grid grid-cols-3 gap-2.5">
+      <div className="grid grid-cols-3 gap-2.5 md:grid-cols-6 md:gap-4">
         {products.map(({ product, minPrice, photo }) => (
           <Link
             key={product.id}

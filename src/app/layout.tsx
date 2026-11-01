@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Noto_Sans_KR } from "next/font/google";
 import { CartProvider } from "@/components/CartProvider";
+import { DesktopHeader } from "@/components/DesktopHeader";
 import "./globals.css";
 
 const noto = Noto_Sans_KR({
@@ -23,7 +24,8 @@ export default function RootLayout({
     <html lang="ko">
       <body className={`${noto.variable} font-sans antialiased`}>
         <CartProvider>
-          <div className="mx-auto flex min-h-dvh max-w-[480px] flex-col bg-bg">
+          <DesktopHeader />
+          <div className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col bg-bg md:min-h-[calc(100dvh-4rem)] md:max-w-5xl md:px-6 md:pb-10">
             {children}
           </div>
         </CartProvider>
