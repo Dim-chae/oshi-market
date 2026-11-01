@@ -111,7 +111,16 @@ export default async function ListingPage({
           )}
 
           <Card className="flex items-center gap-3">
-            <div className="size-11 rounded-full bg-accent-soft" />
+            {seller.avatarUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={seller.avatarUrl}
+                alt=""
+                className="size-11 shrink-0 rounded-full object-cover"
+              />
+            ) : (
+              <div className="size-11 shrink-0 rounded-full bg-chip" />
+            )}
             <div className="flex flex-col gap-0.5">
               <span className="font-bold text-[15px]">{seller.nickname}</span>
               <span className="text-xs text-sub">판매 중 {sellingCount}</span>

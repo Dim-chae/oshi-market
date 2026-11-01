@@ -20,6 +20,7 @@ type SellerRow = {
   id: string;
   user_id: string | null;
   nickname: string;
+  avatar_url: string | null;
   ship_fees: Record<ShipMethod, number>;
   store_chains: Seller["storeChains"];
   free_shipping_over: number | null;
@@ -63,6 +64,7 @@ const toSeller = (r: SellerRow): Seller => ({
   id: r.id,
   userId: r.user_id ?? undefined,
   nickname: r.nickname,
+  avatarUrl: r.avatar_url ?? undefined,
   shipFees: r.ship_fees,
   storeChains: r.store_chains,
   freeShippingOver: r.free_shipping_over ?? undefined,

@@ -7,6 +7,7 @@ import { Card } from "@/components/Card";
 import { Thumb } from "@/components/Thumb";
 import { useAuth } from "@/components/useAuth";
 import { listingName, won } from "@/lib/format";
+import { uploadListingPhotos } from "@/lib/photos";
 import { supabase } from "@/lib/supabase";
 import {
   SHIP_METHOD_LABEL,
@@ -22,6 +23,7 @@ import {
 type SellerForm = {
   id: string;
   nickname: string;
+  avatarUrl: string;
   shipFees: Record<ShipMethod, string>;
   storeChains: StoreChain[];
   freeShippingOver: string;
@@ -118,6 +120,19 @@ function SaveButton({
   );
 }
 
+function Avatar({ url, className }: { url?: string; className: string }) {
+  return url ? (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={url}
+      alt=""
+      className={`shrink-0 rounded-full object-cover ${className}`}
+    />
+  ) : (
+    <span className={`shrink-0 rounded-full bg-chip ${className}`} />
+  );
+}
+
 export function MyPage() {
   const user = useAuth();
   const router = useRouter();
@@ -131,6 +146,7 @@ export function MyPage() {
   const [bank, setBank] = useState({ bank: "", account: "", holder: "" });
   const [bankSaved, setBankSaved] = useState(false);
   const [error, setError] = useState("");
+  const [uploading, setUploading] = useState(false);
   const [listError, setListError] = useState("");
   // 상태 바꾸기는 한 번 확인받고
   const [confirming, setConfirming] = useState<{
@@ -150,6 +166,7 @@ export function MyPage() {
       setSeller({
         id: s.id,
         nickname: s.nickname,
+        avatarUrl: s.avatar_url ?? "",
         shipFees: Object.fromEntries(
           SHIP_METHODS.map((m) => [m, String(s.ship_fees[m] ?? "")]),
         ) as Record<ShipMethod, string>,
@@ -295,6 +312,37 @@ export function MyPage() {
       <div className="flex grow flex-col bg-card">
         <SubHeader title="프로필" />
         <form onSubmit={saveProfile} className="px-4 py-4 md:px-0">
+          {/* 사진은 고르는 즉시 올리고 저장 */}
+          <label className="mx-auto mb-4 block w-fit cursor-pointer">
+            <Avatar url={seller.avatarUrl} className="size-24" />
+            <span className="mt-2 block text-center text-xs text-sub">
+              {uploading ? "올리는 중…" : "사진 변경"}
+            </span>
+            <input
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={async (e) => {
+                const file = e.target.files?.[0];
+                e.target.value = "";
+                if (!file || !user) return;
+                setUploading(true);
+                try {
+                  const [url] = await uploadListingPhotos(user.id, [file]);
+                  await supabase
+                    .from("sellers")
+                    .update({ avatar_url: url })
+                    .eq("id", seller.id);
+                  setSeller((prev) =>
+                    prev ? { ...prev, avatarUrl: url } : prev,
+                  );
+                } catch {
+                  setError("사진 업로드 실패");
+                }
+                setUploading(false);
+              }}
+            />
+          </label>
           <input
             value={seller.nickname}
             onChange={(e) => edit({ nickname: e.target.value })}
@@ -561,7 +609,7 @@ export function MyPage() {
           onClick={() => go("profile")}
           className="flex w-full items-center gap-3 text-left"
         >
-          <span className="size-14 shrink-0 rounded-full bg-chip" />
+          <Avatar url={seller?.avatarUrl} className="size-14" />
           <span className="flex grow flex-col gap-0.5">
             <span className="text-lg font-bold">{seller?.nickname ?? ""}</span>
             <span className="text-[13px] text-sub">판매 중 {activeCount}</span>
