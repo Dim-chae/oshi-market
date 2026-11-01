@@ -526,12 +526,16 @@ export type FeedItem = { listing: Listing; name: string };
 export async function getFeed({
   query = "",
   limit = 60,
-}: { query?: string; limit?: number } = {}): Promise<FeedItem[]> {
+  sellerId,
+}: { query?: string; limit?: number; sellerId?: string } = {}): Promise<
+  FeedItem[]
+> {
   const rows = check<(ListingRow & { products: { name: string } | null })[]>(
     await supabase
       .from("listings")
       .select("*, products(name)")
       .eq("status", "active")
+      .eq(sellerId ? "seller_id" : "status", sellerId ?? "active")
       .order("created_at", { ascending: false })
       .limit(query.trim() ? 300 : limit),
   );
@@ -550,4 +554,21 @@ export async function getFeed({
       return words.every((w) => hay.includes(w));
     })
     .slice(0, limit);
+}
+
+// 판매자 페이지 머리: 프로필 + 판매 중 수 + 거래 완료 수
+export async function getSellerProfile(id: string) {
+  const row = check<SellerRow | null>(
+    await supabase.from("sellers").select("*").eq("id", id).maybeSingle(),
+  );
+  if (!row) return undefined;
+  const [active, completed] = await Promise.all([
+    getSellerActiveCount(id),
+    supabase.rpc("seller_completed_count", { p_seller_id: id }),
+  ]);
+  return {
+    seller: toSeller(row),
+    active,
+    completed: Number(completed.data ?? 0),
+  };
 }

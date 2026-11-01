@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Card } from "@/components/Card";
 import { GradeChips } from "@/components/GradeChips";
@@ -110,7 +111,10 @@ export default async function ListingPage({
             </Card>
           )}
 
-          <Card className="flex items-center gap-3">
+          <Link
+            href={`/sellers/${seller.id}`}
+            className="mt-2 flex items-center gap-3 bg-card px-4 py-4 md:mt-0 md:px-0 md:py-6"
+          >
             {seller.avatarUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
@@ -125,7 +129,10 @@ export default async function ListingPage({
               <span className="font-bold text-[15px]">{seller.nickname}</span>
               <span className="text-xs text-sub">판매 중 {sellingCount}</span>
             </div>
-          </Card>
+            <span aria-hidden="true" className="ml-auto text-sub">
+              ›
+            </span>
+          </Link>
 
           {listing.status === "active" ? (
             <ListingActions
