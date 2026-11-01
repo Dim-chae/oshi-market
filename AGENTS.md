@@ -43,7 +43,7 @@ CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... npm run deploy
 
 - `.env.local`(gitignore): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. 둘 다 공개용 값
 - 비밀 값(Cloudflare 토큰·계정 ID, Supabase 개인 접근 토큰)은 저장소·파일에 넣지 않는다. 필요하면 사용자에게 받아 그 명령에서만 쓴다
-- CI 설정: `.github/workflows/deploy.yml`. Ubuntu 24.04·Node 22에서 `main` 검사 통과 후 Workers 배포, PR은 검사만. 원격 push·검사·빌드 성공 확인. 배포 단계는 production의 `CLOUDFLARE_API_TOKEN` 누락으로 실패했으며 등록 후 재실행 필요. 운영 설정은 `README.md` 참고
+- CI 설정: `.github/workflows/deploy.yml`. Ubuntu 24.04·Node 22에서 `main` 검사 통과 후 Workers 배포, PR은 검사만. production Variables·Secrets 설정과 원격 검사·빌드·자동 배포 성공 확인(2026-11-02). 운영 설정은 `README.md`, 실행 기록은 `docs/WORKLOG.md` 참고
 
 ## 4. DB 변경 규칙
 
@@ -91,7 +91,7 @@ CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... npm run deploy
 
 ## 9. 다음 할 일 (자세한 건 SPEC.md)
 
-1. GitHub Actions 운영 활성화(README의 production 배포 토큰 등록 후 실패 작업 재실행), 기존에 노출된 토큰 폐기. 원격 push·037 DB 적용·공개 Variables와 계정 ID 설정 완료
+1. 기존에 노출된 토큰 폐기(교체 대상 확인 필요). GitHub Actions 자동 배포와 037 운영 DB 적용은 완료
 2. 판매 등록에서 상품 등록 요청 연결 (카탈로그 후보 위시 수 표시는 구현됨)
 3. 장르 등록 요청 (위시리스트에서 목록에 없는 장르)
 4. 운영자 화면 확장: 승인된 중복 상품 합치기 (클레임 중재 037 운영 DB 적용 완료)

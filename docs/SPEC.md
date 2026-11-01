@@ -148,7 +148,7 @@ description: "오시마켓의 상품 분류, 판매·주문·클레임 흐름, �
 - 검색어 없으면 최근 검색어만 (브라우저, 최근 10개, 개별·전체 삭제)
 - 판매자는 MY에서 자기 매물 삭제 가능. 주문 이력 있으면 삭제 불가(숨기기만)
 - DB 변경은 `supabase/NNN_*.sql`로 남기고 순서대로 실행
-- GitHub Actions: `main` push 또는 `main`에서 수동 실행 시 검사 후 Workers 배포. PR은 검사만. production 환경·공개 Variables·계정 ID 설정과 원격 검사·빌드 성공 확인. 배포 단계는 `CLOUDFLARE_API_TOKEN` 누락으로 실패해 등록 후 재실행 필요. 2026-11-02 로컬 OAuth 인증으로 Worker 배포 완료. 설정 절차는 [README 배포 안내](../README.md#deploy-on-cloudflare-workers), 적용·검증 결과는 [작업 기록](WORKLOG.md) 참고
+- GitHub Actions: `main` push 또는 `main`에서 수동 실행 시 검사 후 Workers 배포. PR은 검사만. production 환경·Variables·Secrets 설정 완료. 2026-11-02 원격 검사·빌드·자동 배포 성공과 운영 사이트 응답 확인. 설정 절차는 [README 배포 안내](../README.md#deploy-on-cloudflare-workers), 적용·검증 결과는 [작업 기록](WORKLOG.md) 참고
 - 주소: https://oshi.market (2026-11-01 Cloudflare에서 1년 등록, 자동 갱신). 예비 주소 https://oshi-market.oshi-market.workers.dev. Supabase Site URL은 oshi.market, Redirect URL엔 둘 다
 
 ## 다음 할 일
@@ -159,5 +159,4 @@ description: "오시마켓의 상품 분류, 판매·주문·클레임 흐름, �
 4. 2주 지난 매물 확인
 5. 치이카와 인기 상품 카탈로그 채우기
 6. 실결제(토스페이먼츠) 붙이기 전 법적 준비
-7. 자동 배포 활성화: GitHub production 배포 토큰 등록 후 원격 실행 성공 확인. 원격 push·037 운영 DB 적용·공개 Variables와 계정 ID 설정 완료
 8. 더치트 제휴 문의(사업자등록 후), 신고 계좌 자체 차단, 직접 이체 판매자 조건

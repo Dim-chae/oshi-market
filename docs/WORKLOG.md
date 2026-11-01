@@ -51,3 +51,14 @@ description: "오시마켓 작업별 구현 결과, 실제 수행한 로컬 검�
 [수정 후 Actions 실행](https://github.com/Dim-chae/oshi-market/actions/runs/41320266713)은 타입·린트·설정 테스트 5개·DB 테스트 7개·모바일/데스크톱 UI 테스트 10개를 모두 통과했다. 배포 작업도 OpenNext 빌드를 완료했으나 `CLOUDFLARE_API_TOKEN` 미등록으로 Wrangler 인증 단계에서 실패했다. 토큰 등록 후 이 실행의 실패 작업을 재실행하면 된다. 앞서 로컬 OAuth로 배포한 운영 버전에는 영향이 없다.
 
 실제 결제·환불·클레임 상태 변경 테스트는 운영 데이터에 수행하지 않았다.
+
+## 2026-11-02 — GitHub 자동 배포 활성화 완료
+
+사용자가 `production` 환경에 `CLOUDFLARE_API_TOKEN`을 등록한 뒤 [동일 Actions 실행](https://github.com/Dim-chae/oshi-market/actions/runs/41320266713)의 실패 작업만 재실행했다. 기존에 통과한 검사 결과를 유지하고 배포 작업의 빌드·업로드·도메인 반영이 모두 성공했다. 토큰 값은 조회하거나 저장하지 않았다.
+
+- 배포 버전: `3e90767a-98b6-4922-ba93-10ad8958d1cd`
+- 운영 사이트 `/`, `/sell`, `/admin`의 HTTP 200과 앱 HTML 확인
+- 헤드리스 Chromium에서 비로그인 `/admin` 접근 차단 확인
+- [SPEC](SPEC.md)과 인수인계 문서의 활성화 대기 상태를 완료로 갱신
+
+이제 일반 `main` push에 검사 후 자동 배포가 연결된다. 문서 완료 기록 커밋에는 `[skip ci]`를 사용해 같은 코드의 검사·배포를 반복하지 않았다. 기존에 노출된 토큰의 폐기는 교체 대상을 확인한 뒤 별도로 진행해야 한다.
