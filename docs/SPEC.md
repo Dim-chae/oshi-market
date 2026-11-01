@@ -84,7 +84,7 @@
 - 주문은 로그인 필요. 판매자마다 주문 하나 (`orders`, `order_items`)
 - 상태: 수락 대기(paid) → 발송 준비(accepted) → 배송 중(shipped) → 구매확정(completed). 판매자 거절은 declined, 구매자 취소는 cancelled
   - 주문 들어가면 매물은 거래 중(reserved), 구매확정되면 판매완료, 판매자가 "없어요"면 숨김
-  - 판매자 24시간 안에 수락 (자동 취소는 아직)
+  - 판매자 24시간 안에 수락. 지나면 자동 취소(expired), 수량 돌려놓고 양쪽에 알림. pg_cron이 10분마다 `expire_orders()` (`023_expire_orders.sql`)
 - 같은 매물 여러 개면 판매 등록에서 수량(기본 1). 주문 하나에 1개씩, 주문 들어가면 수량 -1, 0이 되면 거래 중. 구매자 취소 시 +1 (`021_quantity.sql`)
 - 상태 바꾸기는 DB 함수로만: `place_order`(금액 서버에서 다시 계산) / `respond_order` / `request_ship_change` / `answer_ship_change` / `ship_order` / `complete_order`
 - 직접 계좌이체: 판매자 계좌는 `seller_bank`(본인만 읽기). 수락된 주문의 구매자에게만 `order_bank`로 보여준다
@@ -117,7 +117,6 @@
 ## 다음 할 일
 
 1. 주문 알림 메일 (사이트 안 알림은 됨. 메일은 발송 서비스·도메인 인증 필요)
-2. 24시간 지나면 자동 취소
 3. 클레임(등급 다름) 접수
 4. 2주 지난 매물 확인
 5. 치이카와 인기 상품 카탈로그 채우기

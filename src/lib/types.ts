@@ -115,7 +115,7 @@ export type ProductSummary = {
 };
 
 export type OrderStatus =
-  "paid" | "accepted" | "shipped" | "completed" | "declined" | "cancelled";
+  "paid" | "accepted" | "shipped" | "completed" | "declined" | "cancelled" | "expired";
 
 export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
   paid: "판매자 수락 대기",
@@ -124,6 +124,7 @@ export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
   completed: "구매확정",
   declined: "판매자가 취소 (환불)",
   cancelled: "구매자가 취소 (환불)",
+  expired: "수락 기한 지나 취소 (환불)",
 };
 
 export type Order = {

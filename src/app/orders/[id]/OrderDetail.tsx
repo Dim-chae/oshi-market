@@ -74,7 +74,10 @@ export function OrderDetail({ id }: { id: string }) {
 
   const isSeller = order.sellers.user_id === user.id;
   const changing = order.status === "paid" && order.ship_change_fee !== null;
-  const ended = order.status === "declined" || order.status === "cancelled";
+  const ended =
+    order.status === "declined" ||
+    order.status === "cancelled" ||
+    order.status === "expired";
   const step = STEPS.indexOf(order.status as (typeof STEPS)[number]);
   const hoursLeft = Math.max(
     0,
