@@ -19,7 +19,7 @@ export default async function SellerPage({
     getFeed({ sellerId: id, limit: 120 }),
   ]);
   if (!profile) notFound();
-  const { seller, active, completed } = profile;
+  const { seller, active, completed, reviews, rating } = profile;
 
   return (
     <>
@@ -39,6 +39,11 @@ export default async function SellerPage({
           <div className="flex flex-col gap-1">
             <span className="text-lg font-bold">{seller.nickname}</span>
             <span className="text-[13px] text-sub">
+              {rating !== null && (
+                <span className="mr-1.5 font-bold text-ink">
+                  ★ {rating.toFixed(1)} · 후기 {reviews.length} ·
+                </span>
+              )}
               판매 중 {active} · 거래 완료 {completed}
             </span>
           </div>
@@ -91,6 +96,22 @@ export default async function SellerPage({
           </div>
         )}
       </section>
+      {reviews.length > 0 && (
+        <section className="mt-2 bg-card px-4 pt-4 pb-6 md:mt-0 md:px-0">
+          <h2 className="mb-2 text-base font-bold">
+            후기 <span className="font-normal text-sub">{reviews.length}</span>
+          </h2>
+          {reviews.map((r, i) => (
+            <div key={i} className="border-b border-line py-3 last:border-b-0">
+              <p className="flex items-center gap-2 text-[13px]">
+                <span className="text-point">{"★".repeat(r.rating)}</span>
+                <span className="text-sub">{r.nickname}</span>
+              </p>
+              {r.body && <p className="mt-1 text-sm">{r.body}</p>}
+            </div>
+          ))}
+        </section>
+      )}
       <TabBar current="" />
     </>
   );

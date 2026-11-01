@@ -7,6 +7,7 @@ import { PriceRow } from "@/components/PriceRow";
 import { useAuth } from "@/components/useAuth";
 import { won } from "@/lib/format";
 import { ClaimSection } from "./ClaimSection";
+import { ReviewBox } from "./ReviewBox";
 import { supabase } from "@/lib/supabase";
 import {
   ORDER_STATUS_LABEL,
@@ -265,6 +266,10 @@ export function OrderDetail({ id }: { id: string }) {
             구매확정
           </button>
         </Card>
+      )}
+
+      {!isSeller && order.status === "completed" && (
+        <ReviewBox orderId={order.id} />
       )}
 
       <ClaimSection

@@ -562,13 +562,24 @@ export async function getSellerProfile(id: string) {
     await supabase.from("sellers").select("*").eq("id", id).maybeSingle(),
   );
   if (!row) return undefined;
-  const [active, completed] = await Promise.all([
+  const [active, completed, reviews] = await Promise.all([
     getSellerActiveCount(id),
     supabase.rpc("seller_completed_count", { p_seller_id: id }),
+    supabase.rpc("seller_reviews", { p_seller_id: id }),
   ]);
+  const list = (reviews.data ?? []) as {
+    rating: number;
+    body: string | null;
+    created_at: string;
+    nickname: string;
+  }[];
   return {
     seller: toSeller(row),
     active,
     completed: Number(completed.data ?? 0),
+    reviews: list,
+    rating: list.length
+      ? list.reduce((s, r) => s + r.rating, 0) / list.length
+      : null,
   };
 }
