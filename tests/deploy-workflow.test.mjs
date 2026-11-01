@@ -4,6 +4,10 @@ import test from 'node:test';
 import { parse } from 'yaml';
 
 const workflow = parse(readFileSync(new URL('../.github/workflows/deploy.yml', import.meta.url), 'utf8'));
+test('runner image stays compatible with the pinned Playwright browser dependencies', () => {
+  assert.equal(workflow.jobs.check['runs-on'], 'ubuntu-24.04');
+  assert.equal(workflow.jobs.deploy['runs-on'], 'ubuntu-24.04');
+});
 test('production deployment is restricted to main after all checks', () => {
   assert.deepEqual(workflow.on.push.branches, ['main']);
   assert.equal(workflow.jobs.deploy.needs, 'check');

@@ -43,7 +43,7 @@ CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... npm run deploy
 
 - `.env.local`(gitignore): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. 둘 다 공개용 값
 - 비밀 값(Cloudflare 토큰·계정 ID, Supabase 개인 접근 토큰)은 저장소·파일에 넣지 않는다. 필요하면 사용자에게 받아 그 명령에서만 쓴다
-- CI 설정: `.github/workflows/deploy.yml`. `main` 검사 통과 후 Workers 배포, PR은 검사만. 운영 활성화 절차는 `README.md` 참고. 원격 push·실행은 아직 미확인
+- CI 설정: `.github/workflows/deploy.yml`. Ubuntu 24.04·Node 22에서 `main` 검사 통과 후 Workers 배포, PR은 검사만. 원격 push 완료, 배포 토큰 등록과 Actions 전체 성공은 아직 미확인. 운영 설정은 `README.md` 참고
 
 ## 4. DB 변경 규칙
 

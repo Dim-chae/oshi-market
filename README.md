@@ -74,7 +74,8 @@ For an existing Chromium installation, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to i
 The [workflow](.github/workflows/deploy.yml) checks types, lint, configuration tests,
 Postgres tests, and browser tests. A push to `main` or a manual run on `main` deploys
 only after checks pass. Pull requests run checks without deploying. Deployments use
-Node.js 22 and the existing `npm run deploy` OpenNext build/deploy script.
+Node.js 22 on Ubuntu 24.04 and the existing `npm run deploy` OpenNext build/deploy script.
+The runner image is pinned because Playwright 1.56.1 does not support Ubuntu 26.04.
 
 Before the first deployment:
 
