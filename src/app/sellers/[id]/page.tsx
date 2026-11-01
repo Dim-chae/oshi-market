@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { ListingCard } from "@/components/ListingCard";
+import { SellerListings } from "./SellerListings";
 import { TabBar } from "@/components/TabBar";
 import { TopBar } from "@/components/TopBar";
 import { getFeed, getSellerProfile } from "@/lib/data";
@@ -84,17 +84,7 @@ export default async function SellerPage({
         <h2 className="mb-3 text-base font-bold">
           판매 중 <span className="font-normal text-sub">{items.length}</span>
         </h2>
-        {items.length === 0 ? (
-          <p className="py-12 text-center text-sm text-sub">
-            판매 중인 매물 없음
-          </p>
-        ) : (
-          <div className="grid grid-cols-2 gap-x-3 gap-y-6 md:grid-cols-5 md:gap-x-4">
-            {items.map((item) => (
-              <ListingCard key={item.listing.id} item={item} />
-            ))}
-          </div>
-        )}
+        <SellerListings items={items} />
       </section>
       {reviews.length > 0 && (
         <section className="mt-2 bg-card px-4 pt-4 pb-6 md:mt-0 md:px-0">
