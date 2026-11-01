@@ -1,4 +1,3 @@
-import { TabBar } from "@/components/TabBar";
 import { TopBar } from "@/components/TopBar";
 import { getAllProducts, getFranchises, getNameOptions } from "@/lib/data";
 import { SellForm } from "./SellForm";
@@ -13,9 +12,12 @@ export default async function SellPage() {
   ]);
   return (
     <>
-      <TopBar title="판매 등록" />
-      <SellForm products={products} franchises={franchises} suggestions={suggestions} />
-      <TabBar current="/sell" />
+      <TopBar title="판매 등록" backHref="/" />
+      <SellForm
+        products={products}
+        franchises={franchises}
+        suggestions={suggestions}
+      />
     </>
   );
 }

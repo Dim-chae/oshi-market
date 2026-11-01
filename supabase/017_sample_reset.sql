@@ -1,0 +1,37 @@
+-- 시안처럼 한 톤으로: 기존 매물(실제 사진·여러 장르)은 전부 숨기고, 사진 없는 치이카와 예시 매물로 다시 채운다
+update listings set status = 'hidden' where status = 'active';
+insert into products (id, franchise_id, name, type, character) values
+  ('s01', 'chiikawa', '치이카와 누이 S', 'plush', '치이카와'),
+  ('s02', 'chiikawa', '하치와레 누이 S', 'plush', '하치와레'),
+  ('s03', 'chiikawa', '우사기 누이 S', 'plush', '우사기'),
+  ('s04', 'chiikawa', '모몽가 누이 S', 'plush', '모몽가'),
+  ('s05', 'chiikawa', '치이카와 마스코트', 'mascot', '치이카와'),
+  ('s06', 'chiikawa', '하치와레 마스코트', 'mascot', '하치와레'),
+  ('s07', 'chiikawa', '쿠리만쥬 마스코트', 'mascot', '쿠리만쥬'),
+  ('s08', 'chiikawa', '랏코 마스코트', 'mascot', '랏코'),
+  ('s09', 'chiikawa', '우사기 아크릴 스탠드', 'acrylic', '우사기'),
+  ('s10', 'chiikawa', '하치와레 캔뱃지', 'badge', '하치와레'),
+  ('s11', 'chiikawa', '치이카와 미니 피규어', 'figure', '치이카와'),
+  ('s12', 'chiikawa', '시사 마스코트', 'mascot', '시사');
+insert into listings (product_id, seller_id, price, body_grade, box_grade, sealed, franchise_name, character, goods_type, ship_methods, created_at) values
+  ('s01', '00000000-0000-0000-0000-000000000002', 16000, 'A', 'A', true, '치이카와', '치이카와', 'plush', '{half,normal}', now() - interval '21 hours'),
+  ('s01', '00000000-0000-0000-0000-000000000003', 13000, 'A', 'none', false, '치이카와', '치이카와', 'plush', '{half,normal}', now() - interval '20 hours'),
+  ('s01', '00000000-0000-0000-0000-000000000001', 18000, 'A', 'A', true, '치이카와', '치이카와', 'plush', '{normal}', now() - interval '19 hours'),
+  ('s02', '00000000-0000-0000-0000-000000000003', 15000, 'A', 'A', true, '치이카와', '하치와레', 'plush', '{half,normal}', now() - interval '18 hours'),
+  ('s02', '00000000-0000-0000-0000-000000000002', 12000, 'B', 'none', false, '치이카와', '하치와레', 'plush', '{half,normal}', now() - interval '17 hours'),
+  ('s03', '00000000-0000-0000-0000-000000000001', 17000, 'A', 'A', true, '치이카와', '우사기', 'plush', '{half,normal}', now() - interval '16 hours'),
+  ('s03', '00000000-0000-0000-0000-000000000002', 14000, 'A', 'B', false, '치이카와', '우사기', 'plush', '{half,normal}', now() - interval '15 hours'),
+  ('s03', '00000000-0000-0000-0000-000000000003', 11000, 'B', 'none', false, '치이카와', '우사기', 'plush', '{half,normal}', now() - interval '14 hours'),
+  ('s04', '00000000-0000-0000-0000-000000000003', 14000, 'A', 'A', true, '치이카와', '모몽가', 'plush', '{half,normal}', now() - interval '13 hours'),
+  ('s05', '00000000-0000-0000-0000-000000000001', 9000, 'A', 'A', true, '치이카와', '치이카와', 'mascot', '{half,normal}', now() - interval '12 hours'),
+  ('s05', '00000000-0000-0000-0000-000000000002', 7500, 'A', 'none', false, '치이카와', '치이카와', 'mascot', '{half,normal}', now() - interval '11 hours'),
+  ('s06', '00000000-0000-0000-0000-000000000002', 8500, 'A', 'A', true, '치이카와', '하치와레', 'mascot', '{half,normal}', now() - interval '10 hours'),
+  ('s06', '00000000-0000-0000-0000-000000000003', 7000, 'B', 'B', false, '치이카와', '하치와레', 'mascot', '{half,normal}', now() - interval '9 hours'),
+  ('s07', '00000000-0000-0000-0000-000000000001', 8000, 'A', 'A', true, '치이카와', '쿠리만쥬', 'mascot', '{half,normal}', now() - interval '8 hours'),
+  ('s08', '00000000-0000-0000-0000-000000000003', 9500, 'A', 'A', true, '치이카와', '랏코', 'mascot', '{half,normal}', now() - interval '7 hours'),
+  ('s08', '00000000-0000-0000-0000-000000000001', 8000, 'A', 'none', false, '치이카와', '랏코', 'mascot', '{half,normal}', now() - interval '6 hours'),
+  ('s09', '00000000-0000-0000-0000-000000000002', 6000, 'A', 'A', true, '치이카와', '우사기', 'acrylic', '{half,normal}', now() - interval '5 hours'),
+  ('s10', '00000000-0000-0000-0000-000000000001', 3000, 'A', 'A', true, '치이카와', '하치와레', 'badge', '{half,normal}', now() - interval '4 hours'),
+  ('s10', '00000000-0000-0000-0000-000000000003', 2500, 'A', 'none', false, '치이카와', '하치와레', 'badge', '{half,normal}', now() - interval '3 hours'),
+  ('s11', '00000000-0000-0000-0000-000000000002', 7000, 'A', 'A', true, '치이카와', '치이카와', 'figure', '{half,normal}', now() - interval '2 hours'),
+  ('s12', '00000000-0000-0000-0000-000000000003', 10000, 'A', 'A', true, '치이카와', '시사', 'mascot', '{half,normal}', now() - interval '1 hours');

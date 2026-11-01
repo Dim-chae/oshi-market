@@ -13,7 +13,8 @@ export function FreeListings({ listings }: { listings: Listing[] }) {
   }
 
   return [...byTitle.values()].map((group) => {
-    if (group.length === 1) return <ListingRow key={group[0].id} listing={group[0]} />;
+    if (group.length === 1)
+      return <ListingRow key={group[0].id} listing={group[0]} />;
     const first = group[0];
     const min = Math.min(...group.map((l) => l.price));
     return (
@@ -25,13 +26,17 @@ export function FreeListings({ listings }: { listings: Listing[] }) {
         <Thumb
           src={group.find((l) => l.photos.length)?.photos[0]}
           type={first.goodsType}
-          className="size-16 shrink-0 rounded-xl"
+          className="size-16 shrink-0 rounded"
         />
-        <div className="flex min-w-0 grow flex-col gap-0.5">
-          <span className="truncate text-sm">{first.title}</span>
-          <span className="text-xs text-sub">매물 {group.length}</span>
+        <div className="flex min-w-0 grow flex-col gap-1">
+          <span className="line-clamp-2 text-sm">{first.title}</span>
+          <span className="text-[15px] font-bold">
+            {won(min)}
+            <span className="ml-1.5 text-xs font-normal text-sub">
+              매물 {group.length}
+            </span>
+          </span>
         </div>
-        <span className="shrink-0 text-[15px] font-bold">{won(min)}~</span>
       </Link>
     );
   });

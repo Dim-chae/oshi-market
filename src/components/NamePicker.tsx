@@ -23,13 +23,9 @@ export function NamePicker({
   const [open, setOpen] = useState(false);
 
   if (value) {
-    const picked = options.find((o) => o.name === value);
     return (
-      <div className="flex h-11 items-center justify-between rounded-xl border border-accent bg-accent-soft px-3 text-sm">
-        <span>
-          <b>{value}</b>
-          {picked?.aliases[0] && <span className="text-sub"> ({picked.aliases[0]})</span>}
-        </span>
+      <div className="flex h-11 items-center justify-between rounded border border-accent bg-accent-soft px-3 text-sm">
+        <b>{value}</b>
         <button
           type="button"
           onClick={() => {
@@ -47,7 +43,9 @@ export function NamePicker({
   const q = query.trim();
   // 한 글자라도 쳐야 보여주고, 많아도 몇 개만
   const matches = q
-    ? options.filter((o) => [o.name, ...o.aliases].some((n) => hangulIncludes(n, q))).slice(0, MAX_SHOWN)
+    ? options
+        .filter((o) => [o.name, ...o.aliases].some((n) => hangulIncludes(n, q)))
+        .slice(0, MAX_SHOWN)
     : [];
   const exact = options.some((o) => o.name === q);
 
@@ -59,10 +57,10 @@ export function NamePicker({
         onFocus={() => setOpen(true)}
         onBlur={() => setTimeout(() => setOpen(false), 150)}
         placeholder={placeholder}
-        className="h-11 w-full rounded-xl border border-line bg-card px-3 text-sm"
+        className="h-11 w-full rounded border border-line bg-card px-3 text-sm"
       />
       {open && q && (
-        <ul className="absolute z-20 mt-1 max-h-60 w-full overflow-y-auto rounded-xl border border-line bg-card py-1 shadow-lg">
+        <ul className="absolute z-20 mt-1 max-h-60 w-full overflow-y-auto rounded border border-line bg-card py-1 shadow-lg">
           {matches.map((o) => (
             <li key={o.name}>
               <button
@@ -72,7 +70,13 @@ export function NamePicker({
                 className="w-full px-3 py-2.5 text-left text-sm hover:bg-chip"
               >
                 {o.name}
-                {o.aliases[0] && <span className="text-sub"> ({o.aliases[0]})</span>}
+                {/* 별명으로 찾았을 때만 어떤 별명이 맞았는지 */}
+                {!hangulIncludes(o.name, q) && (
+                  <span className="text-sub">
+                    {" "}
+                    · {o.aliases.find((n) => hangulIncludes(n, q))}
+                  </span>
+                )}
               </button>
             </li>
           ))}
@@ -84,7 +88,7 @@ export function NamePicker({
                 onClick={() => onChange(q)}
                 className="w-full px-3 py-2.5 text-left text-sm text-sub hover:bg-chip"
               >
-                목록에 없어요. &lsquo;{q}&rsquo;(으)로 쓰기
+                &lsquo;{q}&rsquo; 직접 입력
               </button>
             </li>
           )}
@@ -108,7 +112,11 @@ export function SuggestInput({
 }) {
   const [open, setOpen] = useState(false);
   const q = value.trim();
-  const matches = q ? suggestions.filter((s) => s !== q && hangulIncludes(s, q)).slice(0, MAX_SHOWN) : [];
+  const matches = q
+    ? suggestions
+        .filter((s) => s !== q && hangulIncludes(s, q))
+        .slice(0, MAX_SHOWN)
+    : [];
 
   return (
     <div className="relative">
@@ -118,11 +126,13 @@ export function SuggestInput({
         onFocus={() => setOpen(true)}
         onBlur={() => setTimeout(() => setOpen(false), 150)}
         placeholder={placeholder}
-        className="h-11 w-full rounded-xl border border-line bg-card px-3 text-sm"
+        className="h-11 w-full rounded border border-line bg-card px-3 text-sm"
       />
       {open && matches.length > 0 && (
-        <ul className="absolute z-20 mt-1 w-full rounded-xl border border-line bg-card py-1 shadow-lg">
-          <li className="px-3 pt-1 pb-0.5 text-[11px] text-sub">이미 올라온 이름</li>
+        <ul className="absolute z-20 mt-1 w-full rounded border border-line bg-card py-1 shadow-lg">
+          <li className="px-3 pt-1 pb-0.5 text-[11px] text-sub">
+            이미 올라온 이름
+          </li>
           {matches.map((s) => (
             <li key={s}>
               <button

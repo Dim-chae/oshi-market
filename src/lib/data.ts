@@ -1,5 +1,12 @@
 import { supabase } from "./supabase";
-import type { Franchise, Listing, Product, ProductSummary, Seller, ShipMethod } from "./types";
+import type {
+  Franchise,
+  Listing,
+  Product,
+  ProductSummary,
+  Seller,
+  ShipMethod,
+} from "./types";
 
 type ProductRow = {
   id: string;
@@ -14,7 +21,6 @@ type SellerRow = {
   user_id: string | null;
   nickname: string;
   ship_fees: Record<ShipMethod, number>;
-  store_max_count: number;
   store_chains: Seller["storeChains"];
   free_shipping_over: number | null;
   bundle_min_count: number | null;
@@ -57,11 +63,12 @@ const toSeller = (r: SellerRow): Seller => ({
   userId: r.user_id ?? undefined,
   nickname: r.nickname,
   shipFees: r.ship_fees,
-  storeMaxCount: r.store_max_count,
   storeChains: r.store_chains,
   freeShippingOver: r.free_shipping_over ?? undefined,
   bundleDiscount:
-    r.bundle_min_count && r.bundle_rate ? { minCount: r.bundle_min_count, rate: Number(r.bundle_rate) } : undefined,
+    r.bundle_min_count && r.bundle_rate
+      ? { minCount: r.bundle_min_count, rate: Number(r.bundle_rate) }
+      : undefined,
 });
 
 const toListing = (r: ListingRow): Listing => ({
@@ -87,26 +94,55 @@ const toListing = (r: ListingRow): Listing => ({
   createdAt: r.created_at,
 });
 
-function check<T>({ data, error }: { data: T | null; error: { message: string } | null }): T {
+function check<T>({
+  data,
+  error,
+}: {
+  data: T | null;
+  error: { message: string } | null;
+}): T {
   if (error) throw new Error(error.message);
   return data as T;
 }
 
 export async function getFranchises(): Promise<Franchise[]> {
-  return check(await supabase.from("franchises").select("id, name"));
+  return check(await supabase.from("franchises").select("id, name, aliases").order("name"));
 }
 
 export async function getAllProducts(): Promise<Product[]> {
-  return check<ProductRow[]>(await supabase.from("products").select("*").order("name")).map(toProduct);
+  return check<ProductRow[]>(
+    await supabase.from("products").select("*").order("name"),
+  ).map(toProduct);
+}
+
+// 판매 중 매물이 있는 장르만 (홈·검색 바로가기)
+export async function getActiveFranchises(): Promise<Franchise[]> {
+  const [all, rows] = await Promise.all([
+    getFranchises(),
+    supabase
+      .from("listings")
+      .select("franchise_name")
+      .eq("status", "active")
+      .then((res) => check<{ franchise_name: string | null }[]>(res)),
+  ]);
+  const names = new Set(rows.map((r) => r.franchise_name));
+  return all.filter((f) => names.has(f.name));
 }
 
 async function getActiveListingRows(): Promise<ListingRow[]> {
-  return check(await supabase.from("listings").select("*").eq("status", "active"));
+  return check(
+    await supabase.from("listings").select("*").eq("status", "active"),
+  );
 }
 
-function summarize(products: Product[], listings: ListingRow[]): ProductSummary[] {
+function summarize(
+  products: Product[],
+  listings: ListingRow[],
+): ProductSummary[] {
   return products.map((product) => {
-    const own = listings.filter((l) => l.product_id === product.id).sort((a, b) => a.price - b.price);
+    const own = listings
+      .filter((l) => l.product_id === product.id)
+      .sort((a, b) => a.price - b.price);
     return {
       product,
       listingCount: own.length,
@@ -117,7 +153,10 @@ function summarize(products: Product[], listings: ListingRow[]): ProductSummary[
 }
 
 // 매물 있는 것만, 매물 많은 순
-export async function searchProducts(query: string, onlyWithListings = true): Promise<ProductSummary[]> {
+export async function searchProducts(
+  query: string,
+  onlyWithListings = true,
+): Promise<ProductSummary[]> {
   const q = query.trim();
   let productQuery = supabase.from("products").select("*");
   if (q) productQuery = productQuery.ilike("name", `%${q}%`);
@@ -140,18 +179,26 @@ export async function getRecentProducts(limit = 6): Promise<ProductSummary[]> {
     ),
   ].slice(0, limit);
   if (recentIds.length === 0) return [];
-  const products = check<ProductRow[]>(await supabase.from("products").select("*").in("id", recentIds)).map(toProduct);
-  const byId = new Map(summarize(products, listings).map((s) => [s.product.id, s]));
+  const products = check<ProductRow[]>(
+    await supabase.from("products").select("*").in("id", recentIds),
+  ).map(toProduct);
+  const byId = new Map(
+    summarize(products, listings).map((s) => [s.product.id, s]),
+  );
   return recentIds.map((id) => byId.get(id)!).filter(Boolean);
 }
 
 export async function getProduct(id: string): Promise<Product | undefined> {
-  const row = check<ProductRow | null>(await supabase.from("products").select("*").eq("id", id).maybeSingle());
+  const row = check<ProductRow | null>(
+    await supabase.from("products").select("*").eq("id", id).maybeSingle(),
+  );
   return row ? toProduct(row) : undefined;
 }
 
 // 상품의 판매 중 매물, 싼 순. 판매자 정보 포함
-export async function getProductListings(productId: string): Promise<{ listing: Listing; seller: Seller }[]> {
+export async function getProductListings(
+  productId: string,
+): Promise<{ listing: Listing; seller: Seller }[]> {
   const rows = check<(ListingRow & { sellers: SellerRow })[]>(
     await supabase
       .from("listings")
@@ -160,10 +207,16 @@ export async function getProductListings(productId: string): Promise<{ listing: 
       .eq("status", "active")
       .order("price"),
   );
-  return rows.map((r) => ({ listing: toListing(r), seller: toSeller(r.sellers) }));
+  return rows.map((r) => ({
+    listing: toListing(r),
+    seller: toSeller(r.sellers),
+  }));
 }
 
-type ListingJoinRow = ListingRow & { products: ProductRow | null; sellers: SellerRow };
+type ListingJoinRow = ListingRow & {
+  products: ProductRow | null;
+  sellers: SellerRow;
+};
 
 const toLine = (r: ListingJoinRow) => ({
   listing: toListing(r),
@@ -173,7 +226,11 @@ const toLine = (r: ListingJoinRow) => ({
 
 export async function getListingDetail(id: string) {
   const row = check<ListingJoinRow | null>(
-    await supabase.from("listings").select("*, products(*), sellers(*)").eq("id", id).maybeSingle(),
+    await supabase
+      .from("listings")
+      .select("*, products(*), sellers(*)")
+      .eq("id", id)
+      .maybeSingle(),
   );
   return row ? toLine(row) : undefined;
 }
@@ -182,13 +239,22 @@ export async function getListingDetail(id: string) {
 export async function getCartLines(ids: string[]) {
   if (ids.length === 0) return [];
   const rows = check<ListingJoinRow[]>(
-    await supabase.from("listings").select("*, products(*), sellers(*)").in("id", ids).eq("status", "active"),
+    await supabase
+      .from("listings")
+      .select("*, products(*), sellers(*)")
+      .in("id", ids)
+      .eq("status", "active"),
   );
   return rows.map(toLine);
 }
 
 // 카탈로그에 없는 자유 매물, 최신 순
-export async function getFreeListings({ query = "", franchise, character, limit = 20 }: {
+export async function getFreeListings({
+  query = "",
+  franchise,
+  character,
+  limit = 20,
+}: {
   query?: string;
   franchise?: string;
   character?: string;
@@ -201,7 +267,8 @@ export async function getFreeListings({ query = "", franchise, character, limit 
     .eq("status", "active")
     .order("created_at", { ascending: false })
     .limit(limit);
-  if (query.trim()) q = q.or(`title.ilike.%${query.trim()}%,character.ilike.%${query.trim()}%`);
+  if (query.trim())
+    q = q.or(`title.ilike.%${query.trim()}%,character.ilike.%${query.trim()}%`);
   // 장르로 모아 볼 땐 세트는 getSetListings로 따로
   if (franchise) q = q.eq("franchise_name", franchise).eq("is_set", false);
   if (character) q = q.eq("character", character);
@@ -222,9 +289,15 @@ export async function getSetListings(franchise: string, character?: string) {
 }
 
 // 작품 안 캐릭터별 매물 수 (매물 많은 순)
-export async function getCharacters(franchise: string): Promise<{ name: string; count: number }[]> {
+export async function getCharacters(
+  franchise: string,
+): Promise<{ name: string; count: number }[]> {
   const rows = check<{ character: string | null }[]>(
-    await supabase.from("listings").select("character").eq("franchise_name", franchise).eq("status", "active"),
+    await supabase
+      .from("listings")
+      .select("character")
+      .eq("franchise_name", franchise)
+      .eq("status", "active"),
   );
   const sets = check<{ set_characters: string[] }[]>(
     await supabase
@@ -235,26 +308,48 @@ export async function getCharacters(franchise: string): Promise<{ name: string; 
       .contains("set_franchises", [franchise]),
   );
   const counts = new Map<string, number>();
-  const names = [...rows.flatMap((r) => (r.character ? [r.character] : [])), ...sets.flatMap((r) => r.set_characters)];
+  const names = [
+    ...rows.flatMap((r) => (r.character ? [r.character] : [])),
+    ...sets.flatMap((r) => r.set_characters),
+  ];
   for (const name of names) counts.set(name, (counts.get(name) ?? 0) + 1);
-  return [...counts].map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count);
+  return [...counts]
+    .map(([name, count]) => ({ name, count }))
+    .sort((a, b) => b.count - a.count);
 }
 
 // 작품·캐릭터로 모은 카탈로그 상품
-export async function getProductsByCharacter(franchise: string, character?: string): Promise<ProductSummary[]> {
-  let q = supabase.from("listings").select("*").eq("franchise_name", franchise).eq("status", "active").not("product_id", "is", null);
+export async function getProductsByCharacter(
+  franchise: string,
+  character?: string,
+): Promise<ProductSummary[]> {
+  let q = supabase
+    .from("listings")
+    .select("*")
+    .eq("franchise_name", franchise)
+    .eq("status", "active")
+    .not("product_id", "is", null);
   if (character) q = q.eq("character", character);
   const listings = check<ListingRow[]>(await q);
   const ids = [...new Set(listings.map((l) => l.product_id!))];
   if (ids.length === 0) return [];
-  const products = check<ProductRow[]>(await supabase.from("products").select("*").in("id", ids)).map(toProduct);
-  return summarize(products, listings).sort((a, b) => b.listingCount - a.listingCount);
+  const products = check<ProductRow[]>(
+    await supabase.from("products").select("*").in("id", ids),
+  ).map(toProduct);
+  return summarize(products, listings).sort(
+    (a, b) => b.listingCount - a.listingCount,
+  );
 }
 
 type NameOption = { name: string; aliases: string[] };
 
 // 판매 등록 화면에서 고를 작품·캐릭터 목록. 판매자가 직접 쓴 이름도 함께
-export type TitleOption = { title: string; franchise: string; character: string | null; goodsType: Listing["goodsType"] };
+export type TitleOption = {
+  title: string;
+  franchise: string;
+  character: string | null;
+  goodsType: Listing["goodsType"];
+};
 
 export async function getNameOptions(): Promise<{
   franchises: NameOption[];
@@ -263,15 +358,24 @@ export async function getNameOptions(): Promise<{
   titles: TitleOption[];
 }> {
   const [franchiseRows, characterRows, listingRows] = await Promise.all([
-    supabase.from("franchises").select("id, name, aliases").then((res) =>
-      check<{ id: string; name: string; aliases: string[] }[]>(res),
-    ),
-    supabase.from("characters").select("franchise_id, name, aliases").order("id").then((res) =>
-      check<{ franchise_id: string; name: string; aliases: string[] }[]>(res),
-    ),
+    supabase
+      .from("franchises")
+      .select("id, name, aliases")
+      .then((res) =>
+        check<{ id: string; name: string; aliases: string[] }[]>(res),
+      ),
+    supabase
+      .from("characters")
+      .select("franchise_id, name, aliases")
+      .order("id")
+      .then((res) =>
+        check<{ franchise_id: string; name: string; aliases: string[] }[]>(res),
+      ),
     supabase
       .from("listings")
-      .select("franchise_name, character, title, goods_type, is_set, product_id")
+      .select(
+        "franchise_name, character, title, goods_type, is_set, product_id",
+      )
       .then((res) =>
         check<
           {
@@ -288,41 +392,71 @@ export async function getNameOptions(): Promise<{
   const titles: TitleOption[] = [];
   for (const r of listingRows) {
     if (!r.title || r.is_set || r.product_id) continue;
-    if (titles.some((t) => t.title === r.title && t.franchise === r.franchise_name)) continue;
-    titles.push({ title: r.title, franchise: r.franchise_name, character: r.character, goodsType: r.goods_type });
+    if (
+      titles.some(
+        (t) => t.title === r.title && t.franchise === r.franchise_name,
+      )
+    )
+      continue;
+    titles.push({
+      title: r.title,
+      franchise: r.franchise_name,
+      character: r.character,
+      goodsType: r.goods_type,
+    });
   }
   const nameById = new Map(franchiseRows.map((f) => [f.id, f.name]));
-  const franchises: NameOption[] = franchiseRows.map(({ name, aliases }) => ({ name, aliases }));
+  const franchises: NameOption[] = franchiseRows.map(({ name, aliases }) => ({
+    name,
+    aliases,
+  }));
   const characters: Record<string, NameOption[]> = {};
   for (const c of characterRows) {
-    (characters[nameById.get(c.franchise_id)!] ??= []).push({ name: c.name, aliases: c.aliases });
+    (characters[nameById.get(c.franchise_id)!] ??= []).push({
+      name: c.name,
+      aliases: c.aliases,
+    });
   }
   for (const r of listingRows) {
-    if (!franchises.some((f) => f.name === r.franchise_name)) franchises.push({ name: r.franchise_name, aliases: [] });
+    if (!franchises.some((f) => f.name === r.franchise_name))
+      franchises.push({ name: r.franchise_name, aliases: [] });
     const list = (characters[r.franchise_name] ??= []);
-    if (r.character && !list.some((c) => c.name === r.character)) list.push({ name: r.character, aliases: [] });
+    if (r.character && !list.some((c) => c.name === r.character))
+      list.push({ name: r.character, aliases: [] });
   }
   return { franchises, characters, titles };
 }
 
 // 검색어가 작품·캐릭터 이름이나 별명과 같으면 그 작품·캐릭터로 (예: 먼작귀 → 치이카와, 토끼 → 우사기)
-export async function resolveName(query: string): Promise<{ franchise: string; character?: string } | undefined> {
+export async function resolveName(
+  query: string,
+): Promise<{ franchise: string; character?: string } | undefined> {
   const q = query.trim().toLowerCase().replace(/\s+/g, "");
   if (!q) return undefined;
-  const same = (names: string[]) => names.some((n) => n.toLowerCase().replace(/\s+/g, "") === q);
+  const same = (names: string[]) =>
+    names.some((n) => n.toLowerCase().replace(/\s+/g, "") === q);
   const [franchiseRows, characterRows] = await Promise.all([
-    supabase.from("franchises").select("id, name, aliases").then((res) =>
-      check<{ id: string; name: string; aliases: string[] }[]>(res),
-    ),
-    supabase.from("characters").select("franchise_id, name, aliases").then((res) =>
-      check<{ franchise_id: string; name: string; aliases: string[] }[]>(res),
-    ),
+    supabase
+      .from("franchises")
+      .select("id, name, aliases")
+      .then((res) =>
+        check<{ id: string; name: string; aliases: string[] }[]>(res),
+      ),
+    supabase
+      .from("characters")
+      .select("franchise_id, name, aliases")
+      .then((res) =>
+        check<{ franchise_id: string; name: string; aliases: string[] }[]>(res),
+      ),
   ]);
   const franchise = franchiseRows.find((f) => same([f.name, ...f.aliases]));
   if (franchise) return { franchise: franchise.name };
   const character = characterRows.find((c) => same([c.name, ...c.aliases]));
   if (!character) return undefined;
-  return { franchise: franchiseRows.find((f) => f.id === character.franchise_id)!.name, character: character.name };
+  return {
+    franchise: franchiseRows.find((f) => f.id === character.franchise_id)!.name,
+    character: character.name,
+  };
 }
 
 export async function getSellerActiveCount(sellerId: string): Promise<number> {

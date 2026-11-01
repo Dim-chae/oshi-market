@@ -11,7 +11,14 @@ const ICON: Record<GoodsType | "default", React.ReactNode> = {
   ),
   mascot: (
     <>
-      <circle cx="24" cy="10" r="4" fill="none" strokeWidth="2.5" stroke="currentColor" />
+      <circle
+        cx="24"
+        cy="10"
+        r="4"
+        fill="none"
+        strokeWidth="2.5"
+        stroke="currentColor"
+      />
       <ellipse cx="24" cy="28" rx="10" ry="11" />
     </>
   ),
@@ -49,7 +56,9 @@ export function Thumb({
     return <img src={src} alt={alt} className={`object-cover ${className}`} />;
   }
   return (
-    <div className={`flex items-center justify-center bg-accent-soft text-accent/40 ${className}`}>
+    <div
+      className={`flex items-center justify-center bg-[#ececec] text-[#d6d6d6] ${className}`}
+    >
       <svg viewBox="0 0 48 48" fill="currentColor" className="w-1/2">
         {ICON[type ?? "default"]}
       </svg>

@@ -27,19 +27,25 @@ export function LoginForm() {
     setError("");
     const { error } = await supabase.auth.signInWithOtp({
       email: email.trim(),
-      options: { emailRedirectTo: `${location.origin}/login?next=${encodeURIComponent(next)}` },
+      options: {
+        emailRedirectTo: `${location.origin}/login?next=${encodeURIComponent(next)}`,
+      },
     });
     setBusy(false);
-    if (error) setError("메일을 못 보냈어요. 잠시 뒤 다시 해주세요");
+    if (error) setError("메일 전송 실패");
     else setSent(true);
   }
 
   if (sent) {
     return (
       <Card className="text-center">
-        <h2 className="mb-2 font-display text-[17px]">메일함을 확인해주세요</h2>
-        <p className="text-sm text-sub">{email}로 보낸 메일의 링크를 누르면 로그인돼요</p>
-        <button type="button" onClick={() => setSent(false)} className="mt-4 text-xs text-sub">
+        <h2 className="mb-2 font-bold text-[15px]">로그인 메일 발송</h2>
+        <p className="text-sm text-sub">{email}</p>
+        <button
+          type="button"
+          onClick={() => setSent(false)}
+          className="mt-4 text-xs text-sub"
+        >
           이메일 다시 입력
         </button>
       </Card>
@@ -49,22 +55,24 @@ export function LoginForm() {
   return (
     <Card>
       <form onSubmit={sendLink}>
-        <h2 className="mb-3 font-display text-[17px]">이메일로 시작하기</h2>
+        <h2 className="mb-3 font-bold text-[15px]">이메일로 시작하기</h2>
         <input
           type="email"
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="이메일"
-          className="h-11 w-full rounded-xl border border-line px-3 text-sm"
+          className="h-11 w-full rounded border border-line px-3 text-sm"
         />
         <button
           disabled={busy || !email}
-          className="mt-3 h-12 w-full rounded-2xl bg-accent font-bold text-white disabled:opacity-40"
+          className="mt-3 h-12 w-full rounded bg-accent font-bold text-white disabled:opacity-40"
         >
           로그인 링크 받기
         </button>
-        {error && <p className="mt-2 text-center text-xs text-accent">{error}</p>}
+        {error && (
+          <p className="mt-2 text-center text-xs text-point">{error}</p>
+        )}
       </form>
     </Card>
   );

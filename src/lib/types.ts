@@ -2,6 +2,7 @@
 export type Franchise = {
   id: string;
   name: string;
+  aliases?: string[];
 };
 
 export type GoodsType = "plush" | "mascot" | "figure" | "acrylic" | "badge" | "etc";
@@ -87,8 +88,7 @@ export type Seller = {
   nickname: string;
   // 방법별 기본 택배비
   shipFees: Record<ShipMethod, number>;
-  // 반값택배로 한 번에 보낼 수 있는 최대 개수, 보낼 수 있는 편의점
-  storeMaxCount: number;
+  // 반값택배 보낼 수 있는 편의점
   storeChains: StoreChain[];
   // 이 금액 이상 담으면 배송비 무료
   freeShippingOver?: number;
@@ -104,7 +104,7 @@ export type ProductSummary = {
   photo?: string;
 };
 
-export type OrderStatus = "paid" | "accepted" | "shipped" | "completed" | "declined";
+export type OrderStatus = "paid" | "accepted" | "shipped" | "completed" | "declined" | "cancelled";
 
 export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
   paid: "판매자 수락 대기",
@@ -112,6 +112,7 @@ export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
   shipped: "배송 중",
   completed: "구매확정",
   declined: "판매자가 취소 (환불)",
+  cancelled: "구매자가 취소 (환불)",
 };
 
 export type Order = {
@@ -131,6 +132,8 @@ export type Order = {
   recipient_address: string;
   pickup_chain: StoreChain | null;
   pickup_store: string | null;
+  // 판매자가 일반택배로 바꿔달라고 요청한 차액
+  ship_change_fee: number | null;
   tracking_company: string | null;
   tracking_number: string | null;
   created_at: string;

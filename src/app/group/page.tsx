@@ -9,7 +9,11 @@ import { won } from "@/lib/format";
 export const dynamic = "force-dynamic";
 
 // 카탈로그에 없지만 같은 이름으로 올라온 매물들, 싼 순
-export default async function GroupPage({ searchParams }: { searchParams: Promise<{ f?: string; t?: string }> }) {
+export default async function GroupPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ f?: string; t?: string }>;
+}) {
   const { f = "", t = "" } = await searchParams;
   const lines = await getListingsByTitle(f, t);
 
@@ -20,22 +24,30 @@ export default async function GroupPage({ searchParams }: { searchParams: Promis
         <Thumb
           src={lines.find((x) => x.listing.photos.length)?.listing.photos[0]}
           type={lines[0]?.listing.goodsType}
-          className="size-24 shrink-0 rounded-[18px]"
+          className="size-24 shrink-0 rounded"
         />
         <div className="flex flex-col gap-1">
           <span className="text-xs text-sub">{f}</span>
-          <span className="font-display text-xl">{t}</span>
+          <span className="font-bold text-lg">{t}</span>
         </div>
       </div>
       <Card>
         <div className="mb-3 flex items-baseline gap-2">
-          <h2 className="font-display text-[17px]">매물 {lines.length}</h2>
+          <h2 className="font-bold text-[15px]">매물 {lines.length}</h2>
           <span className="text-xs text-sub">싼 순</span>
         </div>
         <div className="flex flex-col gap-2">
           {lines.map(({ listing: l, seller }) => (
-            <Link key={l.id} href={`/listings/${l.id}`} className="flex items-center gap-2.5 rounded-2xl border border-line p-3">
-              <Thumb src={l.photos[0]} type={l.goodsType} className="size-12 shrink-0 rounded-xl" />
+            <Link
+              key={l.id}
+              href={`/listings/${l.id}`}
+              className="flex items-center gap-2.5 rounded border border-line p-3"
+            >
+              <Thumb
+                src={l.photos[0]}
+                type={l.goodsType}
+                className="size-12 shrink-0 rounded"
+              />
               <div className="flex grow flex-col gap-1">
                 <GradeChips listing={l} />
                 <span className="text-[13px] text-sub">{seller.nickname}</span>

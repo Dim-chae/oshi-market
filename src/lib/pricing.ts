@@ -14,8 +14,6 @@ export type SellerGroup = {
   // 담은 매물 모두가 가능한 배송 방법
   shipOptions: ShipMethod[];
   shipMethod: ShipMethod;
-  // 반값택배 개수 한도를 넘어서 빠졌으면 그 한도
-  storeLimit: number | null;
   itemsTotal: number;
   discount: number;
   shippingFee: number;
@@ -37,11 +35,8 @@ export const groupShipFee = (seller: Seller, lines: CartLine[], method: ShipMeth
 
 function priceGroup(seller: Seller, lines: CartLine[], chosen?: ShipMethod): SellerGroup {
   const common = SHIP_METHODS.filter((m) => lines.every((l) => l.listing.shipMethods.includes(m)));
-  const overLimit = lines.length > seller.storeMaxCount;
-  const allowed = overLimit ? common.filter((m) => m === "normal") : common;
   // 같이 보낼 방법이 없으면 일반택배로
-  const shipOptions: ShipMethod[] = allowed.length ? allowed : ["normal"];
-  const storeLimit = overLimit && common.some((m) => m !== "normal") ? seller.storeMaxCount : null;
+  const shipOptions: ShipMethod[] = common.length ? common : ["normal"];
   // 고른 것, 없으면 제일 싼 것
   const shipMethod =
     chosen && shipOptions.includes(chosen)
@@ -59,7 +54,6 @@ function priceGroup(seller: Seller, lines: CartLine[], chosen?: ShipMethod): Sel
     lines,
     shipOptions,
     shipMethod,
-    storeLimit,
     itemsTotal,
     discount,
     shippingFee,

@@ -1,7 +1,11 @@
 import { TopBar } from "@/components/TopBar";
 import { OrderDetail } from "./OrderDetail";
 
-export default async function OrderPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function OrderPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
   const { id } = await params;
   return (
     <>
