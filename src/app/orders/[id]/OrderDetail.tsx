@@ -278,9 +278,33 @@ export function OrderDetail({ id }: { id: string }) {
         <Card>
           <h2 className="mb-2 font-bold text-[15px]">입금할 계좌</h2>
           {bank ? (
-            <p className="text-sm">
-              {bank.bank} {bank.account} ({bank.holder})
-            </p>
+            <>
+              <p className="text-sm">
+                {bank.bank} {bank.account} ({bank.holder})
+              </p>
+              {/* 송금 전에 구매자가 직접 사기 이력 조회. 계좌번호는 주소로 넘기지 않고 복사해서 붙여넣게 */}
+              <div className="mt-2 flex gap-2">
+                <button
+                  type="button"
+                  onClick={() =>
+                    navigator.clipboard?.writeText(
+                      bank.account.replace(/\D/g, ""),
+                    )
+                  }
+                  className="h-9 flex-1 rounded bg-chip text-[13px]"
+                >
+                  계좌 복사
+                </button>
+                <a
+                  href="https://thecheat.co.kr"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex h-9 flex-1 items-center justify-center rounded bg-chip text-[13px]"
+                >
+                  더치트에서 조회 ›
+                </a>
+              </div>
+            </>
           ) : (
             <p className="text-sm text-sub">
               {order.status === "paid" ? "수락 후 공개" : "계좌 미등록"}

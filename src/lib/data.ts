@@ -111,10 +111,44 @@ function check<T>({
   return data as T;
 }
 
-export async function getFranchises(): Promise<Franchise[]> {
-  return check(
+// 장르·캐릭터 목록은 거의 안 바뀌어서 서버(워커) 메모리에 5분 기억
+const CACHE_MS = 5 * 60_000;
+function cached<T>(load: () => Promise<T>): () => Promise<T> {
+  let value: Promise<T> | undefined;
+  let at = 0;
+  return () => {
+    if (!value || Date.now() - at > CACHE_MS) {
+      at = Date.now();
+      value = load().catch((e) => {
+        value = undefined;
+        throw e;
+      });
+    }
+    return value;
+  };
+}
+
+const franchiseRows = cached(async () =>
+  check<{ id: string; name: string; aliases: string[] }[]>(
     await supabase.from("franchises").select("id, name, aliases").order("name"),
-  );
+  ),
+);
+const characterRows = cached(async () =>
+  check<{ franchise_id: string; name: string; aliases: string[] }[]>(
+    await supabase.from("characters").select("franchise_id, name, aliases"),
+  ),
+);
+
+export async function getFranchises(): Promise<Franchise[]> {
+  // 브라우저에서 부를 땐 그때그때 (캐시는 서버에서만 의미 있음)
+  if (typeof window !== "undefined")
+    return check(
+      await supabase
+        .from("franchises")
+        .select("id, name, aliases")
+        .order("name"),
+    );
+  return franchiseRows();
 }
 
 export async function getAllProducts(): Promise<Product[]> {
@@ -443,26 +477,16 @@ export async function resolveName(
   if (!q) return undefined;
   const same = (names: string[]) =>
     names.some((n) => n.toLowerCase().replace(/\s+/g, "") === q);
-  const [franchiseRows, characterRows] = await Promise.all([
-    supabase
-      .from("franchises")
-      .select("id, name, aliases")
-      .then((res) =>
-        check<{ id: string; name: string; aliases: string[] }[]>(res),
-      ),
-    supabase
-      .from("characters")
-      .select("franchise_id, name, aliases")
-      .then((res) =>
-        check<{ franchise_id: string; name: string; aliases: string[] }[]>(res),
-      ),
+  const [franchises, characters] = await Promise.all([
+    franchiseRows(),
+    characterRows(),
   ]);
-  const franchise = franchiseRows.find((f) => same([f.name, ...f.aliases]));
+  const franchise = franchises.find((f) => same([f.name, ...f.aliases]));
   if (franchise) return { franchise: franchise.name };
-  const character = characterRows.find((c) => same([c.name, ...c.aliases]));
+  const character = characters.find((c) => same([c.name, ...c.aliases]));
   if (!character) return undefined;
   return {
-    franchise: franchiseRows.find((f) => f.id === character.franchise_id)!.name,
+    franchise: franchises.find((f) => f.id === character.franchise_id)!.name,
     character: character.name,
   };
 }
