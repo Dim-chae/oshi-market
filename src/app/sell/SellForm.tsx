@@ -29,6 +29,10 @@ import {
 
 const MAX_PHOTOS = 8;
 
+// 고르는 칩: 고른 것만 진한 테두리
+const ON = "border border-ink font-bold text-ink";
+const OFF = "border border-line text-sub";
+
 const BODY_GRADES: { value: BodyGrade; hint: string }[] = [
   { value: "A", hint: "흠집·변색 없음" },
   { value: "B", hint: "가까이 봐야 보이는 작은 흠" },
@@ -66,14 +70,16 @@ function Choice<T extends string>({
   onChange: (v: T) => void;
 }) {
   return (
-    <div className="flex gap-1.5">
+    <div className="flex rounded bg-chip p-1">
       {options.map((o) => (
         <button
           key={o.value}
           type="button"
           onClick={() => onChange(o.value)}
-          className={`flex-1 rounded py-2 text-[13px] ${
-            o.value === value ? "bg-accent font-bold text-white" : "bg-chip"
+          className={`flex-1 rounded-sm py-2 text-[13px] ${
+            o.value === value
+              ? "border border-line bg-card font-bold text-ink"
+              : "text-sub"
           }`}
         >
           {o.label ?? o.value}
@@ -96,11 +102,11 @@ function GradeRow<T extends string>({
   onChange: (v: T) => void;
 }) {
   return (
-    <div className="flex items-start gap-3">
-      <span className="w-8 shrink-0 pt-2 text-[13px] font-bold">{label}</span>
+    <div className="flex items-start gap-4 py-3">
+      <span className="w-10 shrink-0 pt-3 text-sm">{label}</span>
       <div className="grow">
         <Choice options={options} value={value} onChange={onChange} />
-        <p className="mt-1 text-xs text-sub">
+        <p className="mt-1.5 text-xs text-sub">
           {options.find((o) => o.value === value)?.hint}
         </p>
       </div>
@@ -129,7 +135,7 @@ function MultiNamePicker({
               key={v}
               type="button"
               onClick={() => onChange(values.filter((x) => x !== v))}
-              className="rounded bg-accent px-3 py-1.5 text-sm font-bold text-white"
+              className="rounded border border-ink px-3 py-1.5 text-[13px] font-bold"
             >
               {v} ×
             </button>
@@ -229,9 +235,6 @@ export function SellForm({
         if (data) setDefaultFees(data.ship_fees);
       });
   }, [user]);
-  const [editingFees, setEditingFees] = useState(
-    Object.keys(initial?.shipFees ?? {}).length > 0,
-  );
   const feeInput = (m: ShipMethod) => shipFees[m] ?? String(defaultFees[m]);
   const feeToSave = (m: ShipMethod) => {
     const v = Number(feeInput(m));
@@ -354,15 +357,31 @@ export function SellForm({
     );
   }
 
-  const input = "h-11 w-full rounded border border-line bg-card px-3 text-sm";
-  const label = "mb-1.5 text-[13px] font-bold";
+  const field =
+    "h-13 w-full border-b border-line bg-transparent text-[15px] outline-none placeholder:text-sub focus:border-ink";
+  const band = "h-2 bg-bg";
+  const heading = "mb-2 text-lg font-bold";
 
   return (
-    <form onSubmit={submit} className="md:mx-auto md:w-full md:max-w-xl">
-      <Card>
+    <form
+      onSubmit={submit}
+      className="bg-card md:mx-auto md:w-full md:max-w-xl"
+    >
+      <section className="px-4 pt-5 pb-6">
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="text-lg font-bold">{isSet ? "세트·일괄" : "상품"}</h2>
+          <button
+            type="button"
+            onClick={() => setIsSet(!isSet)}
+            className="text-[13px] text-sub"
+          >
+            {isSet ? "낱개로 올리기 ›" : "세트·일괄로 올리기 ›"}
+          </button>
+        </div>
+
         <div className="flex gap-2 overflow-x-auto pb-1">
           {photos.length < MAX_PHOTOS && (
-            <label className="flex size-[72px] shrink-0 cursor-pointer flex-col items-center justify-center rounded border border-line text-sub">
+            <label className="flex size-[76px] shrink-0 cursor-pointer flex-col items-center justify-center gap-0.5 rounded bg-chip text-sub">
               <svg
                 viewBox="0 0 24 24"
                 fill="none"
@@ -391,7 +410,7 @@ export function SellForm({
             </label>
           )}
           {photos.map((p, i) => (
-            <div key={p.preview} className="relative size-[72px] shrink-0">
+            <div key={p.preview} className="relative size-[76px] shrink-0">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={p.preview}
@@ -414,160 +433,130 @@ export function SellForm({
             </div>
           ))}
         </div>
-        <p className="mt-1.5 text-xs text-sub">
+        <p className="mt-2 text-xs text-sub">
           앞·뒤·전체 사진 필수
           {needsDefectPhoto && " · 하자 부위 사진 1장"}
         </p>
-      </Card>
 
-      <Card>
-        <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-[15px] font-bold">
-            {isSet ? "세트·일괄" : "상품"}
-          </h2>
-          <button
-            type="button"
-            onClick={() => setIsSet(!isSet)}
-            className="text-xs text-sub underline"
-          >
-            {isSet ? "낱개로 올리기" : "세트·일괄로 올리기"}
-          </button>
-        </div>
         {isSet ? (
-          <>
-            <p className={label}>장르</p>
-            <MultiNamePicker
-              options={suggestions.franchises}
-              values={setFranchises}
-              onChange={setSetFranchises}
-              placeholder=""
-            />
-            <p className={`mt-3 ${label}`}>
-              캐릭터 <span className="font-normal text-sub">(선택)</span>
-            </p>
-            <MultiNamePicker
-              options={setFranchises.flatMap(
-                (f) => suggestions.characters[f] ?? [],
-              )}
-              values={setCharacters}
-              onChange={setSetCharacters}
-              placeholder=""
-            />
-            <p className={`mt-3 ${label}`}>세트 이름</p>
+          <div className="mt-2">
+            <div className="pt-3">
+              <MultiNamePicker
+                options={suggestions.franchises}
+                values={setFranchises}
+                onChange={setSetFranchises}
+                placeholder="장르"
+              />
+            </div>
+            <div className="pt-3">
+              <MultiNamePicker
+                options={setFranchises.flatMap(
+                  (f) => suggestions.characters[f] ?? [],
+                )}
+                values={setCharacters}
+                onChange={setSetCharacters}
+                placeholder="캐릭터 (선택)"
+              />
+            </div>
             <input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className={input}
+              placeholder="세트 이름"
+              className={field}
             />
-          </>
+          </div>
         ) : (
-          <>
-            <div className="grid grid-cols-2 gap-2">
-              <div>
-                <p className={label}>장르</p>
-                <NamePicker
-                  options={suggestions.franchises}
-                  value={franchise}
-                  onChange={(name) => {
-                    setFranchise(name);
-                    setCharacter("");
-                    setProductId("");
-                  }}
-                  placeholder=""
-                />
-              </div>
-              <div>
-                <p className={label}>
-                  캐릭터 <span className="font-normal text-sub">(선택)</span>
-                </p>
-                <NamePicker
-                  options={suggestions.characters[franchise] ?? []}
-                  value={character}
-                  onChange={(name) => {
-                    setCharacter(name);
-                    setProductId("");
-                  }}
-                  placeholder=""
-                />
-              </div>
-            </div>
+          <div className="mt-2">
+            <NamePicker
+              options={suggestions.franchises}
+              value={franchise}
+              onChange={(name) => {
+                setFranchise(name);
+                setCharacter("");
+                setProductId("");
+              }}
+              placeholder="장르"
+            />
+            <NamePicker
+              options={suggestions.characters[franchise] ?? []}
+              value={character}
+              onChange={(name) => {
+                setCharacter(name);
+                setProductId("");
+              }}
+              placeholder="캐릭터 (선택)"
+            />
 
-            <div className="mt-3 flex gap-1.5 overflow-x-auto">
-              {GOODS_TYPES.map((t) => (
-                <button
-                  key={t.value}
-                  type="button"
-                  onClick={() => {
-                    setGoodsType(t.value);
-                    setProductId("");
-                  }}
-                  className={`shrink-0 rounded px-3 py-1.5 text-[13px] ${
-                    t.value === goodsType
-                      ? "bg-accent font-bold text-white"
-                      : "bg-chip"
-                  }`}
-                >
-                  {t.label}
-                </button>
-              ))}
+            <div className="flex items-center gap-4 border-b border-line py-3">
+              <span className="w-10 shrink-0 text-sm">종류</span>
+              <div className="flex gap-1.5 overflow-x-auto">
+                {GOODS_TYPES.map((t) => (
+                  <button
+                    key={t.value}
+                    type="button"
+                    onClick={() => {
+                      setGoodsType(t.value);
+                      setProductId("");
+                    }}
+                    className={`shrink-0 rounded px-3 py-1.5 text-[13px] ${
+                      t.value === goodsType ? ON : OFF
+                    }`}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </div>
             </div>
 
             {candidates.length > 0 && (
-              <div className="mt-3 flex flex-col gap-1.5">
-                {candidates.map((p) => (
+              <div className="border-b border-line py-2">
+                {[...candidates, { id: "free", name: "직접 입력" }].map((p) => (
                   <button
                     key={p.id}
                     type="button"
                     onClick={() => setProductId(p.id)}
-                    className={`rounded px-3 py-2 text-left text-sm ${
-                      p.id === productId
-                        ? "bg-accent font-bold text-white"
-                        : "bg-chip"
+                    className={`flex w-full items-center justify-between py-2.5 text-left text-[15px] ${
+                      p.id === productId ? "font-bold" : "text-sub"
                     }`}
                   >
                     {p.name}
+                    {p.id === productId && <span aria-hidden="true">✓</span>}
                   </button>
                 ))}
-                <button
-                  type="button"
-                  onClick={() => setProductId("free")}
-                  className={`rounded px-3 py-2 text-left text-sm ${
-                    productId === "free"
-                      ? "bg-accent font-bold text-white"
-                      : "bg-chip text-sub"
-                  }`}
-                >
-                  직접 입력
-                </button>
               </div>
             )}
 
             {isFree && (
-              <div className="mt-3">
-                <p className={label}>상품 이름</p>
-                <SuggestInput
-                  suggestions={suggestions.titles
-                    .filter(
-                      (t) =>
-                        t.franchise === franchise &&
-                        t.goodsType === goodsType &&
-                        (!character ||
-                          !t.character ||
-                          t.character === character),
-                    )
-                    .map((t) => t.title)}
-                  value={title}
-                  onChange={setTitle}
-                  placeholder=""
-                />
-              </div>
+              <SuggestInput
+                suggestions={suggestions.titles
+                  .filter(
+                    (t) =>
+                      t.franchise === franchise &&
+                      t.goodsType === goodsType &&
+                      (!character || !t.character || t.character === character),
+                  )
+                  .map((t) => t.title)}
+                value={title}
+                onChange={setTitle}
+                placeholder="상품 이름"
+              />
             )}
-          </>
+          </div>
         )}
-      </Card>
 
-      <Card className="flex flex-col gap-2.5">
-        <h2 className="text-[15px] font-bold">상태</h2>
+        <textarea
+          value={memo}
+          onChange={(e) => setMemo(e.target.value)}
+          rows={3}
+          placeholder="설명 (선택)"
+          className="mt-4 w-full rounded bg-chip px-3 py-3 text-sm outline-none placeholder:text-sub"
+        />
+      </section>
+
+      <div className={band} />
+
+      <section className="px-4 pt-5 pb-3">
+        <h2 className={heading}>상태</h2>
         <Choice
           options={packStates(pack)}
           value={packState}
@@ -589,113 +578,112 @@ export function SellForm({
             onChange={setBodyGrade}
           />
         )}
-      </Card>
+      </section>
 
-      <Card>
-        <div className="flex items-center gap-2">
+      <div className={band} />
+
+      <section className="px-4 pt-5 pb-3">
+        <h2 className={heading}>가격</h2>
+        <label className="flex items-center gap-2 border-b border-line">
+          <span className="text-[15px] text-sub">₩</span>
           <input
             inputMode="numeric"
-            value={price}
+            value={price ? Number(price).toLocaleString("ko-KR") : ""}
             onChange={(e) => setPrice(e.target.value.replace(/\D/g, ""))}
             placeholder="가격"
-            className="h-11 w-0 grow rounded border border-line px-3 text-sm"
+            className="h-13 w-0 grow bg-transparent text-[15px] outline-none placeholder:text-sub"
           />
-          <span className="text-sm">원</span>
-          <div className="ml-2 flex h-11 shrink-0 items-center rounded border border-line">
+        </label>
+        <div className="flex items-center justify-between py-3">
+          <span className="text-sm">수량</span>
+          <div className="flex h-10 items-center rounded border border-line">
             <button
               type="button"
               aria-label="수량 줄이기"
               onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-              className="h-full px-3 text-sub"
+              className="h-full w-10 text-sub"
             >
               −
             </button>
-            <span className="w-10 text-center text-sm">{quantity}개</span>
+            <span className="w-12 border-x border-line text-center text-sm leading-10">
+              {quantity}개
+            </span>
             <button
               type="button"
               aria-label="수량 늘리기"
               onClick={() => setQuantity((q) => Math.min(99, q + 1))}
-              className="h-full px-3 text-sub"
+              className="h-full w-10 text-sub"
             >
               +
             </button>
           </div>
         </div>
-        <input
-          value={memo}
-          onChange={(e) => setMemo(e.target.value)}
-          placeholder="메모 (선택)"
-          className={`mt-2 ${input}`}
-        />
-        <div className="mt-3 grid grid-cols-2 gap-1.5">
-          {SHIP_METHODS.map((m) => (
-            <button
+      </section>
+
+      <div className={band} />
+
+      <section className="px-4 pt-5 pb-3">
+        <h2 className={heading}>배송</h2>
+        {/* 체크한 방법만 판매. 택배비는 MY 기본값이 들어 있고 이 매물만 바꿀 수 있다 */}
+        {SHIP_METHODS.map((m) => {
+          const on = shipMethods.includes(m);
+          return (
+            <div
               key={m}
-              type="button"
-              onClick={() =>
-                setShipMethods((prev) =>
-                  prev.includes(m) ? prev.filter((x) => x !== m) : [...prev, m],
-                )
-              }
-              className={`rounded py-2 text-[13px] ${
-                shipMethods.includes(m)
-                  ? "bg-accent font-bold text-white"
-                  : "bg-chip"
-              }`}
+              className="flex items-center gap-3 border-b border-line py-3 last:border-b-0"
             >
-              {SHIP_METHOD_LABEL[m]}{" "}
-              <span className="font-normal opacity-80">
-                {Number(feeInput(m)).toLocaleString("ko-KR")}원
-              </span>
-            </button>
-          ))}
-        </div>
-        {/* 택배비는 MY 기본값. 이 매물만 다르게 받을 때만 펼쳐서 고친다 */}
-        {editingFees ? (
-          <div className="mt-1.5 grid grid-cols-2 gap-1.5">
-            {SHIP_METHODS.filter((m) => shipMethods.includes(m)).map((m) => (
-              <label
-                key={m}
-                className="flex min-w-0 items-center gap-1 rounded border border-line px-2 text-xs"
+              <button
+                type="button"
+                onClick={() =>
+                  setShipMethods((prev) =>
+                    on ? prev.filter((x) => x !== m) : [...prev, m],
+                  )
+                }
+                className="flex grow items-center gap-2.5 text-left text-sm"
               >
-                <span className="shrink-0 text-sub">
+                <span
+                  className={`flex size-5 items-center justify-center rounded-sm border text-[11px] ${
+                    on ? "border-ink bg-ink text-white" : "border-line"
+                  }`}
+                  aria-hidden="true"
+                >
+                  {on && "✓"}
+                </span>
+                <span className={on ? "" : "text-sub"}>
                   {SHIP_METHOD_LABEL[m]}
                 </span>
-                <input
-                  inputMode="numeric"
-                  value={feeInput(m)}
-                  onChange={(e) =>
-                    setShipFees((prev) => ({
-                      ...prev,
-                      [m]: e.target.value.replace(/\D/g, ""),
-                    }))
-                  }
-                  className="h-9 w-0 grow text-right text-sm outline-none"
-                />
-                <span className="text-sub">원</span>
-              </label>
-            ))}
-          </div>
-        ) : (
-          <button
-            type="button"
-            onClick={() => setEditingFees(true)}
-            className="mt-2 text-xs text-sub underline"
-          >
-            이 매물만 택배비 다르게
-          </button>
-        )}
-      </Card>
+              </button>
+              {on && (
+                <label className="flex items-center gap-1 text-sm">
+                  <input
+                    inputMode="numeric"
+                    value={Number(feeInput(m) || 0).toLocaleString("ko-KR")}
+                    onChange={(e) =>
+                      setShipFees((prev) => ({
+                        ...prev,
+                        [m]: e.target.value.replace(/\D/g, ""),
+                      }))
+                    }
+                    aria-label={`${SHIP_METHOD_LABEL[m]} 택배비`}
+                    className="w-16 text-right outline-none"
+                  />
+                  원
+                </label>
+              )}
+            </div>
+          );
+        })}
+      </section>
 
-      <div className="sticky bottom-0 mt-2 border-t border-line bg-card px-4 py-3">
+      <div className="sticky bottom-0 bg-card px-4 pt-2 pb-3">
         {error && (
           <p className="mb-2 text-center text-xs text-point">{error}</p>
         )}
         <button
           disabled={!canSubmit || busy}
-          className="h-12 w-full rounded bg-accent font-bold text-white disabled:opacity-40"
+          className="h-12 w-full rounded bg-accent font-bold text-white disabled:bg-line disabled:text-sub"
         >
-          {busy ? "사진 올리는 중…" : initial ? "수정하기" : "등록하기"}
+          {busy ? "사진 올리는 중…" : initial ? "수정 완료" : "등록 완료"}
         </button>
       </div>
     </form>

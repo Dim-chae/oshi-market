@@ -24,8 +24,11 @@ export function NamePicker({
 
   if (value) {
     return (
-      <div className="flex h-11 items-center justify-between rounded border border-accent bg-accent-soft px-3 text-sm">
-        <b>{value}</b>
+      <div className="flex h-13 items-center gap-3 border-b border-line text-[15px]">
+        <span className="w-10 shrink-0 text-sm text-sub">
+          {placeholder.replace(" (선택)", "")}
+        </span>
+        <span className="grow">{value}</span>
         <button
           type="button"
           onClick={() => {
@@ -57,7 +60,7 @@ export function NamePicker({
         onFocus={() => setOpen(true)}
         onBlur={() => setTimeout(() => setOpen(false), 150)}
         placeholder={placeholder}
-        className="h-11 w-full rounded border border-line bg-card px-3 text-sm"
+        className="h-13 w-full border-b border-line bg-transparent text-[15px] outline-none placeholder:text-sub focus:border-ink"
       />
       {open && q && (
         <ul className="absolute z-20 mt-1 max-h-60 w-full overflow-y-auto rounded border border-line bg-card py-1 shadow-lg">
@@ -126,7 +129,7 @@ export function SuggestInput({
         onFocus={() => setOpen(true)}
         onBlur={() => setTimeout(() => setOpen(false), 150)}
         placeholder={placeholder}
-        className="h-11 w-full rounded border border-line bg-card px-3 text-sm"
+        className="h-13 w-full border-b border-line bg-transparent text-[15px] outline-none placeholder:text-sub focus:border-ink"
       />
       {open && matches.length > 0 && (
         <ul className="absolute z-20 mt-1 w-full rounded border border-line bg-card py-1 shadow-lg">
