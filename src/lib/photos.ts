@@ -11,12 +11,19 @@ async function shrink(file: File): Promise<Blob> {
   canvas.height = Math.round(bitmap.height * scale);
   canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
   return new Promise((resolve, reject) =>
-    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("toBlob failed"))), "image/jpeg", 0.85),
+    canvas.toBlob(
+      (blob) => (blob ? resolve(blob) : reject(new Error("toBlob failed"))),
+      "image/jpeg",
+      0.85,
+    ),
   );
 }
 
 // 사진들을 올리고 공개 URL을 순서대로 돌려준다
-export async function uploadListingPhotos(userId: string, files: File[]): Promise<string[]> {
+export async function uploadListingPhotos(
+  userId: string,
+  files: File[],
+): Promise<string[]> {
   return Promise.all(
     files.map(async (file) => {
       const path = `${userId}/${crypto.randomUUID()}.jpg`;
@@ -24,7 +31,8 @@ export async function uploadListingPhotos(userId: string, files: File[]): Promis
         .from("listing-photos")
         .upload(path, await shrink(file), { contentType: "image/jpeg" });
       if (error) throw error;
-      return supabase.storage.from("listing-photos").getPublicUrl(path).data.publicUrl;
+      return supabase.storage.from("listing-photos").getPublicUrl(path).data
+        .publicUrl;
     }),
   );
 }

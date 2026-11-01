@@ -23,53 +23,59 @@ export default async function ProductPage({
   return (
     <>
       <TopBar title="상품" backHref="/search" />
-      <div className="flex items-center gap-4 bg-card px-4 py-5">
-        <Thumb
-          src={listings.find((x) => x.listing.photos.length)?.listing.photos[0]}
-          type={product.type}
-          className="size-24 shrink-0 rounded"
-        />
-        <div className="flex flex-col gap-1">
-          <span className="text-xs text-sub">
-            {[product.character, GOODS_TYPE_LABEL[product.type]]
-              .filter(Boolean)
-              .join(" · ")}
-          </span>
-          <span className="font-bold text-lg">{product.name}</span>
+      <div className="md:grid md:grid-cols-[320px_1fr] md:gap-10 md:pt-6">
+        <div className="flex items-center gap-4 bg-card px-4 py-5 md:flex-col md:items-start md:p-0">
+          <Thumb
+            src={
+              listings.find((x) => x.listing.photos.length)?.listing.photos[0]
+            }
+            type={product.type}
+            className="size-24 shrink-0 rounded md:size-80"
+          />
+          <div className="flex flex-col gap-1">
+            <span className="text-xs text-sub">
+              {[product.character, GOODS_TYPE_LABEL[product.type]]
+                .filter(Boolean)
+                .join(" · ")}
+            </span>
+            <span className="font-bold text-lg">{product.name}</span>
+          </div>
         </div>
-      </div>
 
-      <Card>
-        <div className="mb-3 flex items-baseline gap-2">
-          <h2 className="font-bold text-[15px]">매물 {listings.length}</h2>
-          <span className="text-xs text-sub">싼 순</span>
-        </div>
-        {listings.length === 0 && (
-          <p className="py-6 text-center text-sm text-sub">
-            판매 중인 매물 없음
-          </p>
-        )}
-        <div className="flex flex-col gap-2">
-          {listings.map(({ listing: l, seller }) => (
-            <Link
-              key={l.id}
-              href={`/listings/${l.id}`}
-              className="flex items-center gap-2.5 rounded border border-line p-3"
-            >
-              <Thumb
-                src={l.photos[0]}
-                type={product.type}
-                className="size-12 shrink-0 rounded"
-              />
-              <div className="flex grow flex-col gap-1">
-                <GradeChips listing={l} />
-                <span className="text-[13px] text-sub">{seller.nickname}</span>
-              </div>
-              <span className="text-[15px] font-bold">{won(l.price)}</span>
-            </Link>
-          ))}
-        </div>
-      </Card>
+        <Card className="md:pt-0">
+          <div className="mb-3 flex items-baseline gap-2">
+            <h2 className="font-bold text-[15px]">매물 {listings.length}</h2>
+            <span className="text-xs text-sub">싼 순</span>
+          </div>
+          {listings.length === 0 && (
+            <p className="py-6 text-center text-sm text-sub">
+              판매 중인 매물 없음
+            </p>
+          )}
+          <div className="flex flex-col gap-2">
+            {listings.map(({ listing: l, seller }) => (
+              <Link
+                key={l.id}
+                href={`/listings/${l.id}`}
+                className="flex items-center gap-2.5 rounded border border-line p-3"
+              >
+                <Thumb
+                  src={l.photos[0]}
+                  type={product.type}
+                  className="size-12 shrink-0 rounded"
+                />
+                <div className="flex grow flex-col gap-1">
+                  <GradeChips listing={l} />
+                  <span className="text-[13px] text-sub">
+                    {seller.nickname}
+                  </span>
+                </div>
+                <span className="text-[15px] font-bold">{won(l.price)}</span>
+              </Link>
+            ))}
+          </div>
+        </Card>
+      </div>
     </>
   );
 }

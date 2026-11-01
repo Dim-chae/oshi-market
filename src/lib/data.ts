@@ -106,7 +106,9 @@ function check<T>({
 }
 
 export async function getFranchises(): Promise<Franchise[]> {
-  return check(await supabase.from("franchises").select("id, name, aliases").order("name"));
+  return check(
+    await supabase.from("franchises").select("id, name, aliases").order("name"),
+  );
 }
 
 export async function getAllProducts(): Promise<Product[]> {

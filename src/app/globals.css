@@ -26,3 +26,10 @@ body {
   color: var(--color-ink);
   letter-spacing: -0.01em;
 }
+
+/* 넓은 화면은 회색 바탕 없이 흰 페이지 */
+@media (min-width: 768px) {
+  body {
+    background: var(--color-card);
+  }
+}

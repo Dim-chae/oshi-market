@@ -2,7 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { getCartLines } from "@/lib/data";
-import { summarizeCart, type CartLine, type CartSummary, type PaymentMethod } from "@/lib/pricing";
+import {
+  summarizeCart,
+  type CartLine,
+  type CartSummary,
+  type PaymentMethod,
+} from "@/lib/pricing";
 import { useCart } from "./CartProvider";
 
 export function useCartSummary({ payment }: { payment?: PaymentMethod } = {}): {

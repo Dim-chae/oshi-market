@@ -5,7 +5,8 @@ export type Franchise = {
   aliases?: string[];
 };
 
-export type GoodsType = "plush" | "mascot" | "figure" | "acrylic" | "badge" | "etc";
+export type GoodsType =
+  "plush" | "mascot" | "figure" | "acrylic" | "badge" | "etc";
 
 export const GOODS_TYPE_LABEL: Record<GoodsType, string> = {
   plush: "인형",
@@ -38,12 +39,19 @@ export const PACKAGE_LABEL: Record<GoodsType, string> = {
 
 export type ShipMethod = "normal" | "half";
 export const SHIP_METHODS: ShipMethod[] = ["normal", "half"];
-export const SHIP_METHOD_LABEL: Record<ShipMethod, string> = { normal: "일반택배", half: "반값택배" };
+export const SHIP_METHOD_LABEL: Record<ShipMethod, string> = {
+  normal: "일반택배",
+  half: "반값택배",
+};
 
 // 반값택배는 같은 편의점끼리만 주고받는다 (GS25 반값택배, CU 알뜰택배, 세븐 착한택배)
 export type StoreChain = "gs" | "cu" | "seven";
 export const STORE_CHAINS: StoreChain[] = ["gs", "cu", "seven"];
-export const STORE_LABEL: Record<StoreChain, string> = { gs: "GS25", cu: "CU", seven: "세븐일레븐" };
+export const STORE_LABEL: Record<StoreChain, string> = {
+  gs: "GS25",
+  cu: "CU",
+  seven: "세븐일레븐",
+};
 
 export const shipFeeOf = (
   listing: Pick<Listing, "shipFees">,
@@ -104,7 +112,8 @@ export type ProductSummary = {
   photo?: string;
 };
 
-export type OrderStatus = "paid" | "accepted" | "shipped" | "completed" | "declined" | "cancelled";
+export type OrderStatus =
+  "paid" | "accepted" | "shipped" | "completed" | "declined" | "cancelled";
 
 export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
   paid: "판매자 수락 대기",

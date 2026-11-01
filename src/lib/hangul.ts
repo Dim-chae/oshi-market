@@ -11,7 +11,9 @@ function initialOf(ch: string) {
 
 // 입력 한 글자가 후보 한 글자에 맞는지. 초성만 친 글자(ㅇ)는 초성으로 비교
 function charMatches(input: string, target: string) {
-  return CHOSEONG.includes(input) ? initialOf(target) === input : input === target;
+  return CHOSEONG.includes(input)
+    ? initialOf(target) === input
+    : input === target;
 }
 
 const normalize = (s: string) => s.toLowerCase().replace(/\s+/g, "");

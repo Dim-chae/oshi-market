@@ -19,7 +19,7 @@ export function ListingActions({
 
   if (user && user.id === sellerUserId) {
     return (
-      <div className="sticky bottom-0 mt-auto flex items-center gap-3 border-t border-line bg-card p-4">
+      <div className="sticky bottom-0 mt-auto flex items-center gap-3 border-t border-line bg-card p-4 md:static md:mt-4 md:px-0">
         <span className="grow text-sm text-sub">내 매물</span>
         <Link
           href={`/listings/${listingId}/edit`}
@@ -32,7 +32,7 @@ export function ListingActions({
   }
 
   return (
-    <div className="sticky bottom-0 mt-auto flex gap-2 border-t border-line bg-card p-4">
+    <div className="sticky bottom-0 mt-auto flex gap-2 border-t border-line bg-card p-4 md:static md:mt-4 md:px-0">
       {inCart ? (
         <Link
           href="/cart"

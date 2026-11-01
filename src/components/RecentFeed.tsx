@@ -25,7 +25,7 @@ export function RecentFeed({
     .filter(
       (s) => all || interests.includes(nameOf.get(s.product.franchiseId) ?? ""),
     )
-    .slice(0, 6);
+    .slice(0, 12);
   const listings = free
     .filter(
       (l) =>
@@ -43,11 +43,11 @@ export function RecentFeed({
   return (
     <>
       <div className="grid grid-cols-3 gap-2.5 md:grid-cols-6 md:gap-4">
-        {products.map(({ product, minPrice, photo }) => (
+        {products.map(({ product, minPrice, photo }, i) => (
           <Link
             key={product.id}
             href={`/products/${product.id}`}
-            className="flex flex-col gap-1.5"
+            className={`flex-col gap-1.5 ${i < 6 ? "flex" : "hidden md:flex"}`}
           >
             <Thumb
               src={photo}
