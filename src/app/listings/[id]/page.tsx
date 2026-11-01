@@ -62,6 +62,12 @@ export default async function ListingPage({
             <span className="text-[22px] font-bold">{won(listing.price)}</span>
             <GradeChips listing={listing} />
             <dl className="mt-2 flex flex-col gap-1.5 border-t border-line pt-3 text-[13px]">
+              {listing.quantity > 1 && (
+                <div className="flex gap-3">
+                  <dt className="w-16 shrink-0 text-sub">수량</dt>
+                  <dd>{listing.quantity}개</dd>
+                </div>
+              )}
               {listing.shipMethods.map((m) => (
                 <div key={m} className="flex gap-3">
                   <dt className="w-16 shrink-0 text-sub">

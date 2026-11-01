@@ -76,6 +76,8 @@ export type Listing = {
   boxGrade: BoxGrade;
   sealed: boolean;
   memo?: string;
+  // 남은 수량 (같은 매물 여러 개)
+  quantity: number;
   // reserved: 주문 들어가서 거래 중
   status: "active" | "reserved" | "sold" | "hidden";
   photos: string[];

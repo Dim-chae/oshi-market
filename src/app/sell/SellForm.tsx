@@ -210,6 +210,7 @@ export function SellForm({
   const sealed = packState === "sealed";
   const boxGrade: BoxGrade = packState === "none" ? "none" : packGrade;
   const [price, setPrice] = useState(initial ? String(initial.price) : "");
+  const [quantity, setQuantity] = useState(initial?.quantity ?? 1);
   const [memo, setMemo] = useState(initial?.memo ?? "");
   // 이미 올라간 사진은 file 없이 preview(URL)만
   const [photos, setPhotos] = useState<{ file?: File; preview: string }[]>(
@@ -302,6 +303,7 @@ export function SellForm({
       sealed,
       memo: memo.trim() || null,
       photos: photoUrls,
+      quantity,
       ship_methods: shipMethods,
       ship_fees: Object.fromEntries(
         SHIP_METHODS.flatMap((m) =>
@@ -599,6 +601,25 @@ export function SellForm({
             className="h-11 w-0 grow rounded border border-line px-3 text-sm"
           />
           <span className="text-sm">원</span>
+          <div className="ml-2 flex h-11 shrink-0 items-center rounded border border-line">
+            <button
+              type="button"
+              aria-label="수량 줄이기"
+              onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+              className="h-full px-3 text-sub"
+            >
+              −
+            </button>
+            <span className="w-10 text-center text-sm">{quantity}개</span>
+            <button
+              type="button"
+              aria-label="수량 늘리기"
+              onClick={() => setQuantity((q) => Math.min(99, q + 1))}
+              className="h-full px-3 text-sub"
+            >
+              +
+            </button>
+          </div>
         </div>
         <input
           value={memo}

@@ -30,6 +30,7 @@ type MyListing = {
   title: string | null;
   price: number;
   status: Listing["status"];
+  quantity: number;
   photos: string[];
   goods_type: GoodsType;
   products: { name: string } | null;
@@ -94,7 +95,9 @@ export function MyPage() {
       });
       const { data: rows } = await supabase
         .from("listings")
-        .select("id, title, price, status, photos, goods_type, products(name)")
+        .select(
+          "id, title, price, status, quantity, photos, goods_type, products(name)",
+        )
         .eq("seller_id", s.id)
         .order("created_at", { ascending: false })
         .returns<MyListing[]>();
@@ -356,7 +359,9 @@ export function MyPage() {
                   )}
                 </span>
                 <span className="text-xs text-sub">
-                  {won(l.price)} · {STATUS_LABEL[l.status]}
+                  {won(l.price)}
+                  {l.quantity > 1 && ` · ${l.quantity}개`} ·{" "}
+                  {STATUS_LABEL[l.status]}
                 </span>
               </div>
             </Link>

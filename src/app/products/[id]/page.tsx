@@ -23,14 +23,14 @@ export default async function ProductPage({
   return (
     <>
       <TopBar title="상품" backHref="/search" />
-      <div className="md:grid md:grid-cols-[320px_1fr] md:gap-10 md:pt-6">
+      <div className="md:grid md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-10 md:pt-6">
         <div className="flex items-center gap-4 bg-card px-4 py-5 md:flex-col md:items-start md:p-0">
           <Thumb
             src={
               listings.find((x) => x.listing.photos.length)?.listing.photos[0]
             }
             type={product.type}
-            className="size-24 shrink-0 rounded md:size-80"
+            className="size-24 shrink-0 rounded md:aspect-square md:h-auto md:w-full"
           />
           <div className="flex flex-col gap-1">
             <span className="text-xs text-sub">
@@ -64,10 +64,11 @@ export default async function ProductPage({
                   type={product.type}
                   className="size-12 shrink-0 rounded"
                 />
-                <div className="flex grow flex-col gap-1">
+                <div className="flex min-w-0 grow flex-col gap-1">
                   <GradeChips listing={l} />
                   <span className="text-[13px] text-sub">
                     {seller.nickname}
+                    {l.quantity > 1 && ` · ${l.quantity}개`}
                   </span>
                 </div>
                 <span className="text-[15px] font-bold">{won(l.price)}</span>

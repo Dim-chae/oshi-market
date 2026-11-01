@@ -25,7 +25,14 @@ export function ListingRow({ listing }: { listing: Listing }) {
           )}
           {listing.title}
         </span>
-        <span className="text-[15px] font-bold">{won(listing.price)}</span>
+        <span className="text-[15px] font-bold">
+          {won(listing.price)}
+          {listing.quantity > 1 && (
+            <span className="ml-1.5 text-xs font-normal text-sub">
+              {listing.quantity}개
+            </span>
+          )}
+        </span>
         <GradeChips listing={listing} />
       </div>
     </Link>

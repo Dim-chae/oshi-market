@@ -38,6 +38,7 @@ type ListingRow = {
   body_grade: Listing["bodyGrade"];
   box_grade: Listing["boxGrade"];
   sealed: boolean;
+  quantity: number;
   memo: string | null;
   status: Listing["status"];
   photos: string[] | null;
@@ -83,6 +84,7 @@ const toListing = (r: ListingRow): Listing => ({
   bodyGrade: r.body_grade,
   boxGrade: r.box_grade,
   sealed: r.sealed,
+  quantity: r.quantity ?? 1,
   memo: r.memo ?? undefined,
   status: r.status,
   photos: r.photos ?? [],
