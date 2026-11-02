@@ -46,7 +46,7 @@ test('network and provider errors never expose credentials or external response 
  await assert.rejects(setupPaymentDatabase(env,'apply',async()=>{throw Error(env.SUPABASE_ACCESS_TOKEN);}),error=>!error.message.includes(env.SUPABASE_ACCESS_TOKEN));
  await assert.rejects(checkPaymentCredentials(env,async()=>new Response(JSON.stringify({code:env.TOSS_SECRET_KEY}),{status:401})),error=>!error.message.includes(env.TOSS_SECRET_KEY));
 });
-test('a rejected Toss probe still checks Supabase and only reports allowlisted provider codes',async()=>{
+test('a rejected Toss probe still checks Supabase and only reports public error identifiers',async()=>{
  let calls=0;
  await assert.rejects(checkPaymentCredentials(env,async()=>{
   calls++;

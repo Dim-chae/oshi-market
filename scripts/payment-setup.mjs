@@ -89,9 +89,9 @@ export async function checkPaymentCredentials(env,request=fetch) {
  }catch{tossError='Toss test credential check failed (network)';}
  if(response){
   const payload=await response.json().catch(()=>null);
-  const knownCodes=['FORBIDDEN_REQUEST','FORBIDDEN_API','FORBIDDEN_CONSECUTIVE_REQUEST','INCORRECT_BASIC_AUTH_FORMAT','UNAUTHORIZED_KEY','NOT_SUPPORTED_API_FOR_TEST_KEY','INVALID_API_KEY','NOT_FOUND'];
   if(response.status!==404 || payload?.code!=='NOT_FOUND_PAYMENT'){
-   const code=knownCodes.includes(payload?.code)?`; ${payload.code}`:'';
+   const publicCode=typeof payload?.code==='string' && /^[A-Z][A-Z0-9_]{2,59}$/.test(payload.code)?payload.code:'unrecognized_response';
+   const code=`; ${publicCode}`;
    tossError=`Toss test credential check failed (HTTP ${response.status}${code})`;
   }
  }
