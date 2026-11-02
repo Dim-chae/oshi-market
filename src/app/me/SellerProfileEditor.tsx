@@ -82,15 +82,15 @@ export function SellerProfileEditor({ userId, onSaved }: { userId: string; onSav
   }
 
   return (
-    <section aria-label="프로필 설정" className="flex grow flex-col bg-card">
+    <section aria-label="프로필 설정" className="mx-auto flex w-full max-w-xl grow flex-col bg-card">
       <header className="flex min-h-14 items-center justify-between border-b border-line px-4 md:px-0">
         <h1 className="text-base font-bold">프로필 설정</h1>
         <Link href={profile ? `/sellers/${profile.id}` : "/me"} className="inline-flex min-h-11 items-center text-sm underline underline-offset-4">{profile ? "판매자 페이지" : "MY"}</Link>
       </header>
       {loadError ? <div className="px-4 py-6 md:px-0"><p role="alert" className="text-sm text-point">프로필 조회 실패</p><button onClick={() => { setLoadError(false); setAttempt((n) => n + 1); }} className="mt-3 min-h-11 rounded border border-line px-4 text-sm">다시 조회</button></div> : !profile ? <p role="status" className="p-4 text-sm">프로필 불러오는 중…</p> : (
-        <form onSubmit={save} className="w-full max-w-xl px-4 py-6 md:px-0">
+        <form onSubmit={save} className="w-full px-4 py-6 md:px-0">
           <fieldset disabled={!!busy} className="flex min-w-0 flex-col gap-6 disabled:opacity-70">
-            <div className="flex items-center gap-4">
+            <div className="flex items-center justify-center gap-4 py-2">
               {profile.avatar_url ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={profile.avatar_url} alt="프로필 사진" className="size-20 shrink-0 rounded-full object-cover" />

@@ -43,6 +43,16 @@ test('profile editor saves only profile fields, keeps failed draft, and persists
  await expect(page.getByRole('status')).toHaveText('저장 완료');await page.reload();
  await expect(page.getByLabel('닉네임',{exact:true})).toHaveValue('수정 판매자');
  await expect(page.getByRole('list',{name:'선택한 프로필 장르'})).toContainText('직접 입력');
+ const region=page.getByRole('region',{name:'프로필 설정',exact:true});
+ const frame=await region.boundingBox(),form=await region.locator('form').boundingBox(),heading=await region.getByRole('heading').boundingBox(),nickname=await page.getByLabel('닉네임',{exact:true}).boundingBox();
+ expect(frame).not.toBeNull();expect(form).not.toBeNull();expect(heading).not.toBeNull();expect(nickname).not.toBeNull();
+ expect(Math.abs(frame!.x+frame!.width/2-page.viewportSize()!.width/2)).toBeLessThan(1);
+ expect(frame!.width).toBeLessThanOrEqual(576);expect(form!.width).toBe(frame!.width);
+ expect(Math.abs(heading!.x-nickname!.x)).toBeLessThan(1);
+ const photoCenter=await region.locator('fieldset > div').first().evaluate(el=>{
+  const first=el.children[0].getBoundingClientRect(),last=el.children[1].getBoundingClientRect();return (first.left+last.right)/2;
+ });
+ expect(Math.abs(photoCenter-(frame!.x+frame!.width/2))).toBeLessThan(1);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  await page.screenshot({path:info.outputPath('seller-profile-editor.png'),fullPage:true});
 });
