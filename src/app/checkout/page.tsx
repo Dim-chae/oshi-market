@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { ShippingAddress } from "@/components/ShippingAddress";
+import { nameError, phoneError, addressError, pickupError, normalizePhone, shippingRpcError } from "@/lib/shipping-validation";
 import { Card } from "@/components/Card";
 import { useCart } from "@/components/CartProvider";
 import { PriceRow } from "@/components/PriceRow";
@@ -46,6 +48,7 @@ export default function CheckoutPage() {
     phone: "",
     address: "",
   });
+  const [checked, setChecked] = useState({ name: false, phone: false, address: false, pickup: false });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const user = useAuth();
@@ -71,39 +74,50 @@ export default function CheckoutPage() {
     pickup[g.seller.id] ?? saved.stores[chainOf(g)] ?? "";
   const needsAddress = cart.groups.some((g) => g.shipMethod === "normal");
 
+  const errors = { name: nameError(recipient.name), phone: phoneError(recipient.phone) };
+  const pickupInvalid = cart.groups.some((g) => g.shipMethod === "half" &&
+    (!chainOf(g) || pickupError(storeOf(g))));
+
   return (
     <>
       <TopBar title="주문하기" backHref="/cart" />
       <Card>
         <h2 className="mb-3 font-bold text-[15px]">받는 곳</h2>
         <div className="flex flex-col gap-2">
+          <label htmlFor="recipient-name" className="text-sm">받는 사람</label>
           <input
+            id="recipient-name" autoComplete="shipping name" maxLength={50}
+            aria-invalid={checked.name && !!errors.name}
+            aria-describedby={checked.name && errors.name ? "name-error" : undefined}
+            onBlur={() => setChecked((c) => ({ ...c, name: true }))}
             value={recipient.name}
             onChange={(e) =>
               setRecipient({ ...recipient, name: e.target.value })
             }
             placeholder="받는 사람"
-            className="h-11 rounded border border-line px-3 text-sm"
+            className="h-11 rounded border border-line px-3 text-base"
           />
+          {checked.name && errors.name && <p id="name-error" role="alert" className="text-xs text-point">{errors.name}</p>}
+          <label htmlFor="recipient-phone" className="text-sm">연락처</label>
           <input
+            id="recipient-phone" autoComplete="shipping tel" type="tel" maxLength={20}
+            aria-invalid={checked.phone && !!errors.phone}
+            aria-describedby={checked.phone && errors.phone ? "phone-error" : undefined}
+            onBlur={() => setChecked((c) => ({ ...c, phone: true }))}
             value={recipient.phone}
             onChange={(e) =>
               setRecipient({ ...recipient, phone: e.target.value })
             }
             placeholder="연락처"
             inputMode="tel"
-            className="h-11 rounded border border-line px-3 text-sm"
+            className="h-11 rounded border border-line px-3 text-base"
           />
-          {needsAddress && (
-            <input
-              value={recipient.address}
-              onChange={(e) =>
-                setRecipient({ ...recipient, address: e.target.value })
-              }
-              placeholder="주소"
-              className="h-11 rounded border border-line px-3 text-sm"
-            />
-          )}
+          {checked.phone && errors.phone && <p id="phone-error" role="alert" className="text-xs text-point">{errors.phone}</p>}
+          <div hidden={!needsAddress}>
+            <ShippingAddress showError={checked.address}
+              onChange={(address) => setRecipient((r) => ({ ...r, address }))} />
+          </div>
+
         </div>
       </Card>
 
@@ -136,14 +150,19 @@ export default function CheckoutPage() {
                     </button>
                   ))}
                 </div>
-                <input
+                <label htmlFor={`pickup-${g.seller.id}`} className="text-sm">받을 점포</label>
+                <input id={`pickup-${g.seller.id}`} maxLength={100}
+                  aria-invalid={checked.pickup && !!pickupError(storeOf(g))}
+                  aria-describedby={checked.pickup && pickupError(storeOf(g)) ? `pickup-error-${g.seller.id}` : undefined}
+                  onBlur={() => setChecked((c) => ({ ...c, pickup: true }))}
                   value={storeOf(g)}
                   onChange={(e) =>
                     setPickup({ ...pickup, [g.seller.id]: e.target.value })
                   }
                   placeholder={`받을 ${STORE_LABEL[chainOf(g)]} 점포`}
-                  className="h-11 w-full rounded border border-line px-3 text-sm"
+                  className="h-11 w-full rounded border border-line px-3 text-base"
                 />
+                {checked.pickup && pickupError(storeOf(g)) && <p id={`pickup-error-${g.seller.id}`} role="alert" className="text-xs text-point">{pickupError(storeOf(g))}</p>}
               </div>
             )
           }
@@ -186,7 +205,7 @@ export default function CheckoutPage() {
 
       <div className="sticky bottom-0 mt-auto border-t border-line bg-card p-4">
         {error && (
-          <p className="mb-2 text-center text-xs text-point">{error}</p>
+          <p role="alert" className="mb-2 text-center text-xs text-point">{error}</p>
         )}
         {user === null ? (
           <Link
@@ -197,60 +216,68 @@ export default function CheckoutPage() {
           </Link>
         ) : (
           <button
-            disabled={
-              busy ||
-              loading ||
-              cart.groups.length === 0 ||
-              !recipient.name.trim() ||
-              !recipient.phone.trim() ||
-              (needsAddress && !recipient.address.trim()) ||
-              cart.groups.some(
-                (g) => g.shipMethod !== "normal" && !storeOf(g).trim(),
-              )
-            }
+            disabled={busy || loading || !user || cart.groups.length === 0}
             onClick={async () => {
+              setChecked({ name: true, phone: true, address: true, pickup: true });
+              if (errors.name || errors.phone || (needsAddress && addressError(recipient.address)) || pickupInvalid) {
+                setError("배송정보 확인 필요");
+                requestAnimationFrame(() => {
+                  Array.from(document.querySelectorAll<HTMLElement>('[aria-invalid="true"]'))
+                    .find((field) => field.getClientRects().length > 0)?.focus();
+                });
+                return;
+              }
               setBusy(true);
               setError("");
-              // 판매자마다 주문 하나
-              for (const g of cart.groups) {
-                const { error } = await supabase.rpc("place_order", {
-                  p_seller_id: g.seller.id,
-                  p_listing_ids: g.lines.map((l) => l.listing.id),
-                  p_ship_method: g.shipMethod,
-                  p_payment_method: payment,
-                  p_name: recipient.name.trim(),
-                  p_phone: recipient.phone.trim(),
-                  p_address:
-                    g.shipMethod === "normal" ? recipient.address.trim() : "",
-                  p_pickup_chain: g.shipMethod === "half" ? chainOf(g) : null,
-                  p_pickup_store:
-                    g.shipMethod === "half" ? storeOf(g).trim() : null,
-                });
-                if (error) {
-                  setBusy(false);
-                  setError(
-                    error.message.includes("own")
-                      ? `${g.seller.nickname}: 내 매물은 구매할 수 없습니다`
-                      : `${g.seller.nickname}: 판매가 끝난 매물이 있습니다`,
-                  );
-                  return;
+              let submitted = false;
+              try {
+                // 판매자마다 주문 하나
+                for (const g of cart.groups) {
+                  const { error } = await supabase.rpc("place_order", {
+                    p_seller_id: g.seller.id,
+                    p_listing_ids: g.lines.map((l) => l.listing.id),
+                    p_ship_method: g.shipMethod,
+                    p_payment_method: payment,
+                    p_name: recipient.name.trim(),
+                    p_phone: normalizePhone(recipient.phone.trim()),
+                    p_address:
+                      g.shipMethod === "normal" ? recipient.address.trim() : "",
+                    p_pickup_chain: g.shipMethod === "half" ? chainOf(g) : null,
+                    p_pickup_store:
+                      g.shipMethod === "half" ? storeOf(g).trim() : null,
+                  });
+                  if (error) {
+                    setError(
+                      shippingRpcError(error.message) || (error.message.includes("own")
+                        ? `${g.seller.nickname}: 내 매물은 구매할 수 없습니다`
+                        : error.message.includes("listing")
+                          ? `${g.seller.nickname}: 판매가 끝난 매물이 있습니다`
+                          : "주문 실패 · 다시 시도"),
+                    );
+                    return;
+                  }
                 }
+                const half = cart.groups.find((g) => g.shipMethod === "half");
+                if (half) {
+                  try {
+                    const next = {
+                      chain: chainOf(half),
+                      stores: {
+                        ...saved.stores,
+                        [chainOf(half)]: storeOf(half).trim(),
+                      },
+                    };
+                    localStorage.setItem(PICKUP_KEY, JSON.stringify(next));
+                  } catch {}
+                }
+                clear();
+                router.push("/checkout/done");
+                submitted = true;
+              } catch {
+                setError("주문 연결 실패 · 다시 시도");
+              } finally {
+                if (!submitted) setBusy(false);
               }
-              const half = cart.groups.find((g) => g.shipMethod === "half");
-              if (half) {
-                try {
-                  const next = {
-                    chain: chainOf(half),
-                    stores: {
-                      ...saved.stores,
-                      [chainOf(half)]: storeOf(half).trim(),
-                    },
-                  };
-                  localStorage.setItem(PICKUP_KEY, JSON.stringify(next));
-                } catch {}
-              }
-              clear();
-              router.push("/checkout/done");
             }}
             className="h-12 w-full rounded bg-accent font-bold text-white hover:bg-accent-dark disabled:opacity-40"
           >

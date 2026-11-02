@@ -1,5 +1,7 @@
 "use client";
 
+import { ShippingAddress } from "@/components/ShippingAddress";
+import { addressError, shippingRpcError } from "@/lib/shipping-validation";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
 
 import { useCallback, useEffect, useState } from "react";
@@ -62,7 +64,7 @@ export function OrderDetail({ id }: { id: string }) {
   async function run(fn: string, args: Record<string, unknown>) {
     setError("");
     const { error } = await supabase.rpc(fn, { p_order_id: id, ...args });
-    if (error) setError("처리 실패");
+    if (error) setError(shippingRpcError(error.message) || "처리 실패");
     setConfirming(null);
     load();
   }
@@ -109,11 +111,13 @@ export function OrderDetail({ id }: { id: string }) {
     },
     changeOk: {
       title: `일반택배로 변경할까요? (+${won(order.ship_change_fee ?? 0)})`,
-      run: () =>
-        run("answer_ship_change", {
+      run: () => {
+        if (addressError(address)) { setError(addressError(address)); setConfirming(null); return; }
+        return run("answer_ship_change", {
           p_accept: true,
           p_address: address.trim(),
-        }),
+        });
+      },
     },
     changeNo: {
       title: "주문을 취소할까요?",
@@ -166,15 +170,10 @@ export function OrderDetail({ id }: { id: string }) {
       {!isSeller && changing && (
         <Card>
           <p className="mb-3 text-sm">차액 {won(order.ship_change_fee ?? 0)}</p>
-          <input
-            value={address}
-            onChange={(e) => setAddress(e.target.value)}
-            placeholder="받을 주소"
-            className="mb-2 h-11 w-full rounded border border-line px-3 text-sm"
-          />
-          <div className="flex gap-2">
+          <ShippingAddress onChange={setAddress} showError={!!address} />
+          <div className="mt-3 flex gap-2">
             <button
-              disabled={!address.trim()}
+              disabled={!!addressError(address)}
               onClick={() => setConfirming("changeOk")}
               className="h-12 flex-1 rounded bg-accent font-bold text-white disabled:opacity-40"
             >
@@ -390,7 +389,7 @@ export function OrderDetail({ id }: { id: string }) {
         </Card>
       )}
 
-      {error && <p className="mt-3 text-center text-xs text-point">{error}</p>}
+      {error && <p role="alert" className="mt-3 text-center text-xs text-point">{error}</p>}
 
       {confirming && (
         <div
