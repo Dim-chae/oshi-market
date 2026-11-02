@@ -158,6 +158,7 @@ export function SellForm({
   franchises,
   suggestions,
   initial,
+  catalogProduct,
 }: {
   products: Product[];
   franchises: Franchise[];
@@ -168,6 +169,7 @@ export function SellForm({
   };
   // 있으면 수정 모드
   initial?: Listing;
+  catalogProduct?: Product;
 }) {
   const user = useAuth();
   const router = useRouter();
@@ -178,14 +180,14 @@ export function SellForm({
   const [setCharacters, setSetCharacters] = useState<string[]>(
     initial?.setCharacters ?? [],
   );
-  const [franchise, setFranchise] = useState(initial?.franchiseName ?? "");
-  const [character, setCharacter] = useState(initial?.character ?? "");
+  const [franchise, setFranchise] = useState(initial?.franchiseName ?? franchises.find(f=>f.id===catalogProduct?.franchiseId)?.name ?? "");
+  const [character, setCharacter] = useState(initial?.character ?? catalogProduct?.character ?? "");
   const [goodsType, setGoodsType] = useState<GoodsType>(
-    initial?.goodsType ?? "plush",
+    initial?.goodsType ?? catalogProduct?.type ?? "plush",
   );
   // "" = 아직 안 고름, "free" = 목록에 없어서 제목 직접 입력
   const [productId, setProductId] = useState(
-    initial ? (initial.productId ?? "free") : "",
+    initial ? (initial.productId ?? "free") : (catalogProduct?.id ?? ""),
   );
   const [title, setTitle] = useState(initial?.title ?? "");
   const [bodyGrade, setBodyGrade] = useState<BodyGrade>(

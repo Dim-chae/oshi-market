@@ -84,10 +84,10 @@ test("admin adds an independently uploaded catalog image through the existing re
   let saved: Record<string, unknown> | undefined;
   await page.route("**/rest/v1/products?*", r => r.fulfill({ json: saved ? [saved] : [] }));
   await page.route("**/storage/v1/object/listing-photos/**", r => { uploads++; return r.fulfill({ json: { Key: "catalog.jpg" } }); });
-  await page.route("**/rest/v1/products", r => {
+  await page.route("**/rest/v1/rpc/save_catalog_product", r => {
     writes++;
-    expect(r.request().postDataJSON()).toMatchObject({ name, franchise_id: "chiikawa", status: "pending", created_by: "00000000-0000-0000-0000-000000000001" });
-    if (writes > 1) saved = { ...r.request().postDataJSON(), id: "admin-new-product", aliases: [] };
+    expect(r.request().postDataJSON()).toMatchObject({ p_name:name,p_franchise:"chiikawa",p_id:null,p_image_confirmed:true });
+    if (writes > 1) saved = { name,franchise_id:"chiikawa",photo:r.request().postDataJSON().p_photo,status:"pending",type:"plush",id:"admin-new-product",aliases:[] };
     return r.fulfill(writes === 1 ? { status: 409, json: { code: "23505" } } : { status: 201, json: null });
   });
   await page.goto("/admin");
@@ -100,7 +100,7 @@ test("admin adds an independently uploaded catalog image through the existing re
   await page.getByLabel("대표사진 사용 권한 확인").check();
   await page.screenshot({ path: info.outputPath("admin-catalog.png"), fullPage: true });
   await submit.click();
-  await expect(page.getByRole("region", { name: "카탈로그 추가", exact: true }).getByRole("alert")).toHaveText("같은 이름의 상품 존재 · 기존 상품 확인");
+  await expect(page.getByRole("region", { name: "카탈로그 추가", exact: true }).getByRole("alert")).toHaveText("같은 이름·상품코드 존재 · 기존 상품 확인");
   await expect(page.getByLabel("정식 상품명", { exact: true })).toHaveValue(name);
   await submit.click();
   await expect(page.getByText("추가 완료 · 아래 목록에서 승인")).toBeVisible();

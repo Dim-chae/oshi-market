@@ -19,6 +19,10 @@ export type ProductRow = {
   photo: string | null;
   status: "approved" | "pending";
   aliases: string[] | null;
+  catalog_code?: string | null;
+  original_name?: string | null;
+  variant?: string | null;
+  source_url?: string | null;
 };
 type SellerRow = {
   seller_verifications?: { seller_id: string } | null;
@@ -68,6 +72,10 @@ export const toProduct = (r: ProductRow): Product => ({
   photo: r.photo ?? undefined,
   pending: r.status === "pending",
   aliases: r.aliases ?? [],
+  catalogCode: r.catalog_code ?? undefined,
+  originalName: r.original_name ?? undefined,
+  variant: r.variant ?? undefined,
+  sourceUrl: r.source_url ?? undefined,
 });
 
 const toSeller = (r: SellerRow): Seller => ({
@@ -166,6 +174,14 @@ export async function getAllProducts(): Promise<Product[]> {
   return check<ProductRow[]>(
     await supabase.from("products").select("*").order("name"),
   ).map(toProduct);
+}
+
+export async function searchCatalog(query:string):Promise<{items:ProductSummary[];failed:boolean}> {
+  const {data,error}=await supabase.rpc("search_catalog",{p_query:query.trim()});
+  if(error)return {items:[],failed:true};
+  return {items:((data ?? []) as (ProductRow & {listing_count:number;min_price:number|null})[]).map(row=>({
+    product:toProduct(row),listingCount:Number(row.listing_count),minPrice:row.min_price,photo:row.photo ?? undefined,
+  })),failed:false};
 }
 
 // 판매 중 매물이 있는 장르만 (홈·검색 바로가기)

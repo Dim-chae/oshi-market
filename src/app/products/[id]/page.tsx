@@ -1,8 +1,6 @@
-import { VerifiedBadge } from "@/components/VerifiedBadge";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Card } from "@/components/Card";
-import { GradeChips } from "@/components/GradeChips";
+import { ProductOffers } from "@/components/ProductOffers";
 import { Thumb } from "@/components/Thumb";
 import { TopBar } from "@/components/TopBar";
 import { WishButton } from "@/components/WishButton";
@@ -10,6 +8,7 @@ import { getFranchises, getProduct, getProductListings } from "@/lib/data";
 import { won } from "@/lib/format";
 import { supabase } from "@/lib/supabase";
 import { GOODS_TYPE_LABEL } from "@/lib/types";
+import { compareOffers } from "@/lib/product-comparison";
 
 export default async function ProductPage({
   params,
@@ -29,78 +28,52 @@ export default async function ProductPage({
     p_ids: [id],
   });
   const waiting = Number(counts?.[0]?.n ?? 0);
+  const available = compareOffers(listings,"all","price");
 
   return (
     <>
       <TopBar title="상품" backHref="/search" />
-      <div className="md:grid md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-10 md:pt-6">
-        <div className="flex items-center gap-4 bg-card px-4 py-5 md:flex-col md:items-start md:p-0">
+      <div className={`bg-card px-4 py-5 md:grid md:gap-10 md:px-0 md:py-8 ${product.photo?.trim()?"md:grid-cols-2":""}`}>
           {product.photo?.trim() && (
             <Thumb
               src={product.photo}
               alt={product.name}
               fit="contain"
               type={product.type}
-              className="size-24 shrink-0 rounded md:aspect-square md:h-auto md:w-full"
+              className="mx-auto aspect-square max-h-80 w-full rounded md:max-h-[420px]"
             />
           )}
-          <div className="flex flex-col gap-1">
-            <span className="text-xs text-sub">
-              {[product.character, GOODS_TYPE_LABEL[product.type]]
+          <div className="mt-5 flex min-w-0 flex-col gap-2 md:mt-0 md:justify-center">
+            <span className="text-xs text-ink/70">
+              {[franchise, product.character, GOODS_TYPE_LABEL[product.type]]
                 .filter(Boolean)
                 .join(" · ")}
             </span>
-            <span className="font-bold text-lg">{product.name}</span>
+            <h1 className="break-words text-2xl font-bold leading-snug">{product.name}</h1>
+            {product.originalName && <p className="text-sm text-ink/70">{product.originalName}</p>}
+            <dl className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-5 gap-y-2 text-[13px]">
+              {[["시리즈",product.series],["옵션",product.variant],["상품코드",product.catalogCode]].filter(([,v])=>v).map(([label,value])=><div key={label} className="contents"><dt className="text-ink/70">{label}</dt><dd className="break-all">{value}</dd></div>)}
+            </dl>
+            <div className="mt-4 border-t border-line pt-4">
+              <p className="text-[13px] text-ink/70">{available.length?"판매 최저가":"판매 중인 매물 없음"}</p>
+              {available.length>0 && <p className="mt-1 text-3xl font-bold tabular-nums">{won(available[0].listing.price)}<span className="ml-2 text-xs font-normal text-ink/70">배송비 별도</span></p>}
+            </div>
             {waiting > 0 && (
               <span className="text-[13px] font-bold text-point">
                 {waiting}명이 찾는 중
               </span>
             )}
-            <div className="mt-1">
+            <div className="mt-3 flex min-h-11 items-center gap-5">
               <WishButton
                 productId={product.id}
                 productName={product.name}
                 franchise={franchise}
               />
+              <Link href={`/sell?product=${encodeURIComponent(product.id)}`} className="flex min-h-11 items-center justify-center rounded border border-ink px-5 text-sm font-bold">이 상품 판매</Link>
             </div>
           </div>
-        </div>
-
-        <Card className="md:pt-0">
-          <div className="mb-3 flex items-baseline gap-2">
-            <h2 className="font-bold text-[15px]">매물 {listings.length}</h2>
-            <span className="text-xs text-sub">싼 순</span>
-          </div>
-          {listings.length === 0 && (
-            <p className="py-6 text-center text-sm text-sub">
-              판매 중인 매물 없음
-            </p>
-          )}
-          <div className="flex flex-col gap-2">
-            {listings.map(({ listing: l, seller }) => (
-              <Link
-                key={l.id}
-                href={`/listings/${l.id}`}
-                className="flex items-center gap-2.5 rounded border border-line p-3"
-              >
-                <Thumb
-                  src={l.photos[0]}
-                  type={product.type}
-                  className="size-12 shrink-0 rounded"
-                />
-                <div className="flex min-w-0 grow flex-col gap-1">
-                  <GradeChips listing={l} />
-                  <span className="text-[13px] text-sub">
-                    {seller.nickname}<VerifiedBadge verified={seller.verified} />
-                    {l.quantity > 1 && ` · ${l.quantity}개`}
-                  </span>
-                </div>
-                <span className="text-[15px] font-bold">{won(l.price)}</span>
-              </Link>
-            ))}
-          </div>
-        </Card>
       </div>
+      <ProductOffers offers={listings} />
     </>
   );
 }

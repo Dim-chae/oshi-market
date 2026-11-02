@@ -1,7 +1,7 @@
 import { createServer } from 'node:http';
 
 const products = [
-  { id: 'test-p1', franchise_id: 'chiikawa', name: '테스트 인형', type: 'plush', status: 'approved', aliases: [], photo: 'http://127.0.0.1:45433/storage/v1/object/public/catalog-ready.jpg' },
+  { id: 'test-p1', franchise_id: 'chiikawa', name: '테스트 인형', type: 'plush', status: 'approved', aliases: [], series: '테스트 시리즈', catalog_code: 'TEST-001', variant: 'S', original_name: 'テスト', photo: 'http://127.0.0.1:45433/storage/v1/object/public/catalog-ready.jpg' },
   { id: 'test-p2', franchise_id: 'chiikawa', name: '테스트 인형 2', type: 'plush', status: 'approved', aliases: [] },
   { id: 'test-p3', franchise_id: 'chiikawa', name: '테스트 피규어', type: 'figure', status: 'approved', aliases: [] },
 ];
@@ -45,8 +45,18 @@ createServer(async (request, response) => {
       ship_methods: ['normal'], ship_fees: {}, is_set: false, set_franchises: [], set_characters: [], created_at: '2026-11-02T00:00:00Z',
     })) : [];
   }
+  if(table==='listings' && url.searchParams.get('product_id')==='eq.test-p1')data=[
+    {id:'offer-a',price:9000,body_grade:'A',sealed:true,ship_methods:['normal'],ship_fees:{normal:4000}},
+    {id:'offer-b',price:10000,body_grade:'B',sealed:false,ship_methods:['normal','half'],ship_fees:{normal:4000,half:500}},
+    {id:'offer-c',price:11000,body_grade:'C',sealed:false,ship_methods:['normal'],ship_fees:{normal:0}},
+  ].map((row,index)=>({product_id:'test-p1',seller_id:`offer-seller-${index}`,status:'active',quantity:1,goods_type:'plush',franchise_name:'치이카와',box_grade:'A',is_set:false,set_franchises:[],set_characters:[],memo:index===1?'작은 흠집 · 실물사진 확인':null,photos:[`http://127.0.0.1:45433/storage/v1/object/public/offer-${index}.jpg`],created_at:`2026-11-0${index+1}T00:00:00Z`,sellers:{id:`offer-seller-${index}`,nickname:`판매자 ${index+1}`,ship_fees:{normal:4000,half:2000},store_chains:['gs']},...row}));
   if (table === 'my_trade_eligibility') data = { identity_verified: true, bank_verified: true };
   if (table === 'is_admin') data = true;
+  if (table === 'search_catalog') {
+    let body='';for await(const chunk of request)body+=chunk;
+    const {p_query=''}=JSON.parse(body||'{}');
+    data=p_query==='TEST-001'?[{...products[0],listing_count:3,min_price:9000}]:[];
+  }
   if (table === 'product_wish_counts') {
     let body = ''; for await (const chunk of request) body += chunk;
     const { p_ids = [] } = JSON.parse(body || '{}');

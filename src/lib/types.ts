@@ -37,6 +37,10 @@ export type Product = {
   name: string;
   type: GoodsType;
   series?: string;
+  catalogCode?: string;
+  originalName?: string;
+  variant?: string;
+  sourceUrl?: string;
   character?: string;
   // 사용자가 등록한 대표 사진
   photo?: string;

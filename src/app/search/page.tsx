@@ -1,9 +1,10 @@
 import { TabBar } from "@/components/TabBar";
 import Link from "next/link";
 import { ListingCard } from "@/components/ListingCard";
+import { ProductRow } from "@/components/ProductRow";
 import { redirect } from "next/navigation";
 import { RecentSearches, SearchForm } from "@/components/RecentSearches";
-import { getFeed, resolveName } from "@/lib/data";
+import { getFeed, resolveName, searchCatalog } from "@/lib/data";
 import { orderSearchResults, parseSearchOrder, SEARCH_ORDERS, type SearchOrder } from "@/lib/search-order";
 
 export default async function SearchPage({
@@ -22,7 +23,10 @@ export default async function SearchPage({
     redirect(`/browse?f=${encodeURIComponent(named.franchise)}${c}`);
   }
   const query = q.trim();
-  const candidates = await getFeed({ query, limit: query ? 300 : 20 });
+  const [candidates, catalog] = await Promise.all([
+    getFeed({ query, limit: query ? 300 : 20 }),
+    query ? searchCatalog(query) : Promise.resolve({ items: [], failed: false }),
+  ]);
   const items = orderSearchResults(candidates, order, query ? 120 : 20);
   const sortHref = (value: SearchOrder) => {
     const next = new URLSearchParams();
@@ -36,6 +40,11 @@ export default async function SearchPage({
       <SearchForm key={order} q={q} />
 
       {!query && <RecentSearches />}
+      {(catalog.items.length>0 || catalog.failed) && <section aria-label="상품별 시세" className="bg-card px-4 py-4 md:px-0">
+        <h2 className="text-base font-bold">상품별 시세</h2>
+        {catalog.items.map(summary=><ProductRow key={summary.product.id} summary={summary} />)}
+        {catalog.failed && <p role="status" className="py-3 text-sm text-ink/70">상품 조회 실패 · <Link href={`/search?q=${encodeURIComponent(query)}`} className="underline">다시 조회</Link></p>}
+      </section>}
       <section className="bg-card px-4 pt-3 pb-8 md:px-0">
         <h2 className="text-base font-bold">
           {query ? (
