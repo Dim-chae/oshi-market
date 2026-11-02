@@ -9,7 +9,7 @@ import { BrandLogo } from "@/components/BrandLogo";
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const [franchises, items] = await Promise.all([getFranchises(), getFeed()]);
+  const [franchises, items] = await Promise.all([getFranchises(), getFeed({ limit: 300 })]);
 
   return (
     <>

@@ -54,7 +54,7 @@ export function InterestGenres({
 
   return (
     <>
-      {/* 전체 · 관심 장르 칩 한 줄. 고르면 아래 피드가 그 장르만 */}
+      {/* 전체 · 관심 장르 칩 한 줄. 선택은 추천 목록에만 적용 */}
       <div className="flex gap-1.5 overflow-x-auto">
         {["", ...mine].map((name) => (
           <button

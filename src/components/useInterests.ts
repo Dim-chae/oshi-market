@@ -8,7 +8,7 @@ const KEY = "oshi-interests";
 const EVENT = "oshi-interests";
 
 // 관심 장르 이름 목록. 로그인하면 sellers.interests, 아니면 브라우저. null = 불러오는 중
-// 홈의 장르 칸과 최근 등록이 같이 쓰므로 저장하면 이벤트로 알린다
+// 홈의 장르 칸과 추천이 같이 쓰므로 저장하면 이벤트로 알린다
 export function useInterests(): [
   string[] | null,
   (next: string[]) => Promise<void>,

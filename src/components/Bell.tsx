@@ -10,18 +10,27 @@ import { useAuth } from "./useAuth";
 export function Bell() {
   const user = useAuth();
   const path = usePathname();
-  const [count, setCount] = useState(0);
+  const [badge, setBadge] = useState<{userId: string; count: number; enabled: boolean} | null>(null);
 
   useEffect(() => {
     if (!user) return;
-    supabase
-      .from("notifications")
-      .select("id", { count: "exact", head: true })
-      .is("read_at", null)
-      .then(({ count }) => setCount(count ?? 0));
+    let active = true;
+    let sequence = 0;
+    const load = async () => {
+      const request = ++sequence;
+      const [notices,prefs] = await Promise.all([
+        supabase.from("notifications").select("id", {count:"exact",head:true}).is("read_at",null),
+        supabase.from("notification_preferences").select("unread_badge").eq("user_id",user.id).maybeSingle(),
+      ]);
+      if(active && request === sequence) setBadge({userId:user.id,count:notices.count??0,enabled:!prefs.error && (prefs.data?.unread_badge??true)});
+    };
+    void load();
+    window.addEventListener("oshi-notification-preferences",load);
+    return () => {active=false;window.removeEventListener("oshi-notification-preferences",load);};
   }, [user, path]);
 
   if (!user) return null;
+  const count=badge?.userId===user.id&&badge.enabled?badge.count:0;
   return (
     <Link href="/notifications" aria-label="알림" className="relative text-ink">
       <svg

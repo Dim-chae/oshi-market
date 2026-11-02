@@ -1,0 +1,75 @@
+import {test,expect,type Page} from '@playwright/test';
+import {login} from './auth';
+async function eligible(page:Page){
+ await login(page);
+ await page.route('**/rest/v1/rpc/withdrawal_blocker',r=>r.fulfill({json:null}));
+ await page.route('**/rest/v1/withdrawal_requests?*',r=>r.fulfill({json:null}));
+}
+test('home recommendations follow interests while newest listings keep every genre',async({page},info)=>{
+ await page.addInitScript(()=>localStorage.setItem('oshi-interests',JSON.stringify(['치이카와'])));
+ await page.goto('/');const rec=page.getByRole('region',{name:'추천 상품',exact:true}),recent=page.getByRole('region',{name:'신규 등록 상품',exact:true});
+ await expect(rec.getByRole('link').first()).toHaveAttribute('href','/listings/home-interest');
+ await expect(recent.getByRole('link').first()).toHaveAttribute('href','/listings/home-new');
+ await rec.getByRole('button',{name:'치이카와',exact:true}).click();
+ await expect(rec.getByRole('link')).toHaveCount(1);await expect(recent.getByRole('link')).toHaveCount(3);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.screenshot({path:info.outputPath('home-sections.png'),fullPage:true});
+});
+test('authenticated wishlist signals rank an older matching product ahead of interests',async({page})=>{
+ await login(page);await page.addInitScript(()=>localStorage.setItem('oshi-interests',JSON.stringify(['치이카와'])));
+ await page.route('**/rest/v1/wishes?*',r=>r.fulfill({json:[{product_id:'home-product',franchise:'보컬로이드',keyword:'위시 상품'}]}));
+ await page.goto('/');await expect(page.getByRole('region',{name:'추천 상품',exact:true}).getByRole('link').first()).toHaveAttribute('href','/listings/home-wish');
+ await expect(page.getByRole('region',{name:'신규 등록 상품',exact:true}).getByRole('link').first()).toHaveAttribute('href','/listings/home-new');
+});
+test('MY opens notification settings and profile has a small withdrawal link',async({page})=>{
+ await login(page);await page.goto('/me');await expect(page.getByRole('link',{name:'알림 설정',exact:true})).toHaveAttribute('href','/me/notifications');
+ await expect(page.locator('a[href="/notifications"]').filter({hasText:'알림'})).toHaveCount(0);
+ await page.goto('/me?v=profile');const link=page.getByRole('link',{name:'회원 탈퇴',exact:true});await expect(link).toHaveCSS('font-size','12px');await expect(link).toHaveAttribute('href','/me/withdraw');
+});
+test('notification settings persist actual preferences and retain changes after save failure',async({page},info)=>{
+ await login(page);let value={wish_alerts:true,unread_badge:true},fail=true;
+ await page.route('**/rest/v1/notification_preferences*',async r=>{
+  if(r.request().method()==='GET')return r.fulfill({json:value});
+  const body=r.request().postDataJSON();expect(body.user_id).toBe('00000000-0000-0000-0000-000000000001');
+  if(fail)return r.fulfill({status:400,json:{message:'failed'}});
+  value={wish_alerts:body.wish_alerts,unread_badge:body.unread_badge};return r.fulfill({json:null});
+ });
+ await page.goto('/me/notifications');await page.getByLabel('위시 매물 알림').uncheck();await page.getByLabel('미확인 알림 배지').uncheck();await page.getByRole('button',{name:'저장',exact:true}).click();
+ const section=page.getByRole('region',{name:'알림 설정',exact:true});await expect(section.getByRole('alert')).toContainText('저장 실패');await expect(page.getByLabel('위시 매물 알림')).not.toBeChecked();
+ fail=false;await page.getByRole('button',{name:'저장',exact:true}).click();await expect(section.getByRole('status')).toHaveText('저장 완료');await page.reload();await expect(page.getByLabel('미확인 알림 배지')).not.toBeChecked();
+ await page.screenshot({path:info.outputPath('notification-settings.png'),fullPage:true});
+});
+test('notification load failure exposes retry without allowing fabricated defaults to save',async({page})=>{
+ await login(page);let fail=true;await page.route('**/rest/v1/notification_preferences*',r=>r.fulfill(fail?{status:400,json:{message:'failed'}}:{json:{wish_alerts:false,unread_badge:true}}));
+ await page.goto('/me/notifications');await expect(page.getByRole('region',{name:'알림 설정',exact:true}).getByRole('alert')).toContainText('설정 조회 실패');await expect(page.getByRole('button',{name:'저장',exact:true})).toHaveCount(0);fail=false;await page.getByRole('button',{name:'다시 조회',exact:true}).click();await expect(page.getByLabel('위시 매물 알림')).not.toBeChecked();
+});
+test('disabled unread badge keeps the notification link and hides unread count',async({page})=>{
+ await login(page);await page.route('**/rest/v1/notification_preferences*',r=>r.fulfill({json:{unread_badge:false,wish_alerts:true}}));
+ await page.route('**/rest/v1/notifications?*',r=>r.fulfill({json:[],headers:{'content-range':'0-0/4'}}));
+ await page.goto('/');const bell=page.getByRole('link',{name:'알림',exact:true}).filter({visible:true});await expect(bell).toHaveCount(1);await expect(bell.locator('span')).toHaveCount(0);
+});
+test('withdrawal is explicitly a request, needs consent, confirms cancellation, and restores pending request',async({page},info)=>{
+ await eligible(page);let calls=0,pending=false;
+ await page.route('**/rest/v1/withdrawal_requests?*',r=>r.fulfill({json:pending?{id:'test-request'}:null}));
+ await page.route('**/rest/v1/rpc/request_withdrawal',r=>{calls++;expect(r.request().postDataJSON()).toEqual({p_reason:'테스트 탈퇴 사유'});pending=true;return r.fulfill({json:'test-request'});});
+ await page.goto('/me/withdraw');const submit=page.getByRole('button',{name:'탈퇴 신청',exact:true});await expect(submit).toBeDisabled();await page.getByLabel('탈퇴 사유').fill('테스트 탈퇴 사유');await page.getByLabel('탈퇴 신청 및 처리 방식 확인').check();
+ page.once('dialog',d=>d.dismiss());await submit.click();expect(calls).toBe(0);page.once('dialog',d=>d.accept());await submit.click();await expect(page.getByRole('status')).toHaveText('탈퇴 신청 접수 완료');await page.reload();await expect(page.getByRole('status')).toHaveText('탈퇴 신청 접수 완료');
+ await expect(page.getByText('접수 후에도 계정 유지 · 처리 전 신청 취소 가능')).toBeVisible();await page.screenshot({path:info.outputPath('withdrawal-pending.png'),fullPage:true});
+});
+for(const [code,label]of [['active_orders','진행 중 거래 종료 후 신청 가능'],['last_admin','운영자 권한 인계 후 신청 가능']])test(`withdrawal blocks ${code} before submission`,async({page})=>{
+ await eligible(page);await page.route('**/rest/v1/rpc/withdrawal_blocker',r=>r.fulfill({json:code}));await page.goto('/me/withdraw');await expect(page.getByText(label,{exact:true})).toBeVisible();await page.getByLabel('탈퇴 신청 및 처리 방식 확인').check();await expect(page.getByRole('button',{name:'탈퇴 신청',exact:true})).toBeDisabled();
+});
+test('failed withdrawal request preserves reason and allows retry; pending request can be cancelled',async({page})=>{
+ await eligible(page);let fail=true,pending=false;
+ await page.route('**/rest/v1/rpc/request_withdrawal',r=>{if(fail)return r.fulfill({status:400,json:{message:'failed'}});pending=true;return r.fulfill({json:'test-request'});});
+ await page.route('**/rest/v1/withdrawal_requests?*',r=>r.fulfill({json:pending?{id:'test-request'}:null}));
+ await page.route('**/rest/v1/rpc/cancel_withdrawal',r=>{expect(r.request().postDataJSON()).toEqual({p_id:'test-request'});pending=false;return r.fulfill({json:null});});
+ await page.goto('/me/withdraw');await page.getByLabel('탈퇴 사유').fill('유지할 사유');await page.getByLabel('탈퇴 신청 및 처리 방식 확인').check();page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'탈퇴 신청',exact:true}).click();
+ await expect(page.getByRole('region',{name:'회원 탈퇴',exact:true}).getByRole('alert')).toContainText('처리 실패');await expect(page.getByLabel('탈퇴 사유')).toHaveValue('유지할 사유');
+ fail=false;page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'탈퇴 신청',exact:true}).click();page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'탈퇴 신청 취소',exact:true}).click();await expect(page.getByRole('button',{name:'탈퇴 신청',exact:true})).toBeDisabled();
+});
+test('settings and withdrawal require login; admin can inspect pending requests',async({page})=>{
+ await page.goto('/me/withdraw');await expect(page.getByRole('link',{name:'로그인 필요',exact:true})).toHaveAttribute('href','/login?next=/me/withdraw');
+ await page.goto('/me/notifications');await expect(page.getByRole('link',{name:'로그인 필요',exact:true})).toBeVisible();await login(page);
+ await page.route('**/rest/v1/rpc/admin_withdrawals',r=>r.fulfill({json:[{id:'request',user_id:'member',nickname:'테스트 회원',reason:'테스트 요청',created_at:'2026-11-02T00:00:00Z'}]}));
+ await page.goto('/admin');await page.getByRole('button',{name:'탈퇴 신청',exact:true}).click();await expect(page.getByRole('region',{name:'탈퇴 신청 관리',exact:true})).toContainText('테스트 요청');
+});

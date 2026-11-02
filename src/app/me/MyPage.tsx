@@ -365,6 +365,7 @@ export function MyPage() {
             <p className="mt-2 text-center text-xs text-point">{error}</p>
           )}
         </form>
+        <Link href="/me/withdraw" className="mx-4 mt-auto self-start py-5 text-xs text-sub underline underline-offset-2 md:mx-0">회원 탈퇴</Link>
       </div>
     );
 
@@ -675,7 +676,7 @@ export function MyPage() {
 
       <div className={group}>
         <p className={groupTitle}>기타</p>
-        <Row label="알림" href="/notifications" />
+        <Row label="알림 설정" href="/me/notifications" />
         {isAdmin && <Row label="운영자 관리" href="/admin" />}
         <button
           onClick={() => supabase.auth.signOut()}

@@ -47,7 +47,7 @@ CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... npm run deploy
 
 ## 4. DB 변경 규칙
 
-- 변경은 `supabase/NNN_설명.sql` 새 파일로. 실행한 파일은 고치지 않는다. 운영 DB 적용 번호 039(`listing_moderation`, 2026-11-02 적용·권한 확인 완료)
+- 변경은 `supabase/NNN_설명.sql` 새 파일로. 실행한 파일은 고치지 않는다. 운영 DB 적용 번호 039(`listing_moderation`, 2026-11-02 적용·권한 확인 완료). 040(`account_settings`)은 로컬 구현, 운영 적용 전
 - 실행: Supabase SQL Editor 또는 Management API (`POST https://api.supabase.com/v1/projects/bagxwxvpzxepsdsrdvoi/database/query`, Bearer 개인 토큰)
 - 테스트는 `begin; ... rollback;`. 사용자 흉내: `select set_config('request.jwt.claims', '{"sub":"<uuid>","role":"authenticated"}', true); set local role authenticated;`
 - 권한은 RLS. 상태 바꾸기(주문·클레임·후기·상품 승인·운영자 판매글 관리)는 전부 `security definer` 함수로만
@@ -57,6 +57,8 @@ CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... npm run deploy
 - `franchises`(장르, aliases) / `characters`(장르별, aliases): 장르 26개, 오타쿠 장르만 (캐릭터 브랜드·디즈니 X)
 - `seller_verifications`: 공개 운영자 인증 표시. 클라이언트는 조회만 가능
 - `listing_moderations`: 운영자 판매글 삭제·분류 변경 이력. `admin_listings`·`moderate_listing` 사용. 삭제는 `removed_at`+숨김, 주문 이력 보존·재노출 차단
+- `notification_preferences`: 위시 매물 알림·미확인 배지 설정. 거래·운영 알림은 유지
+- `withdrawal_requests`: 탈퇴 신청·취소 이력. 계정 자동 삭제 아님. 진행 거래·마지막 운영자 제한. 운영자는 접수 목록 조회
 - `genre_requests`: 장르 요청·검토 이력. 본인·운영자만 조회, `request_genre`·`review_genre_request`로만 등록·승인·기존 장르 연결·거절
 - `products`(카탈로그): `status` approved/pending, `aliases`, `photo`, `created_by`. 사용자는 "등록 요청"(pending, 사진 필수)만, 운영자가 승인/합치기/거절
 - `listings`(매물): product_id 또는 title, franchise_name, character, goods_type(10종), body_grade/box_grade/sealed, photos[], ship_methods(normal/half), ship_fees, quantity, is_set·set_*, status(active/reserved/sold/hidden)
@@ -67,13 +69,13 @@ CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... npm run deploy
 
 ## 6. 화면 (src/app)
 
-- `/` 홈: 아이콘 헤더, 전체·관심 장르 칩, 최신 매물 격자 (`HomeFeed`, `ListingCard`)
+- `/` 홈: 관심·위시·최신성 추천 10건(후보 300건), 모든 장르 신규 등록 60건. 장르 칩은 추천만 필터 (`HomeFeed`, `ListingCard`)
 - `/search` 최근 검색 + 결과 격자 (단어 순서 무관, 장르·캐릭터 이름이면 `/browse`로)
 - `/browse`, `/products/[id]`(가격 비교·위시·"N명이 찾는 중"), `/group`(같은 이름 자유 매물)
 - `/listings/[id]`(넓은 화면 2단), `/listings/[id]/edit`, `/sellers/[id]`(평점·후기·장르 칩)
 - `/sell` 판매 등록 (탭바 없는 전체 화면)
 - `/cart`, `/checkout`, `/orders`(`?tab=sell`이면 판매내역), `/orders/[id]`(수락·송장·구매확정·클레임·후기)
-- `/me` MY (`?v=profile|shipping|bank|listings|wish`), `/notifications`, `/admin`(상품·장르 요청, 클레임, 판매글 관리)
+- `/me` MY (`?v=profile|shipping|bank|listings|wish`), `/me/notifications`(알림 설정), `/me/withdraw`(탈퇴 신청), `/notifications`, `/admin`(상품·장르 요청, 클레임, 판매글 관리)
 - 데이터 함수는 `src/lib/data.ts` (`getFeed`, `getFranchises`는 서버 메모리 5분 캐시)
 - md(768px) 이상: `DesktopHeader` + max-w-5xl 본문, 하단 `TabBar` 숨김
 
