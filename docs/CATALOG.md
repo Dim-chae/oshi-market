@@ -10,6 +10,17 @@ description: "장르별 상품 탐색, 식별 정보·대표사진 관리, 미�
 
 [049 마이그레이션](../supabase/049_catalog_workbench.sql)은 기존 상품 승인·판매글 관리 039 이후 적용한다. 상품코드·원문 이름·옵션·출처와 운영자 RPC, 공개 카탈로그 검색을 추가한다. 기존 결제·인증 설정은 바꾸지 않는다. 적용 여부와 실행한 검사는 [작업 기록](WORKLOG.md)에서 확인한다.
 
+### GitHub Actions에서 적용
+
+로컬 관리 토큰이 없을 때는 저장소의 기존 `SUPABASE_ACCESS_TOKEN` Secret을 사용한다. **Actions → Prepare catalog database → Run workflow**에서 `main`을 선택한다.
+
+1. `operation=inspect`로 선행 판매글 관리 함수·상품 RLS와 카탈로그 구성 요소·실행 권한을 확인한다.
+2. 미적용일 때만 `operation=apply`를 실행한다. [catalog-setup.mjs](../scripts/catalog-setup.mjs)는 049만 하나의 잠금·트랜잭션으로 적용하고 PostgREST 스키마를 갱신한 뒤 구성 요소·권한을 다시 확인한다.
+3. 이미 완전히 적용됐으면 건너뛴다. 일부 구성만 있거나 권한이 다르면 중단한다. 응답 유실 시 자동 재실행하지 않고 `inspect`로 현재 상태를 먼저 확인한다.
+4. 앱의 기존 **Check and deploy Workers** 작업은 배포 전에 공개 카탈로그 검색 RPC의 접근 가능 여부를 확인한다. DB 준비 전에는 앱 배포를 중단한다.
+
+Secret 값·DB 응답 본문은 출력하지 않는다. 이 작업은 기존 결제·인증 마이그레이션을 실행하거나 설정을 활성화하지 않는다.
+
 ## 상품 등록·수정
 
 1. `/admin`의 **카탈로그 관리**에서 **새 상품**을 선택한다.

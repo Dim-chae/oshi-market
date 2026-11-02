@@ -1,0 +1,31 @@
+name: Prepare catalog database
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        type: choice
+        required: true
+        default: inspect
+        options: [inspect, apply]
+permissions:
+  contents: read
+concurrency:
+  group: catalog-database-setup
+  cancel-in-progress: false
+jobs:
+  setup:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - name: Inspect or apply catalog schema
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          OPERATION: ${{ inputs.operation }}
+        run: node scripts/catalog-setup.mjs "$OPERATION"

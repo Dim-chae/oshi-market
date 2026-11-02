@@ -1,4 +1,6 @@
 import {before,after,test} from 'node:test';
+import assert from 'node:assert/strict';
+import {inspectSql,catalogMigrationSql} from '../../scripts/catalog-setup.mjs';
 import {execFileSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
 import {setTimeout} from 'node:timers/promises';
@@ -32,7 +34,11 @@ before(async()=>{
  insert into listings(id,quantity,status) values('${second}',1,'active');
  grant select on listings,products,franchises to anon,authenticated;`);
  sql(file('../../supabase/039_listing_moderation.sql'));
- sql(file('../../supabase/049_catalog_workbench.sql'));
+ const state=()=>JSON.parse(sql(`select row_to_json(s) from (${inspectSql}) s`));
+ assert.deepEqual(state(),{prerequisites:true,object_count:0,secure:false});
+ sql(catalogMigrationSql());
+ assert.deepEqual(state(),{prerequisites:true,object_count:11,secure:true});
+ assert.throws(()=>sql(catalogMigrationSql()));
 });
 after(()=>{try{execFileSync('docker',['rm','-f',container],{stdio:'pipe'});}catch{}});
 test('catalog metadata and candidate queue are admin-only; ordinary product requests cannot forge source metadata',()=>{
