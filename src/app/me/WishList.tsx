@@ -9,6 +9,7 @@ import { hangulIncludes } from "@/lib/hangul";
 import { uploadListingPhotos } from "@/lib/photos";
 import { supabase } from "@/lib/supabase";
 import { GOODS_TYPE_LABEL, type GoodsType, type Product } from "@/lib/types";
+import { GenreRequest } from "./GenreRequest";
 
 type Wish = {
   id: string;
@@ -115,6 +116,17 @@ export function WishList({ userId }: { userId: string }) {
   const exact = candidates.some((p) => squash(p.name) === squash(q));
   const wished = new Set(wishes.map((w) => w.product_id));
 
+  async function refreshGenres(id?: string) {
+    const { data, error } = await supabase.from("franchises").select("id, name, aliases").order("name").returns<Franchise[]>();
+    if (error) { setError("장르 목록 조회 실패"); return; }
+    setError("");
+    setFranchises(data ?? []);
+    const normalize = (value: string) => value.replace(/\s+/g, "").toLowerCase();
+    const target = (data ?? []).find((genre) => id ? genre.id === id :
+      [genre.name, ...(genre.aliases ?? [])].some((alias) => normalize(alias) === normalize(franchise)));
+    if (target) { setFranchise(target.name); setCreating(false); }
+  }
+
   async function wish(productId: string) {
     await supabase.from("wishes").insert({
       user_id: userId,
@@ -191,6 +203,9 @@ export function WishList({ userId }: { userId: string }) {
           }}
           placeholder="장르"
         />
+        {franchise && !f && (
+          <GenreRequest key={`${userId}:${franchise}`} userId={userId} name={franchise} onSelect={refreshGenres} />
+        )}
         <input
           value={name}
           onChange={(e) => {
@@ -198,7 +213,7 @@ export function WishList({ userId }: { userId: string }) {
             setCreating(false);
           }}
           placeholder="상품 이름"
-          disabled={!franchise}
+          disabled={!f}
           className="h-13 w-full border-b border-line bg-transparent text-[15px] outline-none placeholder:text-sub focus:border-ink disabled:opacity-40"
         />
 
@@ -230,7 +245,7 @@ export function WishList({ userId }: { userId: string }) {
           </div>
         ))}
 
-        {franchise && q && !exact && !creating && (
+        {f && q && !exact && !creating && (
           <button
             type="button"
             onClick={() => setCreating(true)}

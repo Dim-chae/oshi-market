@@ -47,7 +47,7 @@ CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... npm run deploy
 
 ## 4. DB 변경 규칙
 
-- 변경은 `supabase/NNN_설명.sql` 새 파일로. 실행한 파일은 고치지 않는다. 운영 DB 적용 번호 037(`admin_claims`, 2026-11-02 적용·권한 확인 완료)
+- 변경은 `supabase/NNN_설명.sql` 새 파일로. 실행한 파일은 고치지 않는다. 운영 DB 적용 번호 038(`genre_requests`, 2026-11-02 적용·권한 확인 완료)
 - 실행: Supabase SQL Editor 또는 Management API (`POST https://api.supabase.com/v1/projects/bagxwxvpzxepsdsrdvoi/database/query`, Bearer 개인 토큰)
 - 테스트는 `begin; ... rollback;`. 사용자 흉내: `select set_config('request.jwt.claims', '{"sub":"<uuid>","role":"authenticated"}', true); set local role authenticated;`
 - 권한은 RLS. 상태 바꾸기(주문·클레임·후기·상품 승인)는 전부 `security definer` 함수로만
@@ -55,6 +55,7 @@ CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... npm run deploy
 ## 5. 데이터 모델
 
 - `franchises`(장르, aliases) / `characters`(장르별, aliases): 장르 26개, 오타쿠 장르만 (캐릭터 브랜드·디즈니 X)
+- `genre_requests`: 장르 요청·검토 이력. 본인·운영자만 조회, `request_genre`·`review_genre_request`로만 등록·승인·기존 장르 연결·거절
 - `products`(카탈로그): `status` approved/pending, `aliases`, `photo`, `created_by`. 사용자는 "등록 요청"(pending, 사진 필수)만, 운영자가 승인/합치기/거절
 - `listings`(매물): product_id 또는 title, franchise_name, character, goods_type(10종), body_grade/box_grade/sealed, photos[], ship_methods(normal/half), ship_fees, quantity, is_set·set_*, status(active/reserved/sold/hidden)
 - `sellers`(사용자 = 판매자 겸 구매자, 가입 시 자동 생성, 닉네임 덕친NNNN): ship_fees, store_chains, free_shipping_over, bundle_*, interests, avatar_url
@@ -91,8 +92,7 @@ CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... npm run deploy
 
 ## 9. 다음 할 일 (자세한 건 SPEC.md)
 
-1. 기존에 노출된 토큰 폐기(교체 대상 확인 필요). GitHub Actions 자동 배포와 037 운영 DB 적용은 완료
-3. 장르 등록 요청 (위시리스트에서 목록에 없는 장르)
+1. 기존에 노출된 토큰 폐기(교체 대상 확인 필요). GitHub Actions 자동 배포와 038 운영 DB 적용은 완료
 4. 운영자 화면 확장: 승인된 중복 상품 합치기 (클레임 중재 037 운영 DB 적용 완료)
 5. 배송 완료 후 N일 자동 구매확정, 수령 후 3일 클레임 기한
 6. 주문 알림 메일 (발송 서비스 + 도메인 인증)
