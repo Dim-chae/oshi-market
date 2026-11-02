@@ -42,3 +42,14 @@ test('desktop header search stays usable at tablet and wide widths',async({page}
  await expect(page).toHaveURL(/\/search\?q=/);
  expect(new URL(page.url()).searchParams.get('q')).toBe('직접 검색');
 });
+
+test('recent search navigation replaces an unsent draft with the actual query',async({page})=>{
+ await page.addInitScript(()=>localStorage.setItem('oshi-searches',JSON.stringify(['기록한 검색'])));
+ await page.goto('/search');
+ const input=page.getByRole('search',{name:'매물 검색',exact:true}).getByRole('searchbox');
+ await input.fill('아직 제출하지 않은 검색');
+ await page.getByRole('link',{name:'기록한 검색',exact:true}).click();
+ await expect(page).toHaveURL(/q=/);
+ expect(new URL(page.url()).searchParams.get('q')).toBe('기록한 검색');
+ await expect(input).toHaveValue('기록한 검색');
+});

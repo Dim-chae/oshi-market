@@ -17,7 +17,6 @@ export function SellerProfileEditor({ userId, onSaved }: { userId: string; onSav
   const [loadError, setLoadError] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState<"photo" | "save" | null>(null);
-  const [saved, setSaved] = useState(false);
   const [genre, setGenre] = useState("");
   const [options, setOptions] = useState<string[]>([]);
 
@@ -39,7 +38,6 @@ export function SellerProfileEditor({ userId, onSaved }: { userId: string; onSav
 
   function edit(patch: Partial<Profile>) {
     setProfile((prev) => prev && { ...prev, ...patch });
-    setSaved(false);
     setError("");
   }
 
@@ -56,7 +54,7 @@ export function SellerProfileEditor({ userId, onSaved }: { userId: string; onSav
   async function photo(file: File) {
     if (busy) return;
     if (!file.type.startsWith("image/") || file.size > 10 * 1024 * 1024) { setError("사진은 10MB 이하 이미지 파일 선택"); return; }
-    setBusy("photo"); setError(""); setSaved(false);
+    setBusy("photo"); setError("");
     try {
       const [url] = await uploadListingPhotos(userId, [file]);
       edit({ avatar_url: url });
@@ -69,14 +67,14 @@ export function SellerProfileEditor({ userId, onSaved }: { userId: string; onSav
     if (!profile || busy) return;
     if (genre.trim()) { setError("입력한 장르 추가 또는 입력란 비우기"); return; }
     if (!profile.nickname.trim()) { setError("닉네임 입력 필요"); return; }
-    setBusy("save"); setSaved(false); setError("");
+    setBusy("save"); setError("");
     try {
       const { data, error } = await supabase.from("sellers").update({
         nickname: profile.nickname.trim(), avatar_url: profile.avatar_url,
         bio: profile.bio.trim(), profile_genres: profile.profile_genres,
       }).eq("id", profile.id).eq("user_id", userId).select(fields).single();
       if (error || !data) throw error ?? new Error("no saved profile");
-      setProfile(data); setSaved(true); onSaved(data);
+      setProfile(data); onSaved(data);
       router.push(`/sellers/${encodeURIComponent(data.id)}`);
       router.refresh();
     } catch { setError("프로필 저장 실패 · 입력 유지 중, 다시 저장"); }
@@ -111,7 +109,7 @@ export function SellerProfileEditor({ userId, onSaved }: { userId: string; onSav
               <label htmlFor="profile-genre" className="text-sm font-bold">프로필 장르 <span className="font-normal">{profile.profile_genres.length}/10</span></label>
               <p className="mt-1 text-xs leading-relaxed">판매자 페이지에 공개 · 홈 관심 장르와 별도 설정</p>
               <div className="mt-2 flex gap-2">
-                <input id="profile-genre" value={genre} maxLength={40} list="profile-genre-options" onChange={(e) => { setGenre(e.target.value); setSaved(false); }} onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) { e.preventDefault(); addGenre(); } }} className={`${input} mt-0 min-w-0 flex-1`} />
+                <input id="profile-genre" value={genre} maxLength={40} list="profile-genre-options" onChange={(e) => { setGenre(e.target.value); }} onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) { e.preventDefault(); addGenre(); } }} className={`${input} mt-0 min-w-0 flex-1`} />
                 <datalist id="profile-genre-options">{options.map((name) => <option key={name} value={name} />)}</datalist>
                 <button type="button" onClick={addGenre} disabled={!genre.trim()} className="min-h-11 shrink-0 rounded border border-line px-4 text-sm disabled:opacity-40">추가</button>
               </div>
@@ -122,7 +120,6 @@ export function SellerProfileEditor({ userId, onSaved }: { userId: string; onSav
             <button disabled={!profile.nickname.trim()} className="min-h-12 rounded bg-accent px-4 text-sm font-bold text-white disabled:opacity-40">{busy === "save" ? "저장 중…" : "저장"}</button>
           </fieldset>
           {error && <p role="alert" className="mt-3 text-sm text-point">{error}</p>}
-          {saved && <p role="status" className="mt-3 text-sm">저장 완료</p>}
         </form>
       )}
       <Link href="/me/withdraw" className="mx-4 mt-auto self-start py-5 text-xs text-sub underline underline-offset-2 md:mx-0">회원 탈퇴</Link>
