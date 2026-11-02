@@ -59,15 +59,17 @@ export function Thumb({
   type,
   className = "",
   alt = "",
+  fit = "cover",
 }: {
   src?: string;
   type?: GoodsType;
   className?: string;
   alt?: string;
+  fit?: "cover" | "contain";
 }) {
   if (src) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={src} alt={alt} className={`object-cover ${className}`} />;
+    return <img src={src} alt={alt} className={`${fit === "contain" ? "object-contain" : "object-cover"} ${className}`} />;
   }
   return (
     <div

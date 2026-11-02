@@ -1,4 +1,5 @@
 import { supabase } from "./supabase";
+import { buildBrowseCatalog } from "./catalog";
 import type {
   Franchise,
   Listing,
@@ -275,6 +276,16 @@ const toLine = (r: ListingJoinRow) => ({
   product: r.products ? toProduct(r.products) : undefined,
   seller: toSeller(r.sellers),
 });
+
+export async function getBrowseCatalog(franchise: string, character?: string) {
+  let query = supabase.from("listings")
+    .select("*, products(*), sellers(*, seller_verifications(seller_id))")
+    .eq("status", "active").eq("is_set", false)
+    .eq("franchise_name", franchise)
+    .order("created_at", { ascending: false });
+  if (character) query = query.eq("character", character);
+  return buildBrowseCatalog(check<ListingJoinRow[]>(await query).map(toLine));
+}
 
 export async function getListingDetail(id: string) {
   const row = check<ListingJoinRow | null>(

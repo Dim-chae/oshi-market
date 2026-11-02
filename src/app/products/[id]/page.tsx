@@ -35,13 +35,15 @@ export default async function ProductPage({
       <TopBar title="상품" backHref="/search" />
       <div className="md:grid md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-10 md:pt-6">
         <div className="flex items-center gap-4 bg-card px-4 py-5 md:flex-col md:items-start md:p-0">
-          <Thumb
-            src={
-              listings.find((x) => x.listing.photos.length)?.listing.photos[0]
-            }
-            type={product.type}
-            className="size-24 shrink-0 rounded md:aspect-square md:h-auto md:w-full"
-          />
+          {product.photo?.trim() && (
+            <Thumb
+              src={product.photo}
+              alt={product.name}
+              fit="contain"
+              type={product.type}
+              className="size-24 shrink-0 rounded md:aspect-square md:h-auto md:w-full"
+            />
+          )}
           <div className="flex flex-col gap-1">
             <span className="text-xs text-sub">
               {[product.character, GOODS_TYPE_LABEL[product.type]]

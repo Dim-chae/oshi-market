@@ -12,6 +12,7 @@ import { AdminClaims } from "./AdminClaims";
 import { AdminWithdrawals } from "./AdminWithdrawals";
 import { AdminListings } from "./AdminListings";
 import { AdminGenres } from "./AdminGenres";
+import { AdminCatalogCreate } from "./AdminCatalogCreate";
 
 const TYPES = Object.keys(GOODS_TYPE_LABEL) as GoodsType[];
 
@@ -83,6 +84,7 @@ export function AdminRequests() {
       {tab === "listings" && <AdminListings />}
       {tab === "genres" && <AdminGenres />}
       {tab === "claims" && <AdminClaims />}
+      {tab === "products" && <AdminCatalogCreate userId={user.id} genres={genres} onDone={load} />}
       {tab === "products" && pending.length === 0 && (
         <p className="py-16 text-center text-sm text-sub">요청 없음</p>
       )}

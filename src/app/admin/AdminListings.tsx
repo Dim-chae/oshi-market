@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { GOODS_TYPE_LABEL, type GoodsType } from "@/lib/types";
 
@@ -49,7 +50,7 @@ export function AdminListings() {
     {error && <p role="alert" className="py-4 text-sm text-point">{error}</p>}
     {!loading && !error && rows.length === 0 && <p className="py-8 text-sm">판매글 없음</p>}
     {!loading && !error && rows.map((row) => <article key={row.id} className="border-b border-line py-4">
-      <h3 className="break-words text-sm font-bold">{row.name}</h3>
+      <h3 className="break-words text-sm font-bold"><Link href={`/listings/${row.id}`} target="_blank" rel="noreferrer" className="underline">{row.name}</Link></h3>
       <p className="mt-1 break-words text-sm text-sub">{row.nickname} · {row.franchise_name} · {GOODS_TYPE_LABEL[row.goods_type]}{row.removed_at ? " · 운영 삭제" : ""}</p>
       {!row.removed_at && <button onClick={() => setSelected(selected === row.id ? null : row.id)} aria-expanded={selected === row.id} className="mt-2 min-h-11 px-2 text-sm underline">{selected === row.id ? "관리 닫기" : "판매글 관리 열기"}</button>}
       {selected === row.id && !row.removed_at && <ListingReview row={row} genres={genres} characters={characters} products={products} onDone={async () => { setSelected(null); await load(); }} />}

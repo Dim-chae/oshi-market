@@ -1,14 +1,12 @@
 import Link from "next/link";
 import { Card } from "@/components/Card";
-import { FreeListings } from "@/components/FreeListings";
 import { ListingRow } from "@/components/ListingRow";
 import { ProductRow } from "@/components/ProductRow";
 import { TabBar } from "@/components/TabBar";
 import { TopBar } from "@/components/TopBar";
 import {
   getCharacters,
-  getFreeListings,
-  getProductsByCharacter,
+  getBrowseCatalog,
   getSetListings,
 } from "@/lib/data";
 
@@ -21,12 +19,12 @@ export default async function BrowsePage({
   searchParams: Promise<{ f?: string; c?: string }>;
 }) {
   const { f = "치이카와", c } = await searchParams;
-  const [characters, products, free, sets] = await Promise.all([
+  const [characters, catalog, sets] = await Promise.all([
     getCharacters(f),
-    getProductsByCharacter(f, c),
-    getFreeListings({ franchise: f, character: c }),
+    getBrowseCatalog(f, c),
     getSetListings(f, c),
   ]);
+  const { products, listings } = catalog;
   const chip = (active: boolean) =>
     `shrink-0 rounded px-3 py-1.5 text-[13px] ${active ? "bg-ink font-bold text-white" : "bg-chip"}`;
   const href = (character?: string) =>
@@ -59,10 +57,10 @@ export default async function BrowsePage({
         </Card>
       )}
 
-      {free.length > 0 && (
+      {listings.length > 0 && (
         <Card>
-          <p className="mb-1 text-xs text-sub">그 밖의 매물</p>
-          <FreeListings listings={free.map((x) => x.listing)} />
+          <p className="mb-1 text-xs text-sub">매물</p>
+          {listings.map((listing) => <ListingRow key={listing.id} listing={listing} />)}
         </Card>
       )}
 
@@ -75,7 +73,7 @@ export default async function BrowsePage({
         </Card>
       )}
 
-      {products.length === 0 && free.length === 0 && sets.length === 0 && (
+      {products.length === 0 && listings.length === 0 && sets.length === 0 && (
         <p className="py-16 text-center text-sm text-sub">매물 없음</p>
       )}
 

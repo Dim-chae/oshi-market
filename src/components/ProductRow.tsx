@@ -4,14 +4,15 @@ import type { ProductSummary } from "@/lib/types";
 import { won } from "@/lib/format";
 
 export function ProductRow({ summary }: { summary: ProductSummary }) {
-  const { product, listingCount, minPrice, photo } = summary;
+  const { product, listingCount, minPrice } = summary;
   return (
     <Link
       href={`/products/${product.id}`}
       className="flex items-center gap-3 border-b border-chip py-3 last:border-b-0"
     >
       <Thumb
-        src={photo}
+        src={product.photo}
+        fit="contain"
         type={product.type}
         className="size-16 shrink-0 rounded"
       />

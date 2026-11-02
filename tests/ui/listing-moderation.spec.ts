@@ -36,6 +36,7 @@ test('catalog classification links approved product and shows derived-field guid
   let body:Record<string,unknown>|undefined;
   await page.route('**/rest/v1/rpc/moderate_listing',r=>{body=r.request().postDataJSON();return r.fulfill({json:null});});
   await open(page);await page.getByLabel('카탈로그 상품').selectOption('test-p3');
+  await expect(page.getByRole('link',{name:row.name,exact:true})).toHaveAttribute('href',`/listings/${row.id}`);
   await expect(page.getByText('캐릭터·종류는 선택한 상품 기준')).toBeVisible();await expect(page.getByRole('combobox',{name:'종류',exact:true})).toHaveCount(0);
   await page.getByLabel('처리 사유').fill('카탈로그 연결');page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'분류 변경',exact:true}).click();await expect.poll(()=>body?.p_product_id).toBe('test-p3');
 });

@@ -1,7 +1,7 @@
 import { createServer } from 'node:http';
 
 const products = [
-  { id: 'test-p1', franchise_id: 'chiikawa', name: '테스트 인형', type: 'plush', status: 'approved', aliases: [] },
+  { id: 'test-p1', franchise_id: 'chiikawa', name: '테스트 인형', type: 'plush', status: 'approved', aliases: [], photo: 'http://127.0.0.1:45433/storage/v1/object/public/catalog-ready.jpg' },
   { id: 'test-p2', franchise_id: 'chiikawa', name: '테스트 인형 2', type: 'plush', status: 'approved', aliases: [] },
   { id: 'test-p3', franchise_id: 'chiikawa', name: '테스트 피규어', type: 'figure', status: 'approved', aliases: [] },
 ];
@@ -15,6 +15,7 @@ createServer(async (request, response) => {
   const table = url.pathname.split('/').pop();
   let data = [];
   if (table === 'products') data = products;
+  if (table === 'products' && url.searchParams.get('id')?.startsWith('eq.')) data = products.find(p => `eq.${p.id}` === url.searchParams.get('id')) ?? null;
   if (table === 'franchises') data = [{ id: 'chiikawa', name: '치이카와', aliases: [] }];
   if (table === 'listings' && url.searchParams.get('select') === '*,products(name)' && !url.searchParams.has('seller_id')) data = [
     ['home-new','보컬로이드','2026-11-02T03:00:00Z',null,'다른 장르 새 매물'],
@@ -26,6 +27,20 @@ createServer(async (request, response) => {
     ...data, id: 'test-profile', user_id: '00000000-0000-0000-0000-000000000001',
     bio: '소개 첫 줄\n둘째 줄', profile_genres: ['치이카와', '직접 입력 장르'],
   };
+  if (table === 'listings' && url.searchParams.get('franchise_name') === 'eq.카탈로그검증') {
+    data = url.searchParams.get('is_set') === 'eq.false' ? [
+      ['ready-1', products[0], null, 12000], ['ready-2', products[0], null, 9000],
+      ['unprepared', products[1], null, 8000],
+      ['free-1', null, '같은 이름 자유 매물', 7000], ['free-2', null, '같은 이름 자유 매물', 6000],
+    ].map(([id, product, title, price]) => ({
+      id, product_id: product?.id ?? null, title, products: product,
+      sellers: { id: 'test-seller', nickname: '테스트 판매자', ship_fees: { normal: 3800 }, store_chains: [] },
+      franchise_name: '카탈로그검증', character: null, goods_type: 'plush', seller_id: 'test-seller',
+      price, body_grade: 'A', box_grade: 'none', sealed: false, quantity: 1, status: 'active',
+      photos: [`http://127.0.0.1:45433/storage/v1/object/public/listing-${id}.jpg`],
+      ship_methods: ['normal'], ship_fees: {}, is_set: false, set_franchises: [], set_characters: [], created_at: '2026-11-02T00:00:00Z',
+    })) : [];
+  }
   if (table === 'is_admin') data = true;
   if (table === 'product_wish_counts') {
     let body = ''; for await (const chunk of request) body += chunk;
