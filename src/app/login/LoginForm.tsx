@@ -5,35 +5,77 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Card } from "@/components/Card";
 import { useAuth } from "@/components/useAuth";
 import { supabase } from "@/lib/supabase";
+import { getLoginNext } from "@/lib/login";
 
-// 메일로 받은 링크를 누르면 로그인. 비밀번호 없음, 처음이면 자동 가입
+// 이메일 링크·소셜 인증 후 같은 브라우저 세션으로 로그인. 처음이면 자동 가입
 export function LoginForm() {
   const router = useRouter();
   const user = useAuth();
-  const next = useSearchParams().get("next") ?? "/";
+  const searchParams = useSearchParams();
+  const next = getLoginNext(searchParams.get("next"));
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<"email" | "google" | "kakao" | null>(null);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    const hash = new URLSearchParams(location.hash.slice(1));
+    const failed = [searchParams, hash].some((params) =>
+      ["error", "error_code", "error_description"].some((key) => params.has(key)),
+    );
+    if (!failed) return;
+    // 세션 초기화 뒤 오류를 표시하고 공급자가 돌려준 원문은 노출하지 않는다.
+    let active = true;
+    void supabase.auth.getSession().then(() => {
+      if (!active) return;
+      setError("로그인 취소 또는 실패 · 다시 시도");
+      history.replaceState(history.state, "", `/login?next=${encodeURIComponent(next)}`);
+    });
+    return () => { active = false; };
+  }, [searchParams, next]);
 
   // 링크로 돌아와서 세션이 잡히면 원래 가려던 곳으로
   useEffect(() => {
     if (user) router.replace(next);
   }, [user, next, router]);
 
+  async function signIn(provider: "google" | "kakao") {
+    if (busy) return;
+    setBusy(provider);
+    setError("");
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider,
+        options: {
+          redirectTo: `${location.origin}/login?next=${encodeURIComponent(next)}`,
+        },
+      });
+      if (error) throw error;
+    } catch {
+      setError("로그인 연결 실패 · 다시 시도");
+      setBusy(null);
+    }
+  }
+
   async function sendLink(e: React.FormEvent) {
     e.preventDefault();
-    setBusy(true);
+    if (busy) return;
+    setBusy("email");
     setError("");
-    const { error } = await supabase.auth.signInWithOtp({
-      email: email.trim(),
-      options: {
-        emailRedirectTo: `${location.origin}/login?next=${encodeURIComponent(next)}`,
-      },
-    });
-    setBusy(false);
-    if (error) setError("메일 전송 실패");
-    else setSent(true);
+    try {
+      const { error } = await supabase.auth.signInWithOtp({
+        email: email.trim(),
+        options: {
+          emailRedirectTo: `${location.origin}/login?next=${encodeURIComponent(next)}`,
+        },
+      });
+      if (error) throw error;
+      setSent(true);
+    } catch {
+      setError("메일 전송 실패 · 다시 시도");
+    } finally {
+      setBusy(null);
+    }
   }
 
   if (sent) {
@@ -53,11 +95,25 @@ export function LoginForm() {
   }
 
   return (
-    <Card>
+    <Card className="md:mx-auto md:max-w-sm">
+      <div className="mb-6 grid gap-3 border-b border-line pb-6">
+        {(["kakao", "google"] as const).map((provider) => (
+          <button
+            key={provider}
+            type="button"
+            disabled={busy !== null || user === undefined}
+            onClick={() => signIn(provider)}
+            className="h-12 w-full rounded border border-accent bg-card text-sm font-bold hover:bg-chip focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-40"
+          >
+            {provider === "kakao" ? "카카오" : "Google"}로 로그인{busy === provider ? " 연결 중" : ""}
+          </button>
+        ))}
+      </div>
       <form onSubmit={sendLink}>
         <h2 className="mb-3 font-bold text-[15px]">이메일로 시작하기</h2>
         <input
           type="email"
+          aria-label="이메일"
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
@@ -65,15 +121,13 @@ export function LoginForm() {
           className="h-11 w-full rounded border border-line px-3 text-sm"
         />
         <button
-          disabled={busy || !email}
+          disabled={busy !== null || user === undefined || !email}
           className="mt-3 h-12 w-full rounded bg-accent font-bold text-white disabled:opacity-40"
         >
-          로그인 링크 받기
+          {busy === "email" ? "메일 전송 중" : "로그인 링크 받기"}
         </button>
-        {error && (
-          <p className="mt-2 text-center text-xs text-point">{error}</p>
-        )}
       </form>
+      {error && <p role="alert" aria-label="로그인 오류" className="mt-3 text-center text-xs text-point">{error}</p>}
     </Card>
   );
 }

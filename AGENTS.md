@@ -90,7 +90,7 @@ CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... npm run deploy
 - 운영자: `admins` 테이블 (사용자 지정 계정 확인 완료). 인증 표시는 `seller_verifications`로 별도 관리
 - 예시 판매자 3명은 `sellers.user_id` null (id `00000000-0000-0000-0000-00000000000{1,2,3}`)
 - Supabase Auth Site URL/Redirect URL: oshi.market (+ workers.dev)
-- 로그인: 이메일 매직링크 (커스텀 SMTP 없음)
+- 로그인: 이메일 매직링크(커스텀 SMTP 없음) + 구글·카카오 OAuth 버튼. 공급자 설정·실제 계정 검증은 별도 필요: `docs/SOCIAL-LOGIN.md`
 
 ## 9. 다음 할 일 (자세한 건 SPEC.md)
 
