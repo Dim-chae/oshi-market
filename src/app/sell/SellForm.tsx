@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Card } from "@/components/Card";
@@ -224,6 +224,12 @@ export function SellForm({
     initial?.photos.map((preview) => ({ preview })) ?? [],
   );
   const [busy, setBusy] = useState(false);
+  const requestRunning = useRef(false);
+  const [requestBusy, setRequestBusy] = useState(false);
+  const [requestResult, setRequestResult] = useState<{
+    key: string;
+    error?: string;
+  } | null>(null);
 
   useEffect(() => {
     if (!user) return;
@@ -252,6 +258,19 @@ export function SellForm({
   );
   const pack = isSet ? "포장" : PACKAGE_LABEL[goodsType];
   const isFree = isSet || productId === "free" || candidates.length === 0;
+  const requestFranchiseId = franchiseIdByName.get(franchise.trim());
+  const requestKey = JSON.stringify([
+    requestFranchiseId, title.trim(), goodsType, character.trim(),
+  ]);
+  const normalizedName = (name: string) => name.replace(/\s+/g, "").toLowerCase();
+  const alreadyRegistered = products.some(
+    (p) => p.franchiseId === requestFranchiseId &&
+      normalizedName(p.name) === normalizedName(title),
+  );
+  const showProductRequest = Boolean(
+    !isSet && isFree && requestFranchiseId && title.trim() && !alreadyRegistered,
+  );
+  const currentRequest = requestResult?.key === requestKey ? requestResult : null;
   const needsDefectPhoto =
     (!sealed && bodyGrade !== "A") || boxGrade === "B" || boxGrade === "C";
   const canSubmit =
@@ -270,9 +289,53 @@ export function SellForm({
     setPhotos((prev) => [...prev, ...added].slice(0, MAX_PHOTOS));
   }
 
+  async function requestProduct() {
+    const firstPhoto = photos[0];
+    if (!user || !showProductRequest || !firstPhoto || busy ||
+      requestRunning.current || (currentRequest && !currentRequest.error)) return;
+    requestRunning.current = true;
+    setRequestBusy(true);
+    setRequestResult(null);
+    const key = requestKey;
+    try {
+      let photoUrl = firstPhoto.preview;
+      if (firstPhoto.file) {
+        try {
+          [photoUrl] = await uploadListingPhotos(user.id, [firstPhoto.file]);
+        } catch {
+          setRequestResult({ key, error: "사진 업로드 실패 · 다시 시도" });
+          return;
+        }
+        setPhotos((previous) => previous.map((photo) =>
+          photo === firstPhoto ? { preview: photoUrl } : photo,
+        ));
+      }
+      const { error } = await supabase.from("products").insert({
+        franchise_id: requestFranchiseId,
+        name: title.trim(),
+        type: goodsType,
+        character: character.trim() || null,
+        photo: photoUrl,
+        created_by: user.id,
+        status: "pending",
+      });
+      setRequestResult(error ? {
+        key,
+        error: error.code === "23505"
+          ? "같은 이름의 상품이 이미 있거나 요청 중"
+          : "등록 요청 실패 · 다시 시도",
+      } : { key });
+    } catch {
+      setRequestResult({ key, error: "등록 요청 실패 · 다시 시도" });
+    } finally {
+      requestRunning.current = false;
+      setRequestBusy(false);
+    }
+  }
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!user) return;
+    if (!user || busy || requestRunning.current) return;
     setBusy(true);
     setError("");
     let photoUrls: string[];
@@ -528,6 +591,25 @@ export function SellForm({
                 placeholder="상품 이름"
               />
             )}
+            {showProductRequest && (
+              <div className="mt-2">
+                {currentRequest && !currentRequest.error ? (
+                  <p role="status" className="py-3 text-sm">상품 등록 요청 완료 · 검토 중</p>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={busy || requestBusy || photos.length === 0}
+                    onClick={requestProduct}
+                    className="min-h-11 w-full rounded border border-line px-3 text-sm disabled:opacity-40 focus-visible:outline-2"
+                  >
+                    {requestBusy ? "등록 요청 중…" : "상품 등록 요청"}
+                  </button>
+                )}
+                {currentRequest?.error && (
+                  <p role="alert" className="mt-2 text-xs text-point">{currentRequest.error}</p>
+                )}
+              </div>
+            )}
           </div>
         )}
 
@@ -667,7 +749,7 @@ export function SellForm({
           <p className="mb-2 text-center text-xs text-point">{error}</p>
         )}
         <button
-          disabled={!canSubmit || busy}
+          disabled={!canSubmit || busy || requestBusy}
           className="h-12 w-full rounded bg-accent font-bold text-white disabled:bg-line disabled:text-sub"
         >
           {busy ? "사진 올리는 중…" : initial ? "수정 완료" : "등록 완료"}

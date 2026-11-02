@@ -16,7 +16,7 @@ createServer(async (request, response) => {
   let data = [];
   if (table === 'products') data = products;
   if (table === 'franchises') data = [{ id: 'chiikawa', name: '치이카와', aliases: [] }];
-  if (table === 'sellers') data = { ship_fees: { normal: 3800, half: 2000 } };
+  if (table === 'sellers') data = { id: 'test-seller', ship_fees: { normal: 3800, half: 2000 } };
   if (table === 'is_admin') data = true;
   if (table === 'product_wish_counts') {
     let body = ''; for await (const chunk of request) body += chunk;
