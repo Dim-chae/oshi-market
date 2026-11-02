@@ -52,7 +52,7 @@ function Panel({userId}:{userId:string}){
       <button disabled={busy} onClick={()=>act(true)} className="mt-4 min-h-11 w-full rounded border border-line text-sm disabled:opacity-40">탈퇴 신청 취소</button>
     </div>:<>
       {blocker&&<p className="mt-6 text-sm text-point">{blockerText(blocker)}</p>}
-      <div className="mt-6 border-y border-line py-4 text-sm"><p>진행 중인 거래가 있으면 거래 종료 후 신청할 수 있습니다.</p></div>
+      <p className="mt-6 text-sm">진행 중인 거래가 있으면 거래 종료 후 신청할 수 있습니다.</p>
       <label className="mt-5 block text-sm">탈퇴 사유 <span className="text-xs text-sub">(선택)</span><textarea maxLength={1000} value={reason} disabled={busy} onChange={e=>setReason(e.target.value)} className="mt-2 min-h-28 w-full border border-line bg-transparent p-3 text-sm focus-visible:outline-2" /></label>
       <label className="mt-3 flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={consent} disabled={busy} onChange={e=>setConsent(e.target.checked)} />탈퇴 신청 후 처리 절차를 확인했습니다</label>
       <button disabled={busy||!consent||!!blocker} onClick={()=>act()} className="mt-4 min-h-11 w-full rounded bg-accent text-sm font-bold text-white disabled:opacity-40">{busy?"접수 중…":"탈퇴 신청하기"}</button>
