@@ -8,7 +8,9 @@ GitHub 비밀 저장소의 관리 토큰으로 기존 Supabase 프로젝트의 �
 
 GitHub에서 토스 클라이언트·시크릿, Supabase 서버·관리 토큰, 대사용 Secret의 이름 등록을 확인했다. 값은 읽거나 출력하지 않았다. 로컬 기본 검사 77개, 새 격리 DB 검사 1개 통과. 롤백·중복 실행 방지·권한·비밀 값 출력 방지, 토스 거절 시 Supabase의 독립 확인과 비표준 403의 무인증 비교를 검사했다. 타입 검사, 린트 오류 0·기존 경고 16개, `npm run build`, 문서 메타데이터·로컬 링크·공백 검사 통과.
 
-운영 확인: [스키마 조회](https://github.com/Dim-chae/oshi-market/actions/runs/41419472732)에서 047·048 미적용을 확인하고 [적용 작업](https://github.com/Dim-chae/oshi-market/actions/runs/41419570131)에서 두 파일을 적용했다. 적용 후 테이블·함수·RLS·접근 권한 재검사 통과. 044 인증 제한은 적용하지 않았다. [첫 키 확인](https://github.com/Dim-chae/oshi-market/actions/runs/41419666163)은 토스 HTTP 403으로 중단돼 승인·취소 검증에 진입하지 못했다. 공개 오류 코드만 구분하는 진단을 추가했으며 웹훅 보안 키·실제 테스트 상점 검증은 남아 있다. 공개 결제 설정은 비활성이다.
+운영 확인: [스키마 조회](https://github.com/Dim-chae/oshi-market/actions/runs/41419472732)에서 047·048 미적용을 확인하고 [적용 작업](https://github.com/Dim-chae/oshi-market/actions/runs/41419570131)에서 두 파일을 적용했다. 적용 후 테이블·함수·RLS·접근 권한 재검사 통과. 044 인증 제한은 적용하지 않았다. [첫 키 확인](https://github.com/Dim-chae/oshi-market/actions/runs/41419666163)은 토스 HTTP 403으로 중단돼 승인·취소 검증에 진입하지 못했다. [비교 검사](https://github.com/Dim-chae/oshi-market/actions/runs/41420931195)에서 갱신된 키의 요청과 무인증 요청 모두 일반 API 오류 코드 없이 403을 반환했고 Supabase 서버 키의 비공개 테이블 접근은 통과했다. 로컬의 동일한 무인증 조회는 정상적인 `401 UNAUTHORIZED_KEY`였다. GitHub 실행 환경의 접근 차단으로 추정하며 키 오류로 단정하지 않는다. 다른 실행 환경에서 실제 상점 인증을 확인해야 한다.
+
+초기 적용 코드 `895a7ba`의 [원격 검사·빌드·Workers 배포](https://github.com/Dim-chae/oshi-market/actions/runs/41419472232)는 성공했고 운영 홈 HTTP 200을 확인했다. 후속 네트워크 진단 코드의 자동 배포는 대기 중이다. 웹훅 보안 키가 없어 결제 서버 비밀 값 반영·실제 승인·취소·웹훅 검증은 아직 진행하지 않았다. 공개 결제 설정은 비활성이며 실제 정산은 미구현이다.
 
 ## 2026-11-02 — 주문별 PG 환불·서명 웹훅·정산 보류와 배포 설정
 
