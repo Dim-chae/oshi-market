@@ -15,7 +15,9 @@ test("brand mark and browser icons share the collectible-card identity", async (
   expect(svgHref).toBeTruthy();
   const svg = await request.get(svgHref!);
   expect(svg.ok()).toBe(true);
-  expect(await svg.text()).toContain('fill="#c83269"');
+  const svgBody = await svg.text();
+  expect(svgBody).toContain('fill="#ce3862"');
+  expect(svgBody).not.toContain('#c83269');
   for (const path of ["/favicon.ico", "/apple-icon.png"]) {
     const response = await request.get(path);
     expect(response.ok()).toBe(true);
