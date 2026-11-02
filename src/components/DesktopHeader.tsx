@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { Bell } from "./Bell";
 import { useCart } from "./CartProvider";
 import { rememberSearch } from "./RecentSearches";
+import { BrandLogo } from "./BrandLogo";
 
 const LINKS = [
   { href: "/sell", label: "판매하기" },
@@ -21,9 +22,9 @@ export function DesktopHeader() {
       <div className="mx-auto flex h-16 max-w-5xl items-center gap-6 px-6">
         <Link
           href="/"
-          className="text-[22px] font-black tracking-tight text-point"
+          className="shrink-0 rounded focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
         >
-          오시마켓
+          <BrandLogo />
         </Link>
         <form
           action="/search"

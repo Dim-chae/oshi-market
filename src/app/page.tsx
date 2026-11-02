@@ -4,6 +4,7 @@ import { Bell } from "@/components/Bell";
 import { CartIcon } from "@/components/CartIcon";
 import { HomeFeed } from "@/components/HomeFeed";
 import { getFeed, getFranchises } from "@/lib/data";
+import { BrandLogo } from "@/components/BrandLogo";
 
 export const dynamic = "force-dynamic";
 
@@ -13,9 +14,7 @@ export default async function Home() {
   return (
     <>
       <header className="flex h-14 items-center justify-between bg-card px-4 md:hidden">
-        <span className="text-[22px] font-black tracking-tight text-point">
-          오시마켓
-        </span>
+        <BrandLogo />
         <div className="flex items-center gap-4">
           <Link href="/search" aria-label="검색">
             <svg
