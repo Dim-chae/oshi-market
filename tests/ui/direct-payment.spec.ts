@@ -17,13 +17,15 @@ function makeOrder(state: string | null = "awaiting_payment", seller = false) {
     sellers: { nickname: "테스트 판매자", user_id: seller ? user : "other-seller" },
   };
 }
-async function open(page: Page, options: { state?: string | null; seller?: boolean; safe?: boolean; status?: string; bankMissing?: boolean } = {}) {
+async function open(page: Page, options: { state?: string | null; seller?: boolean; safe?: boolean; status?: string; bankMissing?: boolean; bankFailure?: boolean } = {}) {
   await login(page);
   const order = { ...makeOrder(options.state === undefined ? "awaiting_payment" : options.state, options.seller),
     ...(options.safe ? { payment_method: "safe", direct_payment_status: null } : {}),
     ...(options.status ? { status: options.status } : {}) };
   await page.route("**/rest/v1/orders?*", r => r.fulfill({ json: order }));
-  await page.route("**/rest/v1/rpc/order_bank", r => r.fulfill({ json: options.bankMissing ? [] : [{ bank: "테스트 은행", account: "123456789", holder: "테스트 판매자" }] }));
+  await page.route("**/rest/v1/rpc/order_bank", r => options.bankFailure
+    ? r.fulfill({ status: 500, json: { message: "test failure" } })
+    : r.fulfill({ json: options.bankMissing ? [] : [{ bank: "테스트 은행", account: "123456789", holder: "테스트 판매자" }] }));
   await page.goto(`/orders/${id}`);
   await expect(page.getByText("입금 단계 테스트 상품")).toBeVisible();
   return order;
@@ -128,9 +130,8 @@ test("pre-acceptance buyer has no bank details or report action; cancellation us
   await expect(page.getByRole("region", { name: "직접 이체 진행" })).toHaveCount(0);
 });
 test("payment account lookup failure is retriable", async ({ page }) => {
-  await open(page);
-  await page.route("**/rest/v1/rpc/order_bank", r => r.fulfill({ status: 500, json: { message: "test failure" } }));
-  await page.reload();
+  await open(page, { bankFailure: true });
+  await page.waitForLoadState("networkidle");
   await expect(page.getByRole("alert").filter({ hasText: "계좌 조회 실패" })).toBeVisible();
   await page.route("**/rest/v1/rpc/order_bank", r => r.fulfill({ json: [{ bank: "테스트 은행", account: "123456789", holder: "테스트 판매자" }] }));
   await page.getByRole("button", { name: "다시 조회", exact: true }).click();
