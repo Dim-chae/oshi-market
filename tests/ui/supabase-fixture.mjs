@@ -37,6 +37,7 @@ createServer(async (request, response) => {
     failNextCatalog = false; response.statusCode = 400; response.end(JSON.stringify({message:'fixture catalog failure'})); return;
   }
   let data = [];
+  if (url.pathname === '/auth/v1/settings') data = {external:{google:true,kakao:true,email:true},disable_signup:false};
   if (table === 'listings' && url.searchParams.get('id')?.startsWith('eq.photo-')) {
     const id = url.searchParams.get('id').slice(3);
     const count = id === 'photo-multiple' ? 3 : id === 'photo-single' ? 1 : 0;

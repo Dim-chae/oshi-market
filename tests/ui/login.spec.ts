@@ -10,6 +10,50 @@ test("login options fit the viewport", async ({ page }, testInfo) => {
   await page.screenshot({ path: testInfo.outputPath("login.png") });
 });
 
+test("inactive providers are omitted and settings changes take effect on reload", async ({page},info) => {
+  let google=false;
+  await page.route("**/auth/v1/settings", route=>route.fulfill({json:{external:{google,kakao:true,email:true}}}));
+  await page.goto("/login?next=%2Fcheckout");
+  await expect(page.getByRole("button",{name:"카카오로 로그인",exact:true})).toBeEnabled();
+  await expect(page.getByRole("button",{name:"Google로 로그인",exact:true})).toHaveCount(0);
+  await expect(page.getByRole("textbox",{name:"이메일",exact:true})).toBeVisible();
+  await page.evaluate(()=>document.fonts.ready);
+  await page.screenshot({path:info.outputPath("login-active-methods.png"),fullPage:true});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  google=true;await page.reload();
+  await expect(page.getByRole("button",{name:"Google로 로그인",exact:true})).toBeEnabled();
+});
+
+test("settings load failure does not offer unavailable actions and supports retry", async ({page}) => {
+  let fail=true;
+  await page.route("**/auth/v1/settings",route=>route.fulfill(fail?{status:503,json:{message:"failure"}}:{json:{external:{google:false,kakao:true,email:false}}}));
+  await page.goto("/login");
+  await expect(page.getByRole("alert",{name:"로그인 설정 오류"})).toContainText("로그인 설정 조회 실패");
+  await expect(page.getByRole("button",{name:"Google로 로그인",exact:true})).toHaveCount(0);
+  await expect(page.getByRole("textbox",{name:"이메일",exact:true})).toHaveCount(0);
+  fail=false;await page.getByRole("button",{name:"다시 시도",exact:true}).click();
+  await expect(page.getByRole("button",{name:"카카오로 로그인",exact:true})).toBeEnabled();
+  await expect(page.getByRole("alert",{name:"로그인 설정 오류"})).toHaveCount(0);
+  await expect(page.getByRole("textbox",{name:"이메일",exact:true})).toHaveCount(0);
+});
+
+test("malformed or fully disabled settings never guess a working provider", async ({page}) => {
+  await page.route("**/auth/v1/settings",route=>route.fulfill({json:{external:{google:"false",kakao:true,email:true}}}));
+  await page.goto("/login");await expect(page.getByRole("alert",{name:"로그인 설정 오류"})).toBeVisible();
+  await page.route("**/auth/v1/settings",route=>route.fulfill({json:{external:{google:false,kakao:false,email:false}}}));
+  await page.getByRole("button",{name:"다시 시도",exact:true}).click();
+  await expect(page.getByText("이용 가능한 로그인 수단 없음",{exact:true})).toBeVisible();
+  await expect(page.getByRole("button",{name:/로 로그인$/})).toHaveCount(0);
+});
+
+test("pending settings show no login action", async ({page}) => {
+  let finish!:()=>void;const gate=new Promise<void>(resolve=>{finish=resolve;});
+  await page.route("**/auth/v1/settings",async route=>{await gate;await route.fulfill({json:{external:{google:false,kakao:true,email:true}}});});
+  await page.goto("/login");await expect(page.getByText("로그인 수단 확인 중",{exact:true})).toBeVisible();
+  await expect(page.getByRole("button",{name:/로 로그인$/})).toHaveCount(0);
+  finish();await expect(page.getByRole("button",{name:"카카오로 로그인",exact:true})).toBeEnabled();
+});
+
 for (const provider of ["google", "kakao"] as const) {
   test(`${provider} sends the original destination to Supabase`, async ({ page }) => {
     const next = "/orders?tab=sell";

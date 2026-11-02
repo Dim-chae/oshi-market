@@ -6,6 +6,7 @@ import { Card } from "@/components/Card";
 import { useAuth } from "@/components/useAuth";
 import { supabase } from "@/lib/supabase";
 import { getLoginNext } from "@/lib/login";
+import { loadLoginMethods, type LoginMethods } from "@/lib/login-methods";
 
 // 이메일 링크·소셜 인증 후 같은 브라우저 세션으로 로그인. 처음이면 자동 가입
 export function LoginForm() {
@@ -17,6 +18,20 @@ export function LoginForm() {
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState<"email" | "google" | "kakao" | null>(null);
   const [error, setError] = useState("");
+  const [methods, setMethods] = useState<LoginMethods | null>(null);
+  const [settingsError, setSettingsError] = useState(false);
+  const [reload, setReload] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000);
+    void loadLoginMethods(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, controller.signal)
+      .then(value => { if (active) { setMethods(value); setSettingsError(false); } })
+      .catch(() => { if (active) setSettingsError(true); })
+      .finally(() => clearTimeout(timeout));
+    return () => { active = false; clearTimeout(timeout); controller.abort(); };
+  }, [reload]);
 
   useEffect(() => {
     const hash = new URLSearchParams(location.hash.slice(1));
@@ -40,7 +55,7 @@ export function LoginForm() {
   }, [user, next, router]);
 
   async function signIn(provider: "google" | "kakao") {
-    if (busy) return;
+    if (busy || !methods?.[provider]) return;
     setBusy(provider);
     setError("");
     try {
@@ -60,7 +75,7 @@ export function LoginForm() {
 
   async function sendLink(e: React.FormEvent) {
     e.preventDefault();
-    if (busy) return;
+    if (busy || !methods?.email) return;
     setBusy("email");
     setError("");
     try {
@@ -97,8 +112,13 @@ export function LoginForm() {
 
   return (
     <Card className="md:mx-auto md:max-w-sm">
-      <div className="mb-6 grid gap-3 border-b border-line pb-6">
-        {(["kakao", "google"] as const).map((provider) => (
+      {settingsError ? <div role="alert" aria-label="로그인 설정 오류">
+        <p className="text-sm text-point">로그인 설정 조회 실패</p>
+        <button className="min-h-11 text-sm underline" onClick={()=>{setSettingsError(false);setMethods(null);setReload(value=>value+1);}}>다시 시도</button>
+      </div> : methods === null ? <p role="status" className="text-sm">로그인 수단 확인 중</p>
+        : !methods.google && !methods.kakao && !methods.email ? <p role="status" className="text-sm">이용 가능한 로그인 수단 없음</p> : null}
+      {methods && (methods.kakao || methods.google) && <div className={`grid gap-3 ${methods.email ? "mb-6 border-b border-line pb-6" : ""}`}>
+        {(["kakao", "google"] as const).filter(provider=>methods[provider]).map((provider) => (
           <button
             key={provider}
             type="button"
@@ -109,8 +129,8 @@ export function LoginForm() {
             {provider === "kakao" ? "카카오" : "Google"}로 로그인{busy === provider ? " 연결 중" : ""}
           </button>
         ))}
-      </div>
-      <form onSubmit={sendLink}>
+      </div>}
+      {methods?.email && <form onSubmit={sendLink}>
         <h2 className="mb-3 font-bold text-[15px]">이메일로 시작하기</h2>
         <input
           type="email"
@@ -127,7 +147,7 @@ export function LoginForm() {
         >
           {busy === "email" ? "메일 전송 중" : "로그인 링크 받기"}
         </button>
-      </form>
+      </form>}
       {error && <p role="alert" aria-label="로그인 오류" className="mt-3 text-center text-xs text-point">{error}</p>}
     </Card>
   );
