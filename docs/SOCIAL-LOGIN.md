@@ -40,6 +40,10 @@ https://bagxwxvpzxepsdsrdvoi.supabase.co/auth/v1/callback
 
 [Supabase 카카오 설정 안내](https://supabase.com/docs/guides/auth/social-sign-in/auth-kakao)
 
+## 코드 배포
+
+운영 배포는 [README의 GitHub Actions 절차](../README.md#deploy-on-cloudflare-workers)를 사용한다. 로컬 `wrangler whoami`의 계정이 운영 계정과 다를 수 있으므로, 로컬 배포 전에는 대상 계정과 기존 `oshi-market` Worker 조회 성공을 확인한다. Worker 조회 실패 상태에서는 `deploy`를 실행하지 않는다.
+
 ## 실제 계정 검증
 
 - 모바일·데스크톱에서 각 공급자로 신규 가입하고 MY에 프로필이 생성되는지 확인한다.
