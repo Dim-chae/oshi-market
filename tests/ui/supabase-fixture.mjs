@@ -18,10 +18,10 @@ createServer(async (request, response) => {
   if (table === 'products' && url.searchParams.get('id')?.startsWith('eq.')) data = products.find(p => `eq.${p.id}` === url.searchParams.get('id')) ?? null;
   if (table === 'franchises') data = [{ id: 'chiikawa', name: '치이카와', aliases: [] }];
   if (table === 'listings' && url.searchParams.get('select') === '*,products(name)' && !url.searchParams.has('seller_id')) data = [
-    ['home-new','보컬로이드','2026-11-02T03:00:00Z',null,'다른 장르 새 매물'],
-    ['home-interest','치이카와','2026-11-01T03:00:00Z',null,'관심 장르 매물'],
-    ['home-wish','보컬로이드','2026-10-30T03:00:00Z','home-product','위시 상품 매물'],
-  ].map(([id,franchise_name,created_at,product_id,title])=>({id,franchise_name,created_at,product_id,title,seller_id:id,goods_type:'plush',status:'active',quantity:1,photos:[],set_franchises:[],set_characters:[],products:product_id?{name:title}:null,price:10000,body_grade:'A',box_grade:'none',sealed:true,ship_methods:['normal'],ship_fees:{},is_set:false}));
+    ['home-new','보컬로이드','2026-11-02T03:00:00Z',null,'다른 장르 새 매물',20000],
+    ['home-interest','치이카와','2026-11-01T03:00:00Z',null,'관심 장르 매물',5000],
+    ['home-wish','보컬로이드','2026-10-30T03:00:00Z','home-product','위시 상품 매물',10000],
+  ].map(([id,franchise_name,created_at,product_id,title,price])=>({id,franchise_name,created_at,product_id,title,seller_id:id,goods_type:'plush',status:'active',quantity:1,photos:[],set_franchises:[],set_characters:[],products:product_id?{name:title}:null,price,body_grade:'A',box_grade:'none',sealed:true,ship_methods:['normal'],ship_fees:{},is_set:false}));
   if (table === 'sellers') data = { id: 'test-seller', nickname: '테스트 판매자', store_chains: [], ship_fees: { normal: 3800, half: 2000 }, seller_verifications: url.searchParams.get('id') === 'eq.test-verified' ? { seller_id: 'test-seller' } : null };
   if (table === 'sellers' && url.searchParams.get('id') === 'eq.test-profile') data = {
     ...data, id: 'test-profile', user_id: '00000000-0000-0000-0000-000000000001',
