@@ -142,6 +142,7 @@ export type ProductSummary = {
 };
 
 export type OrderStatus =
+  | "payment_pending"
   | "paid"
   | "accepted"
   | "shipped"
@@ -153,6 +154,7 @@ export type OrderStatus =
   | "returned";
 
 export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
+  payment_pending: "테스트 결제 대기",
   paid: "판매자 수락 대기",
   accepted: "발송 준비 중",
   shipped: "배송 중",
@@ -166,6 +168,7 @@ export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
 
 export type Order = {
   id: string;
+  test_payment_session_id?: string | null;
   buyer_id: string;
   seller_id: string;
   status: OrderStatus;

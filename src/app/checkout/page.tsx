@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ShippingAddress } from "@/components/ShippingAddress";
 import { nameError, phoneError, addressError, pickupError, normalizePhone, shippingRpcError } from "@/lib/shipping-validation";
@@ -17,6 +17,8 @@ import { useAuth } from "@/components/useAuth";
 import { supabase } from "@/lib/supabase";
 import { BUYER_FEE_RATE, type PaymentMethod } from "@/lib/pricing";
 import { STORE_LABEL, type StoreChain } from "@/lib/types";
+
+import { paymentRequest } from "@/lib/payments/browser";
 
 const PAYMENTS: { value: PaymentMethod; label: string }[] = [
   {
@@ -50,6 +52,7 @@ export default function CheckoutPage() {
     address: "",
   });
   const [checked, setChecked] = useState({ name: false, phone: false, address: false, pickup: false });
+  const paymentRequestId = useRef<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const user = useAuth();
@@ -233,6 +236,21 @@ export default function CheckoutPage() {
               setError("");
               let submitted = false;
               try {
+                if (payment === "safe" && process.env.NEXT_PUBLIC_TEST_PAYMENTS_ENABLED === "true") {
+                  paymentRequestId.current ??= sessionStorage.getItem("oshi-payment-request") ?? crypto.randomUUID();
+                  sessionStorage.setItem("oshi-payment-request", paymentRequestId.current);
+                  const result = await paymentRequest({action:"begin",requestId:paymentRequestId.current,
+                    groups:cart.groups.map((g) => ({p_seller_id:g.seller.id,
+                      p_listing_ids:g.lines.map((l) => l.listing.id),p_ship_method:g.shipMethod,
+                      p_name:recipient.name.trim(),p_phone:normalizePhone(recipient.phone.trim()),
+                      p_address:g.shipMethod === "normal" ? recipient.address.trim() : "",
+                      p_pickup_chain:g.shipMethod === "half" ? chainOf(g) : null,
+                      p_pickup_store:g.shipMethod === "half" ? storeOf(g).trim() : null}))});
+                  sessionStorage.setItem("oshi-payment-session",result.id);
+                  router.push(`/checkout/payment?session=${result.id}`);
+                  submitted = true;
+                  return;
+                }
                 // 판매자마다 주문 하나
                 for (const g of cart.groups) {
                   const { error } = await supabase.rpc("place_order", {

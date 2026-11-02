@@ -1,7 +1,6 @@
 import "server-only";
 import { createTossTestClient } from "./toss-test-client";
 
-// Deliberately not called by checkout until authenticated payment persistence exists.
 export function getTossTestClient() {
   return createTossTestClient({
     mode: process.env.PAYMENTS_MODE,

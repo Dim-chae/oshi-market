@@ -161,6 +161,11 @@ export function OrderDetail({ id }: { id: string }) {
 
   return (
     <div className="pb-4">
+      {order.test_payment_session_id && <Card>
+        <p className="text-sm text-point">PG 테스트 주문 · 실제 청구 없음</p>
+        <p className="mt-2 text-xs text-sub">발송 전 구매자 전체 취소만 지원 · 부분 취소·배송 변경·클레임 미지원</p>
+        {!isSeller && <Link className="block min-h-11 py-3 text-sm underline" href={`/checkout/payment?session=${order.test_payment_session_id}`}>결제 상태·전체 취소</Link>}
+      </Card>}
       <Card>
         <p className="text-xs text-sub">
           {isSeller ? "판매" : <>{order.sellers.nickname}<VerifiedBadge verified={!!order.sellers.seller_verifications?.seller_id} />에게 구매</>}
@@ -234,13 +239,14 @@ export function OrderDetail({ id }: { id: string }) {
               수락
             </button>
             <button
+              disabled={!!order.test_payment_session_id}
               onClick={() => setConfirming("decline")}
               className="h-12 flex-1 rounded bg-chip"
             >
               재고 없음
             </button>
           </div>
-          {order.ship_method === "half" && (
+          {order.ship_method === "half" && !order.test_payment_session_id && (
             <button
               onClick={() => setConfirming("change")}
               className="mt-3 w-full text-xs text-sub underline"
@@ -307,12 +313,12 @@ export function OrderDetail({ id }: { id: string }) {
         <ReviewBox orderId={order.id} />
       )}
 
-      <ClaimSection
+      {!order.test_payment_session_id && <ClaimSection
         order={order}
         isSeller={isSeller}
         userId={user.id}
         onChanged={load}
-      />
+      />}
 
       {order.pickup_store && (
         <Card>
