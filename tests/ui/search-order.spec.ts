@@ -7,8 +7,8 @@ test('search orders prices, keeps query and selected order in URL, and restores 
  const cards=results.locator('a[href^="/listings/"]');
  const ordering=page.getByRole('navigation',{name:'매물 정렬'});
  await expect(cards.first()).toHaveAttribute('href','/listings/home-new');
- await expect(page.getByText('최근 매물 300건에서 검색 · 최대 120건 표시')).toBeVisible();
- await expect(page.getByText('가격은 배송비 제외')).toBeVisible();
+ await expect(page.getByText('최근 매물 300건에서 검색 · 최대 120건 표시')).toHaveCount(0);
+ await expect(page.getByText('가격은 배송비 제외')).toHaveCount(0);
  const input=page.getByRole('search',{name:'매물 검색',exact:true}).getByRole('searchbox');
  await input.fill('미제출 정렬 입력');
  await ordering.getByRole('link',{name:'낮은 가격순',exact:true}).click();
@@ -32,7 +32,8 @@ test('unsupported and repeated sort parameters fall back safely and empty result
  await page.goto('/search?q=매물&sort=unknown');
  await expect(page.getByRole('navigation',{name:'매물 정렬'}).getByRole('link',{name:'최신순',exact:true})).toHaveAttribute('aria-current','true');
  await page.goto('/search?q=a&q=b&sort=price-asc&sort=price-desc');
- await expect(page.getByText('최근 등록 20건 내 정렬')).toBeVisible();
+ await expect(page.getByText('최근 등록 20건 내 정렬')).toHaveCount(0);
+ await expect(page.getByText('가격은 배송비 제외')).toHaveCount(0);
  await expect(page.getByRole('navigation',{name:'매물 정렬'}).getByRole('link',{name:'최신순',exact:true})).toHaveAttribute('aria-current','true');
  await page.goto('/search?q=찾지못하는조건&sort=price-asc');
  await expect(page.getByText('검색 결과 없음',{exact:true})).toBeVisible();

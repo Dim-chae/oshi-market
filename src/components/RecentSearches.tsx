@@ -47,7 +47,6 @@ export function SearchForm({ q }: { q: string }) {
         </Link>
         <SearchField key={q} defaultValue={q} />
       </form>
-      <p className="mt-2 text-sm text-ink/70">장르명·캐릭터명·상품명으로 매물 검색</p>
     </div>
   );
 }

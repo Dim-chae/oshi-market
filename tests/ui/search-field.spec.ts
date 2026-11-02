@@ -2,12 +2,13 @@ import { expect, test } from '@playwright/test';
 
 const searchLabel='장르명·캐릭터명·상품명으로 매물 검색';
 
-test('search explains supported names and supports the search button and recent searches',async({page},info)=>{
+test('search keeps accessible names without redundant helper text and supports search and history',async({page},info)=>{
  await page.goto('/search');
  const form=page.getByRole('search',{name:'매물 검색',exact:true});
  const input=form.getByRole('searchbox',{name:searchLabel});
  await expect(input).toHaveAttribute('placeholder','장르명·캐릭터명·상품명 검색');
- await expect(page.getByText(searchLabel,{exact:true})).toBeVisible();
+ await expect(page.getByText(searchLabel,{exact:true})).toHaveCount(0);
+ await expect(input).toHaveAccessibleName(searchLabel);
  await expect(form.getByRole('button',{name:'검색',exact:true})).toBeVisible();
  await input.fill('테스트 인형');await input.press('Tab');
  await expect(form.getByRole('button',{name:'검색',exact:true})).toBeFocused();
