@@ -217,6 +217,7 @@ description: "오시마켓의 매물 우선 등록·점진적 상품 카탈로�
 - Next.js 16 (app router) + Tailwind v4 + Supabase (DB·Auth·Storage), Cloudflare Workers 배포 (`@opennextjs/cloudflare`, `wrangler.jsonc`)
   - Vercel 무료 플랜은 상업적 이용 불가라 2026-11-01 옮김. Next 15는 지원 종료라 같이 16으로 올림
 - 로그인: 이메일 매직링크 + 구글·카카오 OAuth 버튼. 기존 브라우저 세션을 사용하고 가입 시 `sellers` 행 자동 생성(닉네임 덕친0000). 로그인 후 같은 사이트의 원래 경로로 복귀하며 취소·실패 시 재시도 표시. 카카오 공급자 활성화·카카오 인증 화면 연결 확인(2026-11-02), 구글 공급자는 미활성화. 실제 계정 로그인 검증은 별도이며 [설정 절차](SOCIAL-LOGIN.md)와 [결정 기록](ADR-004-social-login.md) 참고. 수동 계정 연결·본인인증은 미구현
+- 카카오 로그인은 `profile_nickname profile_image`만 요청하고 `account_email`은 제외한다. Supabase의 이메일 없는 가입 허용을 유지하며 Google·이메일 로그인 범위는 유지한다. `KOE205` 진단과 범위 검증은 [소셜 로그인 안내](SOCIAL-LOGIN.md#koe205와-이메일-권한-없음) 참고.
 - 권한: 읽기는 누구나, 쓰기는 본인 것만 (RLS)
 - 사진: Storage `listing-photos` 버킷, `{user id}/` 폴더. 올리기 전 긴 변 1280px로 줄임
 - 예시 매물은 사진 없이 회색 자리표시로 한 톤. 장르별로 고르게: 치이카와 5 + 산리오·포켓몬·주술회전·귀칼·하이큐·블아·원신·보컬로이드 4개씩 (`030_samples_by_genre.sql`) + 프리렌·블루록·체인소맨·스파패·최애의 아이·봇치·원피스·코난·짱구·스타레일 3개씩 (`033`). 이름은 "캐릭터 + 종류" 일반명. 033에서 새로 넣은 장르는 예시 매물 없음

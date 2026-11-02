@@ -21,6 +21,8 @@ for (const provider of ["google", "kakao"] as const) {
     await page.waitForURL("http://127.0.0.1:45433/auth/v1/authorize**");
     const url = new URL(page.url());
     expect(url.searchParams.get("provider")).toBe(provider);
+    expect(url.searchParams.get("scope")).toBe(provider === "kakao" ? "profile_nickname profile_image" : null);
+    expect(url.searchParams.has("scopes")).toBe(false);
     expect(url.searchParams.get("redirect_to")).toBe(`http://127.0.0.1:45432/login?next=${encodeURIComponent(next)}`);
   });
 }
@@ -76,10 +78,11 @@ test("an email failure allows retry with every login option", async ({ page }) =
   await expect(page.getByRole("button", { name: "Google로 로그인", exact: true })).toBeEnabled();
 });
 
-test("OAuth callback creates the browser session before returning to the destination", async ({ page }) => {
+for (const provider of ["google", "kakao"] as const) {
+test(`${provider} callback accepts a user without email and returns to the destination`, async ({ page }) => {
   const userId = "00000000-0000-0000-0000-000000000001";
   await page.route("**/auth/v1/user", (route) => route.fulfill({ json: {
-    id: userId, aud: "authenticated", role: "authenticated", app_metadata: { provider: "google" }, user_metadata: {},
+    id: userId, aud: "authenticated", role: "authenticated", app_metadata: { provider }, user_metadata: {},
   } }));
   const expires = Math.floor(Date.now() / 1000) + 3600;
   const token = `${Buffer.from(JSON.stringify({ alg: "HS256", typ: "JWT" })).toString("base64url")}.${Buffer.from(JSON.stringify({ sub: userId, exp: expires })).toString("base64url")}.test`;
@@ -89,3 +92,4 @@ test("OAuth callback creates the browser session before returning to the destina
   const session = await page.evaluate(() => JSON.parse(localStorage.getItem(Object.keys(localStorage).find((key) => /^sb-.*-auth-token$/.test(key)) ?? "") ?? "null"));
   expect(session?.user.id).toBe(userId);
 });
+}

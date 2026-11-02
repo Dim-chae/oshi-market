@@ -48,6 +48,7 @@ export function LoginForm() {
         provider,
         options: {
           redirectTo: `${location.origin}/login?next=${encodeURIComponent(next)}`,
+          ...(provider === "kakao" ? { queryParams: { scope: "profile_nickname profile_image" } } : {}),
         },
       });
       if (error) throw error;

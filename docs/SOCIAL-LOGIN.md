@@ -1,5 +1,5 @@
 ---
-description: "구글·카카오 로그인 운영 활성화에 필요한 개발자 콘솔, Supabase 리디렉션·공급자 설정과 실제 계정 검증 절차."
+description: "구글·카카오 로그인 운영 활성화에 필요한 개발자 콘솔, Supabase 리디렉션·공급자 설정과 이메일 없는 카카오 요청 범위와 실제 계정 검증 절차."
 ---
 
 # 구글·카카오 로그인 활성화
@@ -35,8 +35,18 @@ https://bagxwxvpzxepsdsrdvoi.supabase.co/auth/v1/callback
 1. Kakao Developers에서 앱을 생성하고 웹 플랫폼에 `https://oshi.market`과 필요한 개발·예비 도메인을 등록한다.
 2. 카카오 로그인을 활성화하고 Redirect URI에 위 Supabase 콜백을 등록한다.
 3. REST API 키와 활성화한 카카오 로그인 Client Secret을 Supabase → Authentication → Sign In / Providers → Kakao에 입력하고 활성화한다. Admin 키·JavaScript 키와 구분한다.
-4. 동의항목은 필요한 범위만 설정한다. 이메일 동의항목을 사용할 수 없거나 이메일을 요청하지 않으면 Supabase Kakao 설정의 **Allow users without an email**을 켠다. 이메일 제공을 가입 필수 조건으로 삼지 않는다.
+4. 닉네임(`profile_nickname`)·프로필 사진(`profile_image`) 동의항목을 사용 설정한다. 현재 앱은 두 항목만 요청하며 이메일(`account_email`)은 요청하지 않는다. Supabase Kakao 설정의 **Allow users without an email**은 켜 둔다. 이메일 제공을 가입 필수 조건으로 삼지 않는다.
 5. 이메일 동의항목의 Biz App 요건과 실제 앱의 사용 가능 항목은 개발자 콘솔에서 확인한다.
+
+### KOE205와 이메일 권한 없음
+
+`KOE205`는 카카오 앱에서 허용하지 않은 동의항목을 요청할 때 발생한다. 이메일 없는 가입 허용 설정은 이메일 요청 범위를 자동 제거하지 않는다. 실제 운영 Supabase에서도 이 설정이 켜진 상태로 기본 요청에 `account_email`이 포함되는 것을 확인했다(2026-11-02).
+
+현재 카카오 요청은 `options.queryParams.scope`를 `profile_nickname profile_image`로 지정한다. 일반 `options.scopes`는 기본 범위에 추가되므로 이메일 제외 용도로 사용하지 않는다. Google과 이메일 매직링크 요청은 변경하지 않는다.
+
+카카오 동의항목을 저장한 뒤 기존 오류 화면 새로고침 대신 오시마켓 로그인 버튼에서 다시 시작한다. 실제 Supabase가 돌려주는 카카오 인가 URL의 `scope`에 두 항목만 있고 `account_email`이 없는지 확인한다. OAuth 공급자 업데이트 시에도 이 조건을 재확인한다. 인가 URL의 상태 값·토큰·비밀 키는 기록하지 않는다.
+
+[카카오 오류 안내](https://developers.kakao.com/docs/ko/kakaologin/trouble-shooting), [Supabase 공급자 구현](https://github.com/supabase/auth/blob/master/internal/api/provider/kakao.go) 참고. 인가 URL의 범위 확인은 실제 계정 로그인 완료 검증과 구분한다.
 
 [Supabase 카카오 설정 안내](https://supabase.com/docs/guides/auth/social-sign-in/auth-kakao)
 
