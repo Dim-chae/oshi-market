@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test";
 
-test("brand mark and browser icons share the shopping-bag identity", async ({ page, request }, testInfo) => {
+test("brand mark and browser icons share the collectible-card identity", async ({ page, request }, testInfo) => {
   await page.goto("/");
+  await expect(page.getByRole("heading", { name: "추천 상품", exact: true })).toBeVisible();
   const header = page.locator("header:visible");
   await expect(header.getByText("오시마켓", { exact: true })).toBeVisible();
   const mark = header.locator('img[src="/icon.svg"]');
@@ -14,7 +15,7 @@ test("brand mark and browser icons share the shopping-bag identity", async ({ pa
   expect(svgHref).toBeTruthy();
   const svg = await request.get(svgHref!);
   expect(svg.ok()).toBe(true);
-  expect(await svg.text()).toContain('fill="#e8384f"');
+  expect(await svg.text()).toContain('fill="#c83269"');
   for (const path of ["/favicon.ico", "/apple-icon.png"]) {
     const response = await request.get(path);
     expect(response.ok()).toBe(true);
@@ -24,6 +25,7 @@ test("brand mark and browser icons share the shopping-bag identity", async ({ pa
   if (testInfo.project.name === "desktop") {
     await header.getByRole("link", { name: "오시마켓", exact: true }).click();
     await expect(page).toHaveURL("/");
+    await expect(page.getByRole("heading", { name: "추천 상품", exact: true })).toBeVisible();
   }
   await page.screenshot({ path: testInfo.outputPath("brand.png") });
 });
