@@ -80,14 +80,21 @@ export async function checkPaymentCredentials(env,request=fetch) {
  if(!/^test_ck_[A-Za-z0-9_-]+$/.test(env.TOSS_CLIENT_KEY??'') || !/^test_sk_[A-Za-z0-9_-]+$/.test(env.TOSS_SECRET_KEY??''))throw Error('API individual integration test keys required');
  if(!env.SUPABASE_SERVICE_ROLE_KEY)throw Error('Missing Supabase server key');
  let response;
+ let tossError;
  try{
   response=await request('https://api.tosspayments.com/v1/payments/orders/oshi-credential-check-no-payment',{
    redirect:'error',signal:AbortSignal.timeout(15000),
    headers:{Authorization:`Basic ${Buffer.from(`${env.TOSS_SECRET_KEY}:`).toString('base64')}`},
   });
- }catch{throw Error('Toss test credential check failed');}
- const payload=await response.json().catch(()=>null);
- if(response.status!==404 || payload?.code!=='NOT_FOUND_PAYMENT')throw Error(`Toss test credential check failed (HTTP ${response.status})`);
+ }catch{tossError='Toss test credential check failed (network)';}
+ if(response){
+  const payload=await response.json().catch(()=>null);
+  const knownCodes=['FORBIDDEN_REQUEST','FORBIDDEN_API','FORBIDDEN_CONSECUTIVE_REQUEST','INCORRECT_BASIC_AUTH_FORMAT','UNAUTHORIZED_KEY','NOT_SUPPORTED_API_FOR_TEST_KEY','INVALID_API_KEY','NOT_FOUND'];
+  if(response.status!==404 || payload?.code!=='NOT_FOUND_PAYMENT'){
+   const code=knownCodes.includes(payload?.code)?`; ${payload.code}`:'';
+   tossError=`Toss test credential check failed (HTTP ${response.status}${code})`;
+  }
+ }
  const key=env.SUPABASE_SERVICE_ROLE_KEY;
  const headers={apikey:key};
  if(!key.startsWith('sb_secret_'))headers.Authorization=`Bearer ${key}`;
@@ -97,6 +104,7 @@ export async function checkPaymentCredentials(env,request=fetch) {
   });
  }catch{throw Error('Supabase server key check failed');}
  if(!response.ok)throw Error(`Supabase server key check failed (HTTP ${response.status})`);
+ if(tossError)throw Error(`${tossError}; Supabase private table access passed`);
  return {tossSecretAuthenticated:true,supabasePrivateTableAccessible:true};
 }
 

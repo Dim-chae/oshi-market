@@ -46,6 +46,14 @@ test('network and provider errors never expose credentials or external response 
  await assert.rejects(setupPaymentDatabase(env,'apply',async()=>{throw Error(env.SUPABASE_ACCESS_TOKEN);}),error=>!error.message.includes(env.SUPABASE_ACCESS_TOKEN));
  await assert.rejects(checkPaymentCredentials(env,async()=>new Response(JSON.stringify({code:env.TOSS_SECRET_KEY}),{status:401})),error=>!error.message.includes(env.TOSS_SECRET_KEY));
 });
+test('a rejected Toss probe still checks Supabase and only reports allowlisted provider codes',async()=>{
+ let calls=0;
+ await assert.rejects(checkPaymentCredentials(env,async()=>{
+  calls++;
+  return calls===1?new Response(JSON.stringify({code:'FORBIDDEN_REQUEST',message:'private provider response'}),{status:403}):ok([]);
+ }),error=>error.message.includes('FORBIDDEN_REQUEST')&&error.message.includes('Supabase private table access passed')&&!error.message.includes('private provider response'));
+ assert.equal(calls,2);
+});
 test('credential probe only reads a nonexistent Toss order and an empty private Supabase table',async()=>{
  const calls=[];
  const result=await checkPaymentCredentials(env,async(url,options)=>{
