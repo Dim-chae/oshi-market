@@ -5,8 +5,7 @@ import { SellerListings } from "./SellerListings";
 import { TabBar } from "@/components/TabBar";
 import { TopBar } from "@/components/TopBar";
 import { getFeed, getSellerProfile } from "@/lib/data";
-import { won } from "@/lib/format";
-import { SHIP_METHOD_LABEL, SHIP_METHODS, STORE_LABEL } from "@/lib/types";
+import { SellerShippingInfo } from "./SellerShippingInfo";
 
 export const dynamic = "force-dynamic";
 
@@ -59,36 +58,7 @@ export default async function SellerPage({
             {seller.profileGenres.map((genre) => <li key={genre} className="max-w-full break-words rounded border border-line px-2.5 py-1 text-xs">{genre}</li>)}
           </ul>
         )}
-        <dl className="mt-4 flex flex-col gap-1.5 border-t border-line pt-3 text-[13px]">
-          {SHIP_METHODS.map((m) => (
-            <div key={m} className="flex gap-3">
-              <dt className="w-16 shrink-0 text-sub">{SHIP_METHOD_LABEL[m]}</dt>
-              <dd>
-                {won(seller.shipFees[m])}
-                {m === "half" && (
-                  <span className="ml-1.5 text-sub">
-                    {seller.storeChains.map((c) => STORE_LABEL[c]).join("·")}
-                  </span>
-                )}
-              </dd>
-            </div>
-          ))}
-          {(seller.freeShippingOver || seller.bundleDiscount) && (
-            <div className="flex gap-3">
-              <dt className="w-16 shrink-0 text-sub">혜택</dt>
-              <dd>
-                {[
-                  seller.freeShippingOver &&
-                    `${won(seller.freeShippingOver)} 이상 무료배송`,
-                  seller.bundleDiscount &&
-                    `${seller.bundleDiscount.minCount}개 이상 ${Math.round(seller.bundleDiscount.rate * 100)}% 할인`,
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
-              </dd>
-            </div>
-          )}
-        </dl>
+        <SellerShippingInfo seller={seller} />
       </section>
 
       <section className="mt-2 grow bg-card px-4 pt-4 pb-8 md:mt-0 md:px-0">

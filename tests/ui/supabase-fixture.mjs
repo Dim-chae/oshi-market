@@ -27,6 +27,10 @@ createServer(async (request, response) => {
     ...data, id: 'test-profile', user_id: '00000000-0000-0000-0000-000000000001',
     bio: '소개 첫 줄\n둘째 줄', profile_genres: ['치이카와', '직접 입력 장르'],
   };
+  if (table === 'sellers' && ['eq.test-shipping','eq.test-shipping-bundle'].includes(url.searchParams.get('id'))) data = {
+    ...data, store_chains: ['gs','cu','seven'], free_shipping_over: url.searchParams.get('id') === 'eq.test-shipping' ? 60000 : null,
+    bundle_min_count: 3, bundle_rate: 0.1,
+  };
   if (table === 'listings' && url.searchParams.get('franchise_name') === 'eq.카탈로그검증') {
     data = url.searchParams.get('is_set') === 'eq.false' ? [
       ['ready-1', products[0], null, 12000], ['ready-2', products[0], null, 9000],
