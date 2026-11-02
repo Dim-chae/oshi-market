@@ -1,3 +1,4 @@
+import { SellerProfileEditLink } from "@/components/SellerProfileEditLink";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { notFound } from "next/navigation";
 import { SellerListings } from "./SellerListings";
@@ -37,8 +38,8 @@ export default async function SellerPage({
           ) : (
             <div className="size-16 shrink-0 rounded-full bg-chip" />
           )}
-          <div className="flex flex-col gap-1">
-            <span className="text-lg font-bold">{seller.nickname}<VerifiedBadge verified={seller.verified} /></span>
+          <div className="flex min-w-0 flex-col gap-1">
+            <span className="break-words text-lg font-bold">{seller.nickname}<VerifiedBadge verified={seller.verified} /></span>
             <span className="text-[13px] text-sub">
               {rating !== null && (
                 <span className="mr-1.5 font-bold text-ink">
@@ -49,6 +50,13 @@ export default async function SellerPage({
             </span>
           </div>
         </div>
+        {seller.bio && <p className="mt-4 max-w-prose whitespace-pre-wrap break-words text-sm leading-relaxed">{seller.bio}</p>}
+        {!!seller.profileGenres?.length && (
+          <ul aria-label="프로필 장르" className="mt-3 flex flex-wrap gap-2">
+            {seller.profileGenres.map((genre) => <li key={genre} className="max-w-full break-words rounded border border-line px-2.5 py-1 text-xs">{genre}</li>)}
+          </ul>
+        )}
+        <SellerProfileEditLink userId={seller.userId} />
         <dl className="mt-4 flex flex-col gap-1.5 border-t border-line pt-3 text-[13px]">
           {SHIP_METHODS.map((m) => (
             <div key={m} className="flex gap-3">

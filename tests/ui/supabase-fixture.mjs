@@ -22,6 +22,10 @@ createServer(async (request, response) => {
     ['home-wish','보컬로이드','2026-10-30T03:00:00Z','home-product','위시 상품 매물'],
   ].map(([id,franchise_name,created_at,product_id,title])=>({id,franchise_name,created_at,product_id,title,seller_id:id,goods_type:'plush',status:'active',quantity:1,photos:[],set_franchises:[],set_characters:[],products:product_id?{name:title}:null,price:10000,body_grade:'A',box_grade:'none',sealed:true,ship_methods:['normal'],ship_fees:{},is_set:false}));
   if (table === 'sellers') data = { id: 'test-seller', nickname: '테스트 판매자', store_chains: [], ship_fees: { normal: 3800, half: 2000 }, seller_verifications: url.searchParams.get('id') === 'eq.test-verified' ? { seller_id: 'test-seller' } : null };
+  if (table === 'sellers' && url.searchParams.get('id') === 'eq.test-profile') data = {
+    ...data, id: 'test-profile', user_id: '00000000-0000-0000-0000-000000000001',
+    bio: '소개 첫 줄\n둘째 줄', profile_genres: ['치이카와', '직접 입력 장르'],
+  };
   if (table === 'is_admin') data = true;
   if (table === 'product_wish_counts') {
     let body = ''; for await (const chunk of request) body += chunk;

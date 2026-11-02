@@ -50,6 +50,7 @@ CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... npm run deploy
 - 변경은 `supabase/NNN_설명.sql` 새 파일로. 실행한 파일은 고치지 않는다. 운영 DB 적용 번호 041(`order_shipping_validation`, 2026-11-02 적용·트리거와 실행 권한 확인 완료). 주문 검증 앱 배포 상태는 `docs/WORKLOG.md` 참고
 - 실행: Supabase SQL Editor 또는 Management API (`POST https://api.supabase.com/v1/projects/bagxwxvpzxepsdsrdvoi/database/query`, Bearer 개인 토큰)
 - 테스트는 `begin; ... rollback;`. 사용자 흉내: `select set_config('request.jwt.claims', '{"sub":"<uuid>","role":"authenticated"}', true); set local role authenticated;`
+- 판매자 공개 프로필 042는 로컬 구현·검증 단계. 앱 배포 전에 운영 DB 적용 필요. 계약은 `docs/SPEC.md`의 판매자 페이지, 검증은 `docs/WORKLOG.md` 참고
 - 권한은 RLS. 상태 바꾸기(주문·클레임·후기·상품 승인·운영자 판매글 관리)는 전부 `security definer` 함수로만
 
 ## 5. 데이터 모델
@@ -62,7 +63,7 @@ CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... npm run deploy
 - `genre_requests`: 장르 요청·검토 이력. 본인·운영자만 조회, `request_genre`·`review_genre_request`로만 등록·승인·기존 장르 연결·거절
 - `products`(카탈로그): `status` approved/pending, `aliases`, `photo`, `created_by`. 사용자는 "등록 요청"(pending, 사진 필수)만, 운영자가 승인/합치기/거절
 - `listings`(매물): product_id 또는 title, franchise_name, character, goods_type(10종), body_grade/box_grade/sealed, photos[], ship_methods(normal/half), ship_fees, quantity, is_set·set_*, status(active/reserved/sold/hidden)
-- `sellers`(사용자 = 판매자 겸 구매자, 가입 시 자동 생성, 닉네임 덕친NNNN): ship_fees, store_chains, free_shipping_over, bundle_*, interests, avatar_url
+- `sellers`(사용자 = 판매자 겸 구매자, 가입 시 자동 생성, 닉네임 덕친NNNN): ship_fees, store_chains, free_shipping_over, bundle_*, interests, avatar_url, bio, profile_genres(공개 장르, interests와 별도)
 - `orders`, `order_items`, `seller_bank`, `claims`, `reviews`, `notifications`(order_id 또는 listing_id), `wishes`(product_id 또는 keyword), `admins`
 - 함수: `place_order`, `respond_order`, `request_ship_change`, `answer_ship_change`, `ship_order`, `complete_order`, `expire_orders`(pg_cron 10분), `file_claim`·`respond_claim`·`answer_refund`·`ship_return`·`confirm_return`·`withdraw_claim`, `write_review`, `seller_reviews`, `seller_completed_count`, `product_wish_counts`, `approve_product`·`merge_product`·`reject_product`, `is_admin`
 - 트리거: 주문 상태 변경 → 상대방 알림, 새 매물 → 위시한 사람 알림
@@ -72,7 +73,7 @@ CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... npm run deploy
 - `/` 홈: 관심·위시·최신성 추천 10건(후보 300건), 모든 장르 신규 등록 60건. 장르 칩은 추천만 필터 (`HomeFeed`, `ListingCard`)
 - `/search` 최근 검색 + 결과 격자 (단어 순서 무관, 장르·캐릭터 이름이면 `/browse`로)
 - `/browse`, `/products/[id]`(가격 비교·위시·"N명이 찾는 중"), `/group`(같은 이름 자유 매물)
-- `/listings/[id]`(넓은 화면 2단), `/listings/[id]/edit`, `/sellers/[id]`(평점·후기·장르 칩)
+- `/listings/[id]`(넓은 화면 2단), `/listings/[id]/edit`, `/sellers/[id]`(소개·공개 장르·평점·후기, 본인 프로필 설정은 `/me?v=profile`)
 - `/sell` 판매 등록 (탭바 없는 전체 화면)
 - `/cart`, `/checkout`, `/orders`(`?tab=sell`이면 판매내역), `/orders/[id]`(수락·송장·구매확정·클레임·후기)
 - `/me` MY (`?v=profile|shipping|bank|listings|wish`), `/me/notifications`(알림 설정), `/me/withdraw`(탈퇴 신청), `/notifications`, `/admin`(상품·장르 요청, 클레임, 판매글 관리)

@@ -9,7 +9,7 @@ import { Card } from "@/components/Card";
 import { Thumb } from "@/components/Thumb";
 import { useAuth } from "@/components/useAuth";
 import { listingName, won } from "@/lib/format";
-import { uploadListingPhotos } from "@/lib/photos";
+import { SellerProfileEditor } from "./SellerProfileEditor";
 import { WishList } from "./WishList";
 import { supabase } from "@/lib/supabase";
 import {
@@ -150,7 +150,6 @@ export function MyPage() {
   const [bank, setBank] = useState({ bank: "", account: "", holder: "" });
   const [bankSaved, setBankSaved] = useState(false);
   const [error, setError] = useState("");
-  const [uploading, setUploading] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const [listError, setListError] = useState("");
   // 상태 바꾸기는 한 번 확인받고
@@ -206,14 +205,13 @@ export function MyPage() {
     })();
   }, [user]);
 
-  async function saveProfile(e: React.FormEvent) {
+  async function saveShipping(e: React.FormEvent) {
     e.preventDefault();
     if (!seller) return;
     setError("");
     const { error } = await supabase
       .from("sellers")
       .update({
-        nickname: seller.nickname.trim(),
         ship_fees: Object.fromEntries(
           SHIP_METHODS.map((m) => [m, Number(seller.shipFees[m]) || 0]),
         ),
@@ -315,65 +313,14 @@ export function MyPage() {
   );
   const activeCount = listings.filter((l) => l.status === "active").length;
 
-  if (view === "profile" && seller)
-    return (
-      <div className="flex grow flex-col bg-card">
-        <SubHeader title="프로필" />
-        <form onSubmit={saveProfile} className="px-4 py-4 md:px-0">
-          {/* 사진은 고르는 즉시 올리고 저장 */}
-          <label className="mx-auto mb-4 block w-fit cursor-pointer">
-            <Avatar url={seller.avatarUrl} className="size-24" />
-            <span className="mt-2 block text-center text-xs text-sub">
-              {uploading ? "올리는 중…" : "사진 변경"}
-            </span>
-            <input
-              type="file"
-              accept="image/*"
-              className="hidden"
-              onChange={async (e) => {
-                const file = e.target.files?.[0];
-                e.target.value = "";
-                if (!file || !user) return;
-                setUploading(true);
-                try {
-                  const [url] = await uploadListingPhotos(user.id, [file]);
-                  await supabase
-                    .from("sellers")
-                    .update({ avatar_url: url })
-                    .eq("id", seller.id);
-                  setSeller((prev) =>
-                    prev ? { ...prev, avatarUrl: url } : prev,
-                  );
-                } catch {
-                  setError("사진 업로드 실패");
-                }
-                setUploading(false);
-              }}
-            />
-          </label>
-          <input
-            value={seller.nickname}
-            onChange={(e) => edit({ nickname: e.target.value })}
-            placeholder="닉네임"
-            className={input}
-          />
-          <SaveButton
-            label={saved ? "저장됨" : "저장"}
-            disabled={!seller.nickname.trim()}
-          />
-          {error && (
-            <p className="mt-2 text-center text-xs text-point">{error}</p>
-          )}
-        </form>
-        <Link href="/me/withdraw" className="mx-4 mt-auto self-start py-5 text-xs text-sub underline underline-offset-2 md:mx-0">회원 탈퇴</Link>
-      </div>
-    );
+  if (view === "profile")
+    return <SellerProfileEditor key={user.id} userId={user.id} onSaved={(profile) => setSeller((prev) => prev && { ...prev, nickname: profile.nickname, avatarUrl: profile.avatar_url ?? "" })} />;
 
   if (view === "shipping" && seller)
     return (
       <div className="flex grow flex-col bg-card">
         <SubHeader title="배송비 설정" />
-        <form onSubmit={saveProfile} className="px-4 py-2 md:px-0">
+        <form onSubmit={saveShipping} className="px-4 py-2 md:px-0">
           {SHIP_METHODS.map((m) => (
             <label
               key={m}

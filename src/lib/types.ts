@@ -121,6 +121,8 @@ export type Seller = {
   nickname: string;
   verified?: boolean;
   avatarUrl?: string;
+  bio?: string;
+  profileGenres?: string[];
   // 방법별 기본 택배비
   shipFees: Record<ShipMethod, number>;
   // 반값택배 보낼 수 있는 편의점
