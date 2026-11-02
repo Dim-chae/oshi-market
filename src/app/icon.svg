@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="180 0 430 430" fill="none">
   <g transform="rotate(-13 310 198)">
-    <rect x="210" y="58" width="200" height="280" rx="28" fill="#ce3862"/>
+    <rect x="210" y="58" width="200" height="280" rx="28" fill="#f05283"/>
     <rect x="229" y="77" width="162" height="242" rx="10" stroke="white" stroke-width="12"/>
   </g>
   <g transform="rotate(13 482 207)">
-    <rect x="382" y="65" width="200" height="284" rx="28" fill="#ce3862"/>
+    <rect x="382" y="65" width="200" height="284" rx="28" fill="#f05283"/>
     <rect x="401" y="84" width="162" height="246" rx="10" stroke="white" stroke-width="12"/>
   </g>
   <path d="M389 178C350 117 292 141 292 186C292 225 344 262 391 292C438 260 490 222 490 183C490 139 429 120 389 178Z" fill="white"/>
