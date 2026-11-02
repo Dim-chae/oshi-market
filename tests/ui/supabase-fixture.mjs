@@ -16,6 +16,10 @@ createServer(async (request, response) => {
   let data = [];
   if (table === 'products') data = products;
   if (table === 'products' && url.searchParams.get('id')?.startsWith('eq.')) data = products.find(p => `eq.${p.id}` === url.searchParams.get('id')) ?? null;
+  if (table === 'products' && /^eq\.grid-[0-4]$/.test(url.searchParams.get('id') ?? '')) {
+    const index = Number(url.searchParams.get('id').slice(-1));
+    data = {id:`grid-${index}`,franchise_id:'test-grid',name:`화면 검사 상품 ${index+1}`,type:index===4?'figure':'mascot',character:index===3?'하치와레':'우사기',status:'approved',photo:`http://127.0.0.1:45433/storage/v1/object/public/grid-${index}.jpg`};
+  }
   if (table === 'franchises') data = [{ id: 'chiikawa', name: '치이카와', aliases: [] }];
   if (table === 'listings' && url.searchParams.get('select') === '*,products(name)' && !url.searchParams.has('seller_id')) data = [
     ['home-new','보컬로이드','2026-11-02T03:00:00Z',null,'다른 장르 새 매물',20000],
@@ -44,6 +48,15 @@ createServer(async (request, response) => {
       photos: [`http://127.0.0.1:45433/storage/v1/object/public/listing-${id}.jpg`],
       ship_methods: ['normal'], ship_fees: {}, is_set: false, set_franchises: [], set_characters: [], created_at: '2026-11-02T00:00:00Z',
     })) : [];
+  }
+  if (table === 'listings' && url.searchParams.get('franchise_name') === 'eq.카탈로그격자') {
+    if (url.searchParams.get('select') === 'character') data = [{ character: '우사기' }, { character: '하치와레' }];
+    else data = Array.from({ length: 5 }, (_, index) => {
+      const type = index === 4 ? 'figure' : 'mascot';
+      const character = index === 3 ? '하치와레' : '우사기';
+      const product = { id: `grid-${index}`, franchise_id: 'test-grid', name: `화면 검사 상품 ${index + 1}`, type, character, status: 'approved', photo: `http://127.0.0.1:45433/storage/v1/object/public/grid-${index}.jpg` };
+      return { id: `grid-listing-${index}`, product_id: product.id, products: product, sellers: { id: 'test-seller', nickname: '테스트 판매자', ship_fees: {normal:3800}, store_chains:[] }, seller_id: 'test-seller', franchise_name:'카탈로그격자', character, goods_type:type, price:(5-index)*10000, status:'active', quantity:1, is_set:false, set_franchises:[], set_characters:[], photos:[], ship_methods:['normal'], ship_fees:{}, body_grade:'A', box_grade:'none', sealed:true, created_at:'2026-11-02T00:00:00Z' };
+    }).filter(row => !url.searchParams.has('character') || url.searchParams.get('character') === `eq.${row.character}`);
   }
   if(table==='listings' && url.searchParams.get('product_id')==='eq.test-p1')data=[
     {id:'offer-a',price:9000,body_grade:'A',sealed:true,ship_methods:['normal'],ship_fees:{normal:4000}},
