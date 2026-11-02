@@ -42,8 +42,8 @@ function Panel({userId}:{userId:string}){
   }
   return <section className="grow bg-card px-4 py-5 md:px-0" aria-label="회원 탈퇴">
     <h1 className="text-lg font-bold">회원 탈퇴 신청</h1>
-    <p className="mt-3 text-sm">운영자 확인 후 처리</p>
-    <p className="mt-2 text-sm text-sub">접수 후에도 계정 유지 · 처리 전 신청 취소 가능</p>
+    <p className="mt-3 text-sm">운영자 확인 후 탈퇴 처리</p>
+    <p className="mt-2 text-sm text-sub">신청만으로 계정이 삭제되지는 않습니다. 처리 전까지 신청을 취소할 수 있습니다.</p>
     {loading&&<p role="status" className="py-6 text-sm">탈퇴 조건 확인 중</p>}
     {error&&<p role="alert" className="mt-4 text-sm text-point">{error}</p>}
     {!loading&&!ready&&<button onClick={()=>{setLoading(true);void load();}} className="min-h-11 text-sm underline">다시 조회</button>}
@@ -52,10 +52,10 @@ function Panel({userId}:{userId:string}){
       <button disabled={busy} onClick={()=>act(true)} className="mt-4 min-h-11 w-full rounded border border-line text-sm disabled:opacity-40">탈퇴 신청 취소</button>
     </div>:<>
       {blocker&&<p className="mt-6 text-sm text-point">{blockerText(blocker)}</p>}
-      <div className="mt-6 border-y border-line py-4 text-sm"><p>진행 중 구매·판매 종료 후 신청</p><p className="mt-2">거래·분쟁 기록은 별도 보존 검토</p></div>
-      <label className="mt-5 block text-sm">탈퇴 사유 <span className="text-xs text-sub">선택</span><textarea maxLength={1000} value={reason} disabled={busy} onChange={e=>setReason(e.target.value)} className="mt-2 min-h-28 w-full border border-line bg-transparent p-3 text-sm focus-visible:outline-2" /></label>
-      <label className="mt-3 flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={consent} disabled={busy} onChange={e=>setConsent(e.target.checked)} />탈퇴 신청 및 처리 방식 확인</label>
-      <button disabled={busy||!consent||!!blocker} onClick={()=>act()} className="mt-4 min-h-11 w-full rounded bg-accent text-sm font-bold text-white disabled:opacity-40">{busy?"접수 중…":"탈퇴 신청"}</button>
+      <div className="mt-6 border-y border-line py-4 text-sm"><p>진행 중인 거래가 있으면 거래 종료 후 신청할 수 있습니다.</p></div>
+      <label className="mt-5 block text-sm">탈퇴 사유 <span className="text-xs text-sub">(선택)</span><textarea maxLength={1000} value={reason} disabled={busy} onChange={e=>setReason(e.target.value)} className="mt-2 min-h-28 w-full border border-line bg-transparent p-3 text-sm focus-visible:outline-2" /></label>
+      <label className="mt-3 flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={consent} disabled={busy} onChange={e=>setConsent(e.target.checked)} />탈퇴 신청 후 처리 절차를 확인했습니다</label>
+      <button disabled={busy||!consent||!!blocker} onClick={()=>act()} className="mt-4 min-h-11 w-full rounded bg-accent text-sm font-bold text-white disabled:opacity-40">{busy?"접수 중…":"탈퇴 신청하기"}</button>
     </>)}
     <Link href="/me?v=profile" className="mt-5 inline-flex min-h-11 items-center text-sm underline">프로필로 돌아가기</Link>
   </section>;

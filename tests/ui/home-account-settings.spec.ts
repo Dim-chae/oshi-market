@@ -51,21 +51,21 @@ test('withdrawal is explicitly a request, needs consent, confirms cancellation, 
  await eligible(page);let calls=0,pending=false;
  await page.route('**/rest/v1/withdrawal_requests?*',r=>r.fulfill({json:pending?{id:'test-request'}:null}));
  await page.route('**/rest/v1/rpc/request_withdrawal',r=>{calls++;expect(r.request().postDataJSON()).toEqual({p_reason:'테스트 탈퇴 사유'});pending=true;return r.fulfill({json:'test-request'});});
- await page.goto('/me/withdraw');const submit=page.getByRole('button',{name:'탈퇴 신청',exact:true});await expect(submit).toBeDisabled();await page.getByLabel('탈퇴 사유').fill('테스트 탈퇴 사유');await page.getByLabel('탈퇴 신청 및 처리 방식 확인').check();
+ await page.goto('/me/withdraw');await expect(page.getByText('운영자 확인 후 탈퇴 처리',{exact:true})).toBeVisible();await expect(page.getByText('진행 중인 거래가 있으면 거래 종료 후 신청할 수 있습니다.',{exact:true})).toBeVisible();await expect(page.getByText('거래·분쟁 기록은 별도 보존 검토',{exact:true})).toHaveCount(0);await page.screenshot({path:info.outputPath('withdrawal-form.png'),fullPage:true});const submit=page.getByRole('button',{name:'탈퇴 신청하기',exact:true});await expect(submit).toBeDisabled();await page.getByLabel('탈퇴 사유').fill('테스트 탈퇴 사유');await page.getByLabel('탈퇴 신청 후 처리 절차를 확인했습니다').check();
  page.once('dialog',d=>d.dismiss());await submit.click();expect(calls).toBe(0);page.once('dialog',d=>d.accept());await submit.click();await expect(page.getByRole('status')).toHaveText('탈퇴 신청 접수 완료');await page.reload();await expect(page.getByRole('status')).toHaveText('탈퇴 신청 접수 완료');
- await expect(page.getByText('접수 후에도 계정 유지 · 처리 전 신청 취소 가능')).toBeVisible();await page.screenshot({path:info.outputPath('withdrawal-pending.png'),fullPage:true});
+ await expect(page.getByText('신청만으로 계정이 삭제되지는 않습니다. 처리 전까지 신청을 취소할 수 있습니다.')).toBeVisible();await page.screenshot({path:info.outputPath('withdrawal-pending.png'),fullPage:true});
 });
 for(const [code,label]of [['active_orders','진행 중 거래 종료 후 신청 가능'],['last_admin','운영자 권한 인계 후 신청 가능']])test(`withdrawal blocks ${code} before submission`,async({page})=>{
- await eligible(page);await page.route('**/rest/v1/rpc/withdrawal_blocker',r=>r.fulfill({json:code}));await page.goto('/me/withdraw');await expect(page.getByText(label,{exact:true})).toBeVisible();await page.getByLabel('탈퇴 신청 및 처리 방식 확인').check();await expect(page.getByRole('button',{name:'탈퇴 신청',exact:true})).toBeDisabled();
+ await eligible(page);await page.route('**/rest/v1/rpc/withdrawal_blocker',r=>r.fulfill({json:code}));await page.goto('/me/withdraw');await expect(page.getByText(label,{exact:true})).toBeVisible();await page.getByLabel('탈퇴 신청 후 처리 절차를 확인했습니다').check();await expect(page.getByRole('button',{name:'탈퇴 신청하기',exact:true})).toBeDisabled();
 });
 test('failed withdrawal request preserves reason and allows retry; pending request can be cancelled',async({page})=>{
  await eligible(page);let fail=true,pending=false;
  await page.route('**/rest/v1/rpc/request_withdrawal',r=>{if(fail)return r.fulfill({status:400,json:{message:'failed'}});pending=true;return r.fulfill({json:'test-request'});});
  await page.route('**/rest/v1/withdrawal_requests?*',r=>r.fulfill({json:pending?{id:'test-request'}:null}));
  await page.route('**/rest/v1/rpc/cancel_withdrawal',r=>{expect(r.request().postDataJSON()).toEqual({p_id:'test-request'});pending=false;return r.fulfill({json:null});});
- await page.goto('/me/withdraw');await page.getByLabel('탈퇴 사유').fill('유지할 사유');await page.getByLabel('탈퇴 신청 및 처리 방식 확인').check();page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'탈퇴 신청',exact:true}).click();
+ await page.goto('/me/withdraw');await page.getByLabel('탈퇴 사유').fill('유지할 사유');await page.getByLabel('탈퇴 신청 후 처리 절차를 확인했습니다').check();page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'탈퇴 신청하기',exact:true}).click();
  await expect(page.getByRole('region',{name:'회원 탈퇴',exact:true}).getByRole('alert')).toContainText('처리 실패');await expect(page.getByLabel('탈퇴 사유')).toHaveValue('유지할 사유');
- fail=false;page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'탈퇴 신청',exact:true}).click();page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'탈퇴 신청 취소',exact:true}).click();await expect(page.getByRole('button',{name:'탈퇴 신청',exact:true})).toBeDisabled();
+ fail=false;page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'탈퇴 신청하기',exact:true}).click();page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'탈퇴 신청 취소',exact:true}).click();await expect(page.getByRole('button',{name:'탈퇴 신청하기',exact:true})).toBeDisabled();
 });
 test('settings and withdrawal require login; admin can inspect pending requests',async({page})=>{
  await page.goto('/me/withdraw');await expect(page.getByRole('link',{name:'로그인 필요',exact:true})).toHaveAttribute('href','/login?next=/me/withdraw');
