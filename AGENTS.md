@@ -47,7 +47,7 @@ CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... npm run deploy
 
 ## 4. DB 변경 규칙
 
-- 변경은 `supabase/NNN_설명.sql` 새 파일로. 실행한 파일은 고치지 않는다. 운영 DB 적용 번호 040(`account_settings`, 2026-11-02 적용·권한 확인 완료)
+- 변경은 `supabase/NNN_설명.sql` 새 파일로. 실행한 파일은 고치지 않는다. 운영 DB 적용 번호 041(`order_shipping_validation`, 2026-11-02 적용·트리거와 실행 권한 확인 완료). 주문 검증 앱 배포 상태는 `docs/WORKLOG.md` 참고
 - 실행: Supabase SQL Editor 또는 Management API (`POST https://api.supabase.com/v1/projects/bagxwxvpzxepsdsrdvoi/database/query`, Bearer 개인 토큰)
 - 테스트는 `begin; ... rollback;`. 사용자 흉내: `select set_config('request.jwt.claims', '{"sub":"<uuid>","role":"authenticated"}', true); set local role authenticated;`
 - 권한은 RLS. 상태 바꾸기(주문·클레임·후기·상품 승인·운영자 판매글 관리)는 전부 `security definer` 함수로만
