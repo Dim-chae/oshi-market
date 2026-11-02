@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "@/components/useAuth";
 import { supabase } from "@/lib/supabase";
+import { WithdrawalConfirmation } from "./WithdrawalConfirmation";
 export function Withdrawal(){
   const user=useAuth();
   if(user===undefined)return null;
@@ -19,6 +20,7 @@ function Panel({userId}:{userId:string}){
   const [error,setError]=useState("");
   const [reason,setReason]=useState("");
   const [consent,setConsent]=useState(false);
+  const [confirming,setConfirming]=useState<"request"|"cancel"|null>(null);
   const running=useRef(false);
   const load=useCallback(async()=>{
     const [request,check]=await Promise.all([
@@ -32,7 +34,6 @@ function Panel({userId}:{userId:string}){
   useEffect(()=>{void load();},[load]);
   async function act(cancel=false){
     if(running.current||!ready||(!cancel&&(!consent||!!blocker)))return;
-    if(!window.confirm(cancel?"탈퇴 신청 취소?":"회원 탈퇴 신청?"))return;
     running.current=true;setBusy(true);setError("");
     try{
       const {data,error}=await supabase.rpc(cancel?"cancel_withdrawal":"request_withdrawal",cancel?{p_id:pending}:{p_reason:reason.trim()});
@@ -49,14 +50,19 @@ function Panel({userId}:{userId:string}){
     {!loading&&!ready&&<button onClick={()=>{setLoading(true);void load();}} className="min-h-11 text-sm underline">다시 조회</button>}
     {!loading&&ready&&(pending?<div className="mt-6 border-t border-line pt-5">
       <p role="status" className="font-bold">탈퇴 신청 접수 완료</p><p className="mt-2 text-sm text-sub">운영자 확인 대기</p>
-      <button disabled={busy} onClick={()=>act(true)} className="mt-4 min-h-11 w-full rounded border border-line text-sm disabled:opacity-40">탈퇴 신청 취소</button>
+      <button disabled={busy} onClick={()=>setConfirming("cancel")} className="mt-4 min-h-11 w-full rounded border border-line text-sm disabled:opacity-40">탈퇴 신청 취소</button>
     </div>:<>
       {blocker&&<p className="mt-6 text-sm text-point">{blockerText(blocker)}</p>}
       <p className="mt-6 text-sm">진행 중인 거래가 있으면 거래 종료 후 신청할 수 있습니다.</p>
       <label className="mt-5 block text-sm">탈퇴 사유 <span className="text-xs text-sub">(선택)</span><textarea maxLength={1000} value={reason} disabled={busy} onChange={e=>setReason(e.target.value)} className="mt-2 min-h-28 w-full border border-line bg-transparent p-3 text-sm focus-visible:outline-2" /></label>
       <label className="mt-3 flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={consent} disabled={busy} onChange={e=>setConsent(e.target.checked)} />탈퇴 신청 후 처리 절차를 확인했습니다</label>
-      <button disabled={busy||!consent||!!blocker} onClick={()=>act()} className="mt-4 min-h-11 w-full rounded bg-accent text-sm font-bold text-white disabled:opacity-40">{busy?"접수 중…":"탈퇴 신청하기"}</button>
+      <button disabled={busy||!consent||!!blocker} onClick={()=>setConfirming("request")} className="mt-4 min-h-11 w-full rounded bg-accent text-sm font-bold text-white disabled:opacity-40">{busy?"접수 중…":"탈퇴 신청하기"}</button>
     </>)}
     <Link href="/me?v=profile" className="mt-5 inline-flex min-h-11 items-center text-sm underline">프로필로 돌아가기</Link>
+    {confirming&&<WithdrawalConfirmation cancel={confirming==="cancel"} onDismiss={()=>setConfirming(null)} onConfirm={()=>{
+      const cancel=confirming==="cancel";
+      setConfirming(null);
+      void act(cancel);
+    }} />}
   </section>;
 }
