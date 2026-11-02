@@ -39,8 +39,9 @@ description: "오시마켓 작업별 구현 결과, 실제 수행한 로컬 검�
 - 배포 작업의 `production` Environment 의존성을 제거하고 Repository Secrets·Variables를 사용한다. 검사 성공 후 `main`에서만 배포하며 PR은 검사만 수행한다. Cloudflare 자격증명은 기존처럼 배포 단계에만 전달한다.
 - 저장소 범위의 Cloudflare Secret 이름 2개와 Supabase Variable 이름 2개 등록을 확인했다. Secret 값은 읽지 않았다. 사용자가 새 Cloudflare 토큰을 직접 등록했다.
 - 현재 계약은 [SPEC](SPEC.md#기술), 설정은 [README](../README.md#deploy-on-cloudflare-workers), 범위 변경 근거는 [ADR-006](ADR-006-repository-deploy-secrets.md) 참고.
-- 로컬 기본 테스트 15개, `npx tsc --noEmit`, `npm run lint -- --quiet`, `npm run build -- --webpack` 통과. Environment 미사용과 공개 설정 참조를 검사하는 회귀 테스트를 추가했다. 기본 Turbopack 빌드는 Noto Sans KR 폰트 모듈 해석 오류로 실패했고 webpack 빌드로 확인했다. 원격의 기본 빌드·새 자격증명으로 실제 배포 검증은 아직 진행 전이다.
-- 기존 Environment·토큰을 유지한다. 저장소 공개 여부는 변경하지 않았다. 프라이빗 전환과 이전 토큰 폐기는 새 설정으로 배포를 확인한 뒤 진행해야 한다.
+- 로컬 기본 테스트 15개, `npx tsc --noEmit`, `npm run lint -- --quiet`, `npm run build -- --webpack` 통과. Environment 미사용과 공개 설정 참조를 검사하는 회귀 테스트를 추가했다. 기본 Turbopack 빌드는 Noto Sans KR 폰트 모듈 해석 오류로 실패했고 webpack 빌드로 확인했다. 원격의 기본 빌드·새 자격증명 배포 검증은 아래 결과를 따른다.
+- 원격 검증: `a38d5a4`의 [Actions 실행 41374577343](https://github.com/Dim-chae/oshi-market/actions/runs/41374577343)에서 타입 검사·린트(오류 0·기존 경고 16개), 기본 테스트 15개·DB 테스트 38개·브라우저 테스트 136개와 기본 Turbopack/OpenNext 빌드·배포가 모두 성공했다. 배포 버전은 `27185e24-706a-49d6-94e4-e44e963c7899`이며 운영 홈·로그인 페이지 HTTP 200을 확인했다.
+- 새 Repository 자격증명으로 배포 성공 후 사용자가 저장소를 비공개로 변경했다. GitHub 조회에서 `PRIVATE`와 Actions 활성화를 확인했고, 전환 후 운영 홈·로그인 페이지 HTTP 200을 재확인했다. 비공개 전환 후 새 배포 실행은 별도로 수행하지 않았다. 기존 Environment·이전 토큰은 변경하지 않았으며, 이전 토큰은 다른 사용처가 없는지 확인한 뒤 사용자가 폐기한다.
 
 ## 2026-11-02 — 판매자 공개 프로필 설정
 
