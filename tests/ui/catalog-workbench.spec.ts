@@ -4,10 +4,10 @@ const image=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR
 
 test('product-code search exposes one catalog entry leading to seller comparisons',async({page})=>{
  await page.goto('/search?q=TEST-001');
- const catalog=page.getByRole('region',{name:'상품별 시세',exact:true});
- await expect(catalog.getByRole('link')).toContainText('테스트 인형');
- await expect(catalog.getByRole('link')).toContainText('매물 3');
- await catalog.getByRole('link').click();
+ const catalog=page.getByRole('region',{name:'상품',exact:true});
+ await expect(catalog.locator('a[data-catalog-key]')).toContainText('테스트 인형');
+ await expect(catalog.locator('a[data-catalog-key]')).toContainText('매물 3');
+ await catalog.locator('a[data-catalog-key]').click();
  await expect(page).toHaveURL(/\/products\/test-p1$/);
  await expect(page.getByRole('region',{name:'판매자별 매물 비교'})).toBeVisible();
 });

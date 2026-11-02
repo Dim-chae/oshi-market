@@ -1,63 +1,40 @@
-import { VerifiedBadge } from "@/components/VerifiedBadge";
 import Link from "next/link";
-import { Card } from "@/components/Card";
-import { GradeChips } from "@/components/GradeChips";
-import { Thumb } from "@/components/Thumb";
+import { notFound } from "next/navigation";
+import { ProductOffers } from "@/components/ProductOffers";
 import { TopBar } from "@/components/TopBar";
 import { getListingsByTitle } from "@/lib/data";
+import { groupHref } from "@/lib/item-catalog";
+import { parseBrowseFilters } from "@/lib/browse-results";
 import { won } from "@/lib/format";
+import { GOODS_TYPE_LABEL } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
-// 카탈로그에 없지만 같은 이름으로 올라온 매물들, 싼 순
-export default async function GroupPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ f?: string; t?: string }>;
+export default async function GroupPage({ searchParams }: {
+  searchParams: Promise<{ f?: string | string[]; t?: string | string[]; c?: string | string[]; type?: string | string[] }>;
 }) {
-  const { f = "", t = "" } = await searchParams;
-  const lines = await getListingsByTitle(f, t);
-
-  return (
-    <>
-      <TopBar title="상품" backHref={`/browse?f=${encodeURIComponent(f)}`} />
-      <div className="flex items-center gap-4 bg-card px-4 py-5">
-        <Thumb
-          src={lines.find((x) => x.listing.photos.length)?.listing.photos[0]}
-          type={lines[0]?.listing.goodsType}
-          className="size-24 shrink-0 rounded"
-        />
-        <div className="flex flex-col gap-1">
-          <span className="text-xs text-sub">{f}</span>
-          <span className="font-bold text-lg">{t}</span>
-        </div>
-      </div>
-      <Card>
-        <div className="mb-3 flex items-baseline gap-2">
-          <h2 className="font-bold text-[15px]">매물 {lines.length}</h2>
-          <span className="text-xs text-sub">싼 순</span>
-        </div>
-        <div className="flex flex-col gap-2">
-          {lines.map(({ listing: l, seller }) => (
-            <Link
-              key={l.id}
-              href={`/listings/${l.id}`}
-              className="flex items-center gap-2.5 rounded border border-line p-3"
-            >
-              <Thumb
-                src={l.photos[0]}
-                type={l.goodsType}
-                className="size-12 shrink-0 rounded"
-              />
-              <div className="flex grow flex-col gap-1">
-                <GradeChips listing={l} />
-                <span className="text-[13px] text-sub">{seller.nickname}<VerifiedBadge verified={seller.verified} /></span>
-              </div>
-              <span className="text-[15px] font-bold">{won(l.price)}</span>
-            </Link>
-          ))}
-        </div>
-      </Card>
-    </>
-  );
+  const params = await searchParams;
+  const f = typeof params.f === "string" ? params.f : "";
+  const t = typeof params.t === "string" ? params.t : "";
+  const c = typeof params.c === "string" ? params.c : "";
+  const { type } = params;
+  if (!f || !t) notFound();
+  const parsed = parseBrowseFilters({ type }).type;
+  const lines = await getListingsByTitle(f, t, parsed ? { character: c, type: parsed } : undefined);
+  const variants = new Map(lines.map(({listing}) => [groupHref(listing), listing]));
+  // 이전 f/t 주소는 서로 다른 캐릭터·종류를 섞지 않고 품목을 먼저 선택한다.
+  const ambiguous = !parsed && variants.size > 1;
+  return <>
+    <TopBar title="상품" backHref={`/browse?f=${encodeURIComponent(f)}`} />
+    <div className="bg-card px-4 py-6 md:px-0 md:py-10">
+      <p className="text-sm text-ink/70">{[f, c, parsed ? GOODS_TYPE_LABEL[parsed] : ""].filter(Boolean).join(" · ")}</p>
+      <h1 className="mt-2 break-words text-2xl font-bold">{t}</h1>
+      {!ambiguous && <>
+        <p className="mt-6 text-3xl font-bold tabular-nums">{lines.length ? `${won(lines[0].listing.price)}~` : "판매 중인 매물 없음"}</p>
+      </>}
+    </div>
+    {ambiguous ? <section aria-label="품목 선택" className="bg-card px-4 py-6 md:px-0"><h2 className="text-lg font-bold">품목 선택</h2>
+      <div className="mt-4 divide-y divide-line">{[...variants.entries()].map(([href, listing]) => <Link key={href} href={href} className="flex min-h-14 items-center gap-3 text-sm underline">{[listing.character, GOODS_TYPE_LABEL[listing.goodsType]].filter(Boolean).join(" · ")}</Link>)}</div>
+    </section> : <ProductOffers offers={lines} />}
+  </>;
 }

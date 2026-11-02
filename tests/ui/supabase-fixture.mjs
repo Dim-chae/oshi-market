@@ -5,6 +5,24 @@ const products = [
   { id: 'test-p2', franchise_id: 'chiikawa', name: '테스트 인형 2', type: 'plush', status: 'approved', aliases: [] },
   { id: 'test-p3', franchise_id: 'chiikawa', name: '테스트 피규어', type: 'figure', status: 'approved', aliases: [] },
 ];
+const catalogProducts = [
+ ...products.map(p => ({...p, franchise_id:'catalog-check'})),
+ {id:'home-product',franchise_id:'vocaloid',name:'위시 상품 매물',type:'plush',status:'approved',aliases:[]},
+ ...Array.from({length:5},(_,index)=>({id:`grid-${index}`,franchise_id:'test-grid',name:`화면 검사 상품 ${index+1}`,type:index===4?'figure':'mascot',character:index===3?'하치와레':'우사기',status:'approved',photo:`http://127.0.0.1:45433/storage/v1/object/public/grid-${index}.jpg`})),
+];
+const catalogRows = [
+ ['home-new','보컬로이드','다른 장르 새 매물',null,20000,'2026-11-02T03:00:00Z'],
+ ['home-interest','치이카와','관심 장르 매물',null,5000,'2026-11-01T03:00:00Z'],
+ ['home-wish','보컬로이드','위시 상품 매물','home-product',10000,'2026-10-30T03:00:00Z'],
+ ['older-match','테스트','오래된 단독 매물',null,1000,'2025-01-01T00:00:00Z'],
+ ['ready-1','카탈로그검증',null,'test-p1',12000],['ready-2','카탈로그검증',null,'test-p1',9000],['ready-3','카탈로그검증',null,'test-p1',11000],
+ ['unprepared','카탈로그검증',null,'test-p2',8000],
+ ['free-1','카탈로그검증','같은 이름 자유 매물',null,7000],['free-2','카탈로그검증','같은 이름 자유 매물',null,6000],
+].map(([id,franchise_name,title,product_id,price,created_at='2026-10-20T00:00:00Z'])=>({id,franchise_name,title,product_id,price,created_at,seller_id:id,character:null,goods_type:'plush',status:'active',quantity:1,photos:[],set_franchises:[],set_characters:[],body_grade:'A',box_grade:'none',sealed:true,ship_methods:['normal'],ship_fees:{},is_set:false,sellers:{id,nickname:`판매자 ${id}`,ship_fees:{normal:3800},store_chains:[]}}));
+catalogRows.push(...Array.from({length:5},(_,index)=>({ ...catalogRows[0],id:`grid-listing-${index}`,product_id:`grid-${index}`,franchise_name:'카탈로그격자',character:index===3?'하치와레':'우사기',goods_type:index===4?'figure':'mascot',price:(5-index)*10000,created_at:'2026-10-15T00:00:00Z'})));
+catalogRows.push(...['캐릭터 A','캐릭터 B'].map((character,index)=>({...catalogRows[0],id:`identity-${index}`,title:'분류 비교 품목',franchise_name:'카탈로그검증',character,price:3000+index,created_at:'2020-01-01T00:00:00Z'})));
+catalogRows.push({...catalogRows[0],id:'character-set',is_set:true,title:'세트 비교 품목',franchise_name:'카탈로그격자',set_franchises:['카탈로그격자'],set_characters:['우사기','하치와레'],created_at:'2020-01-01T00:00:00Z'});
+let failNextCatalog = false;
 const searchFailures = new Set();
 createServer(async (request, response) => {
   response.setHeader('Access-Control-Allow-Origin', '*');
@@ -13,7 +31,11 @@ createServer(async (request, response) => {
   response.setHeader('Content-Type', 'application/json');
   if (request.method === 'OPTIONS') { response.end(); return; }
   const url = new URL(request.url, 'http://127.0.0.1:45433');
+  if (url.pathname === '/fixture/fail-next-catalog') { failNextCatalog = true; response.end('{}'); return; }
   const table = url.pathname.split('/').pop();
+  if (table === 'listings' && url.searchParams.get('select') === '*' && failNextCatalog) {
+    failNextCatalog = false; response.statusCode = 400; response.end(JSON.stringify({message:'fixture catalog failure'})); return;
+  }
   let data = [];
   if (table === 'listings' && url.searchParams.get('id')?.startsWith('eq.photo-')) {
     const id = url.searchParams.get('id').slice(3);
@@ -112,5 +134,17 @@ createServer(async (request, response) => {
     order_total: 12000, item_title: '테스트 주문 상품', refund_amount: null, return_tracking: null,
   }];
   if (table === 'resolve_claim') data = null;
+  if (table === 'products' && url.searchParams.get('status') === 'eq.approved' && url.searchParams.get('order') === 'id.asc') data = catalogProducts;
+  if (table === 'franchises') data = [{id:'chiikawa',name:'치이카와',aliases:[]},{id:'vocaloid',name:'보컬로이드',aliases:[]},{id:'catalog-check',name:'카탈로그검증',aliases:[]},{id:'test-grid',name:'카탈로그격자',aliases:[]}];
+  if (table === 'listings' && (url.searchParams.get('select') === '*' || url.searchParams.has('title'))) {
+    data = catalogRows.filter(row => !url.searchParams.has('title') || (`eq.${row.title}` === url.searchParams.get('title') && row.product_id === null && `eq.${row.franchise_name}` === url.searchParams.get('franchise_name')));
+    if (url.searchParams.has('goods_type')) data = data.filter(row => `eq.${row.goods_type}` === url.searchParams.get('goods_type'));
+    if (url.searchParams.has('character')) data = data.filter(row => `eq.${row.character}` === url.searchParams.get('character'));
+    if (url.searchParams.has('or')) data = data.filter(row => row.character === null || row.character === '');
+  }
+  if (Array.isArray(data) && request.method === 'GET' && url.searchParams.has('offset')) {
+    const start = Number(url.searchParams.get('offset')); const limit = Number(url.searchParams.get('limit') ?? 500);
+    data = data.slice(start, start + limit);
+  }
   response.end(JSON.stringify(data));
 }).listen(45433, '127.0.0.1');

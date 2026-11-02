@@ -119,16 +119,22 @@ test("admin adds an independently uploaded catalog image through the existing re
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
-test("browse groups only prepared catalog products and keeps all other listings reachable", async ({ page }, info) => {
+test("browse groups catalog products without photo requirements and nests matching free offers", async ({ page }, info) => {
   await page.route("**/storage/v1/object/public/**", r => r.fulfill({ contentType: "image/png", body: image }));
   await page.goto("/browse?f=카탈로그검증");
   const product = page.locator('a[href="/products/test-p1"]');
-  await expect(product).toContainText("매물 2");
+  await expect(product).toContainText("매물 3");
   await expect(product.locator("img")).toHaveAttribute("src", /catalog-ready/);
   await expect(product.locator("img")).toHaveCSS("object-fit", "contain");
-  await expect(page.locator('a[href="/products/test-p2"]')).toHaveCount(0);
-  for (const id of ["unprepared", "free-1", "free-2"]) await expect(page.locator(`a[href="/listings/${id}"]`)).toBeVisible();
-  await expect(page.locator('a[href="/listings/unprepared"]')).toContainText("테스트 인형 2");
+  await expect(page.locator('a[href="/products/test-p2"]')).toContainText("매물 1");
+  await expect(page.locator('a[href^="/listings/"]')).toHaveCount(0);
+  const free = page.locator('a[data-catalog-key^="group:"]').filter({hasText:'같은 이름 자유 매물'});
+  await expect(free).toHaveCount(1);
+  await expect(free).toContainText("매물 2");
+  await free.click();
+  await expect(page.getByRole('heading',{name:'같은 이름 자유 매물',exact:true})).toBeVisible();
+  await expect(page.locator('[data-offer-id]')).toHaveCount(2);
+  await expect(page.locator('[data-offer-id]').first()).toHaveAttribute('data-offer-id','free-2');
   await page.screenshot({ path: info.outputPath("browse-progressive.png"), fullPage: true });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });

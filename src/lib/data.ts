@@ -1,5 +1,7 @@
+import { readAllPages } from "./paged-read";
 import { supabase } from "./supabase";
 import { buildBrowseCatalog } from "./catalog";
+import { buildItemCatalog } from "./item-catalog";
 import type { SearchOrder } from "./search-order";
 import type {
   Franchise,
@@ -270,14 +272,11 @@ export async function getProduct(id: string): Promise<Product | undefined> {
 export async function getProductListings(
   productId: string,
 ): Promise<{ listing: Listing; seller: Seller }[]> {
-  const rows = check<(ListingRow & { sellers: SellerRow })[]>(
-    await supabase
-      .from("listings")
-      .select("*, sellers(*, seller_verifications(seller_id))")
-      .eq("product_id", productId)
-      .eq("status", "active")
-      .order("price"),
-  );
+  const rows = await readAllPages<ListingRow & { sellers: SellerRow }>((from, to) => supabase
+    .from("listings").select("*, sellers(*, seller_verifications(seller_id))")
+    .eq("product_id", productId).eq("is_set", false).eq("status", "active")
+    .gt("quantity", 0).is("removed_at", null).order("id").range(from, to));
+  rows.sort((a, b) => a.price - b.price || a.id.localeCompare(b.id));
   return rows.map((r) => ({
     listing: toListing(r),
     seller: toSeller(r.sellers),
@@ -542,18 +541,21 @@ export async function getSellerActiveCount(sellerId: string): Promise<number> {
 }
 
 // 같은 장르에서 같은 이름으로 올라온 자유 매물, 싼 순
-export async function getListingsByTitle(franchise: string, title: string) {
-  return check<ListingJoinRow[]>(
-    await supabase
+export async function getListingsByTitle(franchise: string, title: string, identity?: { character: string; type: Listing["goodsType"] }) {
+  let query = supabase
       .from("listings")
       .select("*, products(*), sellers(*, seller_verifications(seller_id))")
       .eq("franchise_name", franchise)
       .eq("title", title)
       .is("product_id", null)
       .eq("is_set", false)
-      .eq("status", "active")
-      .order("price"),
-  ).map(toLine);
+      .eq("status", "active").gt("quantity", 0).is("removed_at", null);
+  if (identity) {
+    query = query.eq("goods_type", identity.type);
+    query = identity.character ? query.eq("character", identity.character) : query.or('character.is.null,character.eq.""');
+  }
+  return (await readAllPages<ListingJoinRow>((from, to) => query.order("id").range(from, to)))
+    .map(toLine).sort((a, b) => a.listing.price - b.listing.price || a.listing.id.localeCompare(b.listing.id));
 }
 
 export type FeedItem = { listing: Listing; name: string };
@@ -600,4 +602,13 @@ export async function getSellerProfile(id: string) {
       ? list.reduce((s, r) => s + r.rating, 0) / list.length
       : null,
   };
+}
+
+export async function getItemCatalog() {
+  const [products, listings, franchises] = await Promise.all([
+    readAllPages<ProductRow>((from, to) => supabase.from("products").select("*").eq("status", "approved").order("id").range(from, to)),
+    readAllPages<ListingRow>((from, to) => supabase.from("listings").select("*").eq("status", "active").gt("quantity", 0).is("removed_at", null).order("id").range(from, to)),
+    getFranchises(),
+  ]);
+  return buildItemCatalog(products.map(toProduct), listings.map(toListing), Object.fromEntries(franchises.map(f => [f.id, f.name])));
 }

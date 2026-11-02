@@ -7,6 +7,7 @@ import { ListingPhotos } from "@/components/ListingPhotos";
 import { TopBar } from "@/components/TopBar";
 import { ListingActions } from "./ListingActions";
 import { getListingDetail, getSellerActiveCount } from "@/lib/data";
+import { groupHref } from "@/lib/item-catalog";
 import { listingName, won } from "@/lib/format";
 import { SHIP_METHOD_LABEL, STORE_LABEL, shipFeeOf } from "@/lib/types";
 
@@ -26,7 +27,7 @@ export default async function ListingPage({
     <>
       <TopBar
         title="매물 상세"
-        backHref={product ? `/products/${product.id}` : "/search"}
+        backHref={product ? `/products/${product.id}` : !listing.isSet && listing.title ? groupHref(listing) : "/search"}
       />
       <div className="flex grow flex-col md:mt-6 md:grid md:grid-cols-2 md:items-start md:gap-10">
         <ListingPhotos key={listing.id} photos={listing.photos} type={product?.type} />

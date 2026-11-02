@@ -23,7 +23,6 @@ export function ProductOffers({offers}: {offers:ProductOffer[]}) {
  return <section aria-label="판매자별 매물 비교" className="mt-2 bg-card px-4 py-6 md:mt-10 md:px-0">
   <div className="flex items-baseline justify-between gap-3">
    <h2 className="text-lg font-bold">판매 중인 매물 <span className="tabular-nums">{available.length}</span></h2>
-   <span className="text-xs text-ink/70">실물사진 기준</span>
   </div>
   <div className="mt-4 flex gap-1 rounded bg-chip p-1" role="group" aria-label="상품 상태">
    {filters.map(item=><button key={item.value} type="button" aria-pressed={filter===item.value} onClick={()=>setFilter(item.value)}
@@ -35,7 +34,7 @@ export function ProductOffers({offers}: {offers:ProductOffer[]}) {
     <option value="price">낮은 가격순</option><option value="delivered">배송비 포함순</option><option value="newest">최신순</option>
    </select></label>
   </div>
-  <p role="status" className="py-3 text-xs text-ink/70">{visible.length}개 매물</p>
+  <p role="status" className="sr-only">{visible.length}개 매물</p>
   <div aria-hidden="true" className="hidden grid-cols-[minmax(0,2fr)_minmax(0,1fr)_9rem_7rem] gap-5 border-y border-line bg-chip px-3 py-3 text-xs text-ink/70 md:grid">
    <span>실물·상태</span><span>판매자</span><span className="text-right">상품·배송비</span><span />
   </div>

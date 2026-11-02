@@ -1,78 +1,42 @@
-import { TabBar } from "@/components/TabBar";
 import Link from "next/link";
-import { ListingCard } from "@/components/ListingCard";
-import { ProductRow } from "@/components/ProductRow";
 import { redirect } from "next/navigation";
+import { TabBar } from "@/components/TabBar";
+import { ItemGrid } from "@/components/ItemCard";
 import { RecentSearches, SearchForm } from "@/components/RecentSearches";
-import { getFeed, resolveName, searchCatalog, searchListings } from "@/lib/data";
-import { orderSearchResults, parseSearchOrder, SEARCH_ORDERS, type SearchOrder } from "@/lib/search-order";
+import { getItemCatalog, resolveName } from "@/lib/data";
+import { selectCatalogItems } from "@/lib/item-catalog";
+import { parseSearchOrder, SEARCH_ORDERS, type SearchOrder } from "@/lib/search-order";
 
-export default async function SearchPage({
-  searchParams,
-}: {
+export default async function SearchPage({ searchParams }: {
   searchParams: Promise<{ q?: string | string[]; sort?: string | string[] }>;
 }) {
   const params = await searchParams;
   const q = typeof params.q === "string" ? params.q : "";
   const order = parseSearchOrder(params.sort);
   const named = await resolveName(q);
-  if (named) {
-    const c = named.character
-      ? `&c=${encodeURIComponent(named.character)}`
-      : "";
-    redirect(`/browse?f=${encodeURIComponent(named.franchise)}${c}`);
-  }
+  if (named) redirect(`/browse?f=${encodeURIComponent(named.franchise)}${named.character ? `&c=${encodeURIComponent(named.character)}` : ""}`);
   const query = q.trim();
-  const [items, catalog] = await Promise.all([
-    query ? searchListings(query, order) : getFeed({ limit: 20 }).then(rows => orderSearchResults(rows, order, 20)),
-    query ? searchCatalog(query) : Promise.resolve({ items: [], failed: false }),
-  ]);
+  const matches = selectCatalogItems(await getItemCatalog(), { query, order });
+  const items = matches.filter(i => !i.isSet);
+  const sets = matches.filter(i => i.isSet);
   const sortHref = (value: SearchOrder) => {
     const next = new URLSearchParams();
     if (q) next.set("q", q);
     if (value !== "newest") next.set("sort", value);
     return `/search${next.size ? `?${next}` : ""}`;
   };
-
-  return (
-    <>
-      <SearchForm key={order} q={q} />
-
-      {!query && <RecentSearches />}
-      {(catalog.items.length>0 || catalog.failed) && <section aria-label="상품별 시세" className="bg-card px-4 py-4 md:px-0">
-        <h2 className="text-base font-bold">상품별 시세</h2>
-        {catalog.items.map(summary=><ProductRow key={summary.product.id} summary={summary} />)}
-        {catalog.failed && <p role="status" className="py-3 text-sm text-ink/70">상품 조회 실패 · <Link href={`/search?q=${encodeURIComponent(query)}`} className="underline">다시 조회</Link></p>}
-      </section>}
-      <section className="bg-card px-4 pt-3 pb-8 md:px-0">
-        <h2 className="text-base font-bold">
-          {query ? (
-            <>
-              매물 <span className="font-normal text-sub">{items.length}</span>
-            </>
-          ) : (
-            "최근 등록"
-          )}
-        </h2>
-        <nav aria-label="매물 정렬" className="mb-4 mt-3 flex w-full max-w-sm gap-1 rounded bg-chip p-1">
-          {SEARCH_ORDERS.map(({ value, label }) => <Link key={value} href={sortHref(value)} scroll={false}
-            aria-current={order === value ? "true" : undefined}
-            className={`flex min-h-11 min-w-0 flex-1 items-center justify-center rounded px-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 ${order === value ? "bg-card font-bold" : "hover:bg-card/60"}`}>
-            {label}
-          </Link>)}
-        </nav>
-        {items.length === 0 ? (
-          <p className="py-12 text-center text-sm text-sub">검색 결과 없음</p>
-        ) : (
-          <div className="grid grid-cols-3 gap-x-2.5 gap-y-5 md:grid-cols-5 md:gap-x-4">
-            {items.map((item) => (
-              <ListingCard key={item.listing.id} item={item} />
-            ))}
-          </div>
-        )}
-      </section>
-
-      <TabBar current="/search" />
-    </>
-  );
+  return <>
+    <SearchForm key={order} q={q} />
+    {!query && <RecentSearches />}
+    <section aria-label="상품" className="bg-card px-4 pt-3 pb-8 md:px-0">
+      <h1 className="text-lg font-bold">상품 <span className="text-sm font-normal text-ink/70">{items.length}</span></h1>
+      <nav aria-label="상품 정렬" className="mb-5 mt-3 flex w-full max-w-sm gap-1 rounded bg-chip p-1">
+        {SEARCH_ORDERS.map(({ value, label }) => <Link key={value} href={sortHref(value)} scroll={false} aria-current={order === value ? "true" : undefined}
+          className={`flex min-h-11 min-w-0 flex-1 items-center justify-center rounded px-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 ${order === value ? "bg-card font-bold" : "hover:bg-card/60"}`}>{label}</Link>)}
+      </nav>
+      {items.length ? <ItemGrid items={items} /> : sets.length === 0 ? <p className="py-12 text-center text-sm text-sub">검색 결과 없음</p> : null}
+    </section>
+    {sets.length > 0 && <section aria-label="세트·일괄" className="bg-card px-4 py-6 md:border-t md:border-line md:px-0"><h2 className="mb-5 text-lg font-bold">세트·일괄</h2><ItemGrid items={sets} /></section>}
+    <TabBar current="/search" />
+  </>;
 }

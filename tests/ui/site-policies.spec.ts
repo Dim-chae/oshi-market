@@ -7,7 +7,7 @@ const links = [
 
 test("footer policies are accessible without login on mobile and desktop", async ({ page }, info) => {
   await page.goto("/search");
-  await expect(page.getByRole("heading", { name: "최근 등록", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^상품/, exact: false })).toBeVisible();
   const footer = page.getByRole("contentinfo");
   await footer.scrollIntoViewIfNeeded();
   await expect(footer.getByText("테스트 서비스 · 실제 결제·송금 금지")).toBeVisible();

@@ -61,7 +61,7 @@ CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... npm run deploy
 - `notification_preferences`: 위시 매물 알림·미확인 배지 설정. 거래·운영 알림은 유지
 - `withdrawal_requests`: 탈퇴 신청·취소 이력. 계정 자동 삭제 아님. 진행 거래·마지막 운영자 제한. 운영자는 접수 목록 조회
 - `genre_requests`: 장르 요청·검토 이력. 본인·운영자만 조회, `request_genre`·`review_genre_request`로만 등록·승인·기존 장르 연결·거절
-- `products`(카탈로그): `status` approved/pending, `aliases`, `photo`, `created_by`. 위시리스트의 사용자 요청과 운영자 "카탈로그 추가"는 pending·사진 필수, 운영자가 승인/합치기/거절. 판매 등록에서는 별도 상품 요청 없이 자유 매물 등록, 운영자가 나중에 정확한 상품으로 연결. 탐색의 상품별 시세는 승인·대표사진 준비 상품만 노출 ([ADR-009](docs/ADR-009-progressive-catalog.md))
+- `products`(카탈로그): `status` approved/pending, `aliases`, `photo`, `created_by`. 위시리스트의 사용자 요청과 운영자 "카탈로그 추가"는 pending·사진 필수, 운영자가 승인/합치기/거절. 판매 등록에서는 별도 상품 요청 없이 자유 매물 등록, 운영자가 나중에 정확한 상품으로 연결. 탐색은 대표사진 유무와 관계없이 승인 품목별로 집계 ([ADR-016](docs/ADR-016-item-first-catalog.md))
 - 카탈로그 049: 상품코드·원문명·옵션·출처, 운영자 `save_catalog_product`·`catalog_candidates`·`link_catalog_listings`, 공개 `search_catalog`. 동일 상품 일괄 연결은 명시적 선택·변경 감지·단일 트랜잭션이며 기존 판매글 이력·알림 유지. 운영 절차는 [카탈로그 운영](docs/CATALOG.md) 참고
 - `listings`(매물): product_id 또는 title, franchise_name, character, goods_type(10종), body_grade/box_grade/sealed, photos[], ship_methods(normal/half), ship_fees, quantity, is_set·set_*, status(active/reserved/sold/hidden)
 - `sellers`(사용자 = 판매자 겸 구매자, 가입 시 자동 생성, 닉네임은 빈 단어 조합 우선, 20,000개 전체 소진 시 숫자 접미사): ship_fees, store_chains, free_shipping_over, bundle_*, interests, avatar_url, bio, profile_genres(공개 장르, interests와 별도)
@@ -71,14 +71,14 @@ CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... npm run deploy
 
 ## 6. 화면 (src/app)
 
-- `/` 홈: 관심·위시·최신성 추천 10건(후보 300건), 모든 장르 신규 등록 60건. 장르 칩은 추천만 필터 (`HomeFeed`, `ListingCard`)
-- `/search` 최근 검색 + 결과 격자 (단어 순서 무관, 장르·캐릭터 이름이면 `/browse`로)
+- `/` 홈: 품목별 추천 10개·모든 장르 최근 매물 등록 60품목. 장르 칩은 추천만 필터 (`HomeFeed`, `ItemCard`)
+- `/search` 최근 검색 + 품목별 격자 (단어 순서 무관, 장르·캐릭터 이름이면 `/browse`로)
 - `/browse`, `/products/[id]`(가격 비교·위시·"N명이 찾는 중"), `/group`(같은 이름 자유 매물)
 - `/listings/[id]`(넓은 화면 2단), `/listings/[id]/edit`, `/sellers/[id]`(소개·공개 장르·평점·후기, 본인 프로필 설정은 `/me?v=profile`)
 - `/sell` 판매 등록 (탭바 없는 전체 화면)
 - `/cart`, `/checkout`, `/orders`(`?tab=sell`이면 판매내역), `/orders/[id]`(수락·송장·구매확정·클레임·후기)
 - `/me` MY (`?v=profile|shipping|bank|listings|wish`), `/me/notifications`(알림 설정), `/me/withdraw`(탈퇴 신청), `/notifications`, `/admin`(상품·장르 요청, 클레임, 판매글 관리)
-- 데이터 함수는 `src/lib/data.ts` (`getFeed`는 홈·판매자 목록, `searchListings`는 전체 매물 검색 RPC, `getFranchises`는 서버 메모리 5분 캐시)
+- 데이터 함수는 `src/lib/data.ts` (`getItemCatalog`는 홈·검색·장르 품목 집계, `getFeed`는 판매자·빈 장바구니 목록, `getFranchises`는 서버 메모리 5분 캐시). 대표사진 없는 승인 상품도 묶으며 미연결 매물은 장르·제목·캐릭터·종류가 같은 비교 페이지로 모은다. [ADR-016](docs/ADR-016-item-first-catalog.md) 참고.
 - md(768px) 이상: `DesktopHeader` + max-w-5xl 본문, 하단 `TabBar` 숨김
 
 ## 7. 꼭 지킬 규칙
