@@ -9,14 +9,10 @@ import { Card } from "@/components/Card";
 import { useAuth } from "@/components/useAuth";
 import { won } from "@/lib/format";
 import { supabase } from "@/lib/supabase";
-import { ORDER_STATUS_LABEL, type Order } from "@/lib/types";
+import { type Order } from "@/lib/types";
+import { needsSellerOrder, needsBuyerOrder, orderStatusLabel } from "@/lib/order-state";
 
-// 구매 / 판매 주문 목록. 판매 탭은 내가 할 일(수락·발송)이 있는 걸 위로
-// 판매자가 할 일: 수락(구매자 답 기다리는 중 빼고)·송장 입력
-const needsSeller = (o: Order) =>
-  (o.status === "paid" && o.ship_change_fee === null) ||
-  o.status === "accepted" ||
-  o.status === "claimed";
+// 판매 탭은 수락·입금 확인·발송 등 판매자가 처리할 주문을 먼저 표시한다.
 
 export function OrderList() {
   const user = useAuth();
@@ -44,7 +40,7 @@ export function OrderList() {
       const { data } = await q.returns<Order[]>();
       const rows = data ?? [];
       if (tab === "sell") {
-        const todo = (o: Order) => (needsSeller(o) ? 0 : 1);
+        const todo = (o: Order) => (needsSellerOrder(o) ? 0 : 1);
         rows.sort((a, b) => todo(a) - todo(b));
       }
       setOrders(rows);
@@ -84,10 +80,8 @@ export function OrderList() {
           orders.map((o) => {
             const needsMe =
               tab === "sell"
-                ? needsSeller(o)
-                : o.status === "shipped" ||
-                  o.status === "claimed" ||
-                  o.ship_change_fee !== null;
+                ? needsSellerOrder(o)
+                : needsBuyerOrder(o);
             return (
               <Link
                 key={o.id}
@@ -105,7 +99,7 @@ export function OrderList() {
                   >
                     {o.status === "paid" && o.ship_change_fee !== null
                       ? "일반택배 변경 요청"
-                      : ORDER_STATUS_LABEL[o.status]}
+                      : orderStatusLabel(o)}
                     {tab === "buy" && <> · {o.sellers.nickname}<VerifiedBadge verified={!!o.sellers.seller_verifications?.seller_id} /></>}
                   </span>
                 </div>

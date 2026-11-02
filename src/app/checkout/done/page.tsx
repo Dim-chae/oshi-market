@@ -8,7 +8,7 @@ export default function CheckoutDonePage() {
       <TopBar title="주문 완료" />
       <Card className="flex flex-col items-center gap-2 py-10 text-center">
         <span className="font-bold text-xl">주문 완료</span>
-        <p className="text-xs text-sub">테스트 결제</p>
+        <p className="text-xs text-sub">테스트 주문 · 실제 결제 없음</p>
       </Card>
       <Link
         href="/orders"

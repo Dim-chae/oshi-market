@@ -195,7 +195,7 @@ export function MyPage() {
         .from("orders")
         .select("id", { count: "exact", head: true })
         .eq("seller_id", s.id)
-        .in("status", ["paid", "accepted"]);
+        .or("and(status.eq.paid,ship_change_fee.is.null),and(status.eq.accepted,payment_method.eq.safe),and(status.eq.accepted,direct_payment_status.in.(payment_reported,confirmed)),status.eq.claimed");
       setTodo(count ?? 0);
       const { data: b } = await supabase
         .from("seller_bank")

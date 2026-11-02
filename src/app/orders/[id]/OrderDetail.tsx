@@ -4,17 +4,18 @@ import { ShippingAddress } from "@/components/ShippingAddress";
 import { addressError, shippingRpcError } from "@/lib/shipping-validation";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Card } from "@/components/Card";
 import { PriceRow } from "@/components/PriceRow";
 import { useAuth } from "@/components/useAuth";
 import { won } from "@/lib/format";
+import { DirectPaymentPanel, type OrderBank, type PaymentAction } from "./DirectPaymentPanel";
+import { canShipOrder, orderStatusLabel } from "@/lib/order-state";
 import { ClaimSection } from "./ClaimSection";
 import { ReviewBox } from "./ReviewBox";
 import { supabase } from "@/lib/supabase";
 import {
-  ORDER_STATUS_LABEL,
   SHIP_METHOD_LABEL,
   STORE_LABEL,
   type Order,
@@ -26,11 +27,10 @@ const STEP_LABEL = ["주문", "수락", "발송", "구매확정"];
 export function OrderDetail({ id }: { id: string }) {
   const user = useAuth();
   const [order, setOrder] = useState<Order | null | undefined>(undefined);
-  const [bank, setBank] = useState<{
-    bank: string;
-    account: string;
-    holder: string;
-  } | null>(null);
+  const [bank, setBank] = useState<OrderBank | null>(null);
+  const [bankError, setBankError] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const running = useRef(false);
   const [tracking, setTracking] = useState({ company: "", number: "" });
   const [address, setAddress] = useState("");
   const [confirming, setConfirming] = useState<
@@ -40,19 +40,24 @@ export function OrderDetail({ id }: { id: string }) {
     | "changeOk"
     | "changeNo"
     | "complete"
+    | PaymentAction
     | null
   >(null);
   const [error, setError] = useState("");
 
   const load = useCallback(async () => {
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("orders")
       .select("*, order_items(*), sellers(nickname, user_id, seller_verifications(seller_id))")
       .eq("id", id)
       .maybeSingle<Order>();
+    if (error) { setError("주문 조회 실패 · 다시 조회"); return; }
     setOrder(data);
+    setBankError(false);
+    setBank(null);
     if (data?.payment_method === "direct") {
-      const { data: b } = await supabase.rpc("order_bank", { p_order_id: id });
+      const { data: b, error: bankFailure } = await supabase.rpc("order_bank", { p_order_id: id });
+      setBankError(!!bankFailure);
       setBank(b?.[0] ?? null);
     }
   }, [id]);
@@ -62,14 +67,27 @@ export function OrderDetail({ id }: { id: string }) {
   }, [user, load]);
 
   async function run(fn: string, args: Record<string, unknown>) {
+    if (running.current) return;
+    running.current = true;
+    setBusy(true);
     setError("");
-    const { error } = await supabase.rpc(fn, { p_order_id: id, ...args });
-    if (error) setError(shippingRpcError(error.message) || "처리 실패");
-    setConfirming(null);
-    load();
+    try {
+      const { error } = await supabase.rpc(fn, { p_order_id: id, ...args });
+      if (error) setError(shippingRpcError(error.message) || "처리 실패 · 주문 상태 확인 후 재시도");
+      await load();
+    } catch { setError("연결 실패 · 다시 시도"); }
+    finally {
+      setConfirming(null);
+      setBusy(false);
+      running.current = false;
+    }
   }
 
-  if (user === undefined || order === undefined) return null;
+  if (user === undefined) return null;
+  if (order === undefined) return error ? <Card>
+    <p role="alert" className="text-sm text-point">{error}</p>
+    <button type="button" className="min-h-11 text-sm underline" onClick={() => { setError(""); void load(); }}>다시 조회</button>
+  </Card> : null;
   if (user === null || order === null) {
     return (
       <p className="py-16 text-center text-sm text-sub">
@@ -123,6 +141,18 @@ export function OrderDetail({ id }: { id: string }) {
       title: "주문을 취소할까요?",
       run: () => run("answer_ship_change", { p_accept: false, p_address: "" }),
     },
+    report: {
+      title: "입금 알림을 보낼까요? (테스트)",
+      run: () => run("report_direct_payment", {}),
+    },
+    confirm: {
+      title: "입금을 확인할까요? (테스트)",
+      run: () => run("confirm_direct_payment", {}),
+    },
+    cancel: {
+      title: "주문을 취소할까요?",
+      run: () => run("cancel_direct_order", {}),
+    },
     complete: {
       title: "구매확정할까요?",
       run: () => run("complete_order", {}),
@@ -136,11 +166,11 @@ export function OrderDetail({ id }: { id: string }) {
           {isSeller ? "판매" : <>{order.sellers.nickname}<VerifiedBadge verified={!!order.sellers.seller_verifications?.seller_id} />에게 구매</>}
         </p>
         <h2 className="mt-1 font-bold text-lg">
-          {changing ? "일반택배 변경 요청" : ORDER_STATUS_LABEL[order.status]}
+          {changing ? "일반택배 변경 요청" : orderStatusLabel(order)}
         </h2>
         {!ended && (
           <div className="mt-4 flex gap-1">
-            {STEP_LABEL.map((label, i) => (
+            {(order.payment_method === "direct" ? ["수락", "입금", "발송", "구매확정"] : STEP_LABEL).map((label, i) => (
               <div key={label} className="flex flex-1 flex-col gap-1.5">
                 <div
                   className={`h-1.5 rounded-full ${i <= step ? "bg-accent" : "bg-chip"}`}
@@ -158,6 +188,10 @@ export function OrderDetail({ id }: { id: string }) {
           <p className="mt-3 text-xs text-sub">수락 기한 {hoursLeft}시간</p>
         )}
       </Card>
+
+      {error && <p role="alert" className="px-4 py-3 text-sm text-point">{error}</p>}
+      <DirectPaymentPanel order={order} isSeller={isSeller} bank={bank} bankError={bankError}
+        busy={busy} onAction={setConfirming} onReload={() => void load()} />
 
       {isSeller && changing && (
         <Card>
@@ -217,7 +251,7 @@ export function OrderDetail({ id }: { id: string }) {
         </Card>
       )}
 
-      {isSeller && order.status === "accepted" && (
+      {isSeller && canShipOrder(order) && (
         <Card>
           <h2 className="mb-3 font-bold text-[15px]">송장 입력</h2>
           <div className="flex flex-col gap-2">
@@ -280,46 +314,6 @@ export function OrderDetail({ id }: { id: string }) {
         onChanged={load}
       />
 
-      {!isSeller && order.payment_method === "direct" && !ended && (
-        <Card>
-          <h2 className="mb-2 font-bold text-[15px]">입금할 계좌</h2>
-          {bank ? (
-            <>
-              <p className="text-sm">
-                {bank.bank} {bank.account} ({bank.holder})
-              </p>
-              {/* 송금 전에 구매자가 직접 사기 이력 조회. 계좌번호는 주소로 넘기지 않고 복사해서 붙여넣게 */}
-              <div className="mt-2 flex gap-2">
-                <button
-                  type="button"
-                  onClick={() =>
-                    navigator.clipboard?.writeText(
-                      bank.account.replace(/\D/g, ""),
-                    )
-                  }
-                  className="h-9 flex-1 rounded bg-chip text-[13px]"
-                >
-                  계좌 복사
-                </button>
-                <a
-                  href="https://thecheat.co.kr"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex h-9 flex-1 items-center justify-center rounded bg-chip text-[13px]"
-                >
-                  더치트에서 조회 ›
-                </a>
-              </div>
-            </>
-          ) : (
-            <p className="text-sm text-sub">
-              {order.status === "paid" ? "수락 후 공개" : "계좌 미등록"}
-            </p>
-          )}
-          <p className="mt-2 text-xs text-warn">안전거래 보호 대상 아님</p>
-        </Card>
-      )}
-
       {order.pickup_store && (
         <Card>
           <h2 className="mb-2 font-bold text-[15px]">받을 점포</h2>
@@ -372,7 +366,7 @@ export function OrderDetail({ id }: { id: string }) {
           <p className="text-xs text-sub">
             {order.payment_method === "safe"
               ? "안전결제 (테스트)"
-              : "직접 계좌이체"}
+              : "직접 계좌이체 (테스트)"}
           </p>
         </div>
       </Card>
@@ -389,8 +383,6 @@ export function OrderDetail({ id }: { id: string }) {
         </Card>
       )}
 
-      {error && <p role="alert" className="mt-3 text-center text-xs text-point">{error}</p>}
-
       {confirming && (
         <div
           className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40"
@@ -403,16 +395,18 @@ export function OrderDetail({ id }: { id: string }) {
             <h2 className="font-bold text-base">{CONFIRM[confirming].title}</h2>
             <div className="mt-4 flex gap-2">
               <button
+                disabled={busy}
                 onClick={() => setConfirming(null)}
                 className="h-12 flex-1 rounded bg-chip text-sm"
               >
                 취소
               </button>
               <button
+                disabled={busy}
                 onClick={CONFIRM[confirming].run}
                 className="h-12 flex-1 rounded bg-accent text-sm font-bold text-white"
               >
-                확인
+                {busy ? "처리 중" : "확인"}
               </button>
             </div>
           </div>

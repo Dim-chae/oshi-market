@@ -170,6 +170,10 @@ export type Order = {
   seller_id: string;
   status: OrderStatus;
   payment_method: "safe" | "direct";
+  direct_payment_status: "awaiting_payment" | "payment_reported" | "confirmed" | "legacy_unverified" | null;
+  direct_payment_due_at: string | null;
+  direct_payment_reported_at: string | null;
+  direct_payment_confirmed_at: string | null;
   ship_method: ShipMethod;
   items_total: number;
   discount: number;
