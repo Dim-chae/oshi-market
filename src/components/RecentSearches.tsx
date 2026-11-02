@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { SearchField } from "./SearchField";
 
 const KEY = "oshi-searches";
 
@@ -27,28 +28,27 @@ export function rememberSearch(q: string) {
 
 export function SearchForm({ q }: { q: string }) {
   return (
-    <form
-      action="/search"
-      onSubmit={(e) =>
-        rememberSearch(new FormData(e.currentTarget).get("q")?.toString() ?? "")
-      }
-      className="sticky top-0 z-10 flex h-14 items-center gap-3 bg-card px-4 md:static md:px-0"
-    >
-      <Link
-        href="/"
-        aria-label="뒤로"
-        className="text-2xl leading-none md:hidden"
+    <div className="sticky top-0 z-10 bg-card px-4 py-3 md:static md:px-0">
+      <form
+        action="/search"
+        role="search"
+        aria-label="매물 검색"
+        onSubmit={(e) =>
+          rememberSearch(new FormData(e.currentTarget).get("q")?.toString() ?? "")
+        }
+        className="flex items-center gap-3"
       >
-        ‹
-      </Link>
-      <input
-        name="q"
-        defaultValue={q}
-        placeholder="검색"
-        enterKeyHint="search"
-        className="h-10 grow rounded bg-chip px-3 text-[15px] outline-none placeholder:text-sub"
-      />
-    </form>
+        <Link
+          href="/"
+          aria-label="뒤로"
+          className="inline-flex min-h-11 min-w-6 items-center text-2xl leading-none md:hidden"
+        >
+          ‹
+        </Link>
+        <SearchField defaultValue={q} />
+      </form>
+      <p className="mt-2 text-sm text-ink/70">장르명·캐릭터명·상품명으로 매물 검색</p>
+    </div>
   );
 }
 

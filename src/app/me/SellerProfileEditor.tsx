@@ -76,7 +76,9 @@ export function SellerProfileEditor({ userId, onSaved }: { userId: string; onSav
         bio: profile.bio.trim(), profile_genres: profile.profile_genres,
       }).eq("id", profile.id).eq("user_id", userId).select(fields).single();
       if (error || !data) throw error ?? new Error("no saved profile");
-      setProfile(data); setSaved(true); onSaved(data); router.refresh();
+      setProfile(data); setSaved(true); onSaved(data);
+      router.push(`/sellers/${encodeURIComponent(data.id)}`);
+      router.refresh();
     } catch { setError("프로필 저장 실패 · 입력 유지 중, 다시 저장"); }
     finally { setBusy(null); }
   }

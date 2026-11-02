@@ -27,28 +27,31 @@ export default async function SellerPage({
     <>
       <TopBar title="판매자" />
       <section className="bg-card px-4 py-5 md:px-0">
-        <div className="flex items-center gap-4">
-          {seller.avatarUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={seller.avatarUrl}
-              alt=""
-              className="size-16 shrink-0 rounded-full object-cover"
-            />
-          ) : (
-            <div className="size-16 shrink-0 rounded-full bg-chip" />
-          )}
-          <div className="flex min-w-0 flex-col gap-1">
-            <span className="break-words text-lg font-bold">{seller.nickname}<VerifiedBadge verified={seller.verified} /></span>
-            <span className="text-[13px] text-sub">
-              {rating !== null && (
-                <span className="mr-1.5 font-bold text-ink">
-                  ★ {rating.toFixed(1)} · 후기 {reviews.length} ·
-                </span>
-              )}
-              판매 중 {active} · 거래 완료 {completed}
-            </span>
+        <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+          <div className="flex min-w-0 flex-1 items-center gap-3">
+            {seller.avatarUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={seller.avatarUrl}
+                alt=""
+                className="size-16 shrink-0 rounded-full object-cover"
+              />
+            ) : (
+              <div className="size-16 shrink-0 rounded-full bg-chip" />
+            )}
+            <div className="flex min-w-0 flex-col gap-1">
+              <span className="break-words text-lg font-bold">{seller.nickname}<VerifiedBadge verified={seller.verified} /></span>
+              <span className="text-[13px] text-sub">
+                {rating !== null && (
+                  <span className="mr-1.5 font-bold text-ink">
+                    ★ {rating.toFixed(1)} · 후기 {reviews.length} ·
+                  </span>
+                )}
+                판매 중 {active} · 거래 완료 {completed}
+              </span>
+            </div>
           </div>
+          <SellerProfileEditLink userId={seller.userId} />
         </div>
         {seller.bio && <p className="mt-4 max-w-prose whitespace-pre-wrap break-words text-sm leading-relaxed">{seller.bio}</p>}
         {!!seller.profileGenres?.length && (
@@ -56,7 +59,6 @@ export default async function SellerPage({
             {seller.profileGenres.map((genre) => <li key={genre} className="max-w-full break-words rounded border border-line px-2.5 py-1 text-xs">{genre}</li>)}
           </ul>
         )}
-        <SellerProfileEditLink userId={seller.userId} />
         <dl className="mt-4 flex flex-col gap-1.5 border-t border-line pt-3 text-[13px]">
           {SHIP_METHODS.map((m) => (
             <div key={m} className="flex gap-3">

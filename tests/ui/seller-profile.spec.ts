@@ -24,6 +24,13 @@ test('public seller profile shows introduction and custom genres, and edit is vi
  await expect(page.getByRole('link',{name:'프로필 설정',exact:true})).toHaveCount(0);
  await login(page);await page.reload();
  await expect(page.getByRole('link',{name:'프로필 설정',exact:true})).toHaveAttribute('href','/me?v=profile');
+ const edit=page.getByRole('link',{name:'프로필 설정',exact:true});
+ const genres=page.getByRole('list',{name:'프로필 장르'});
+ await expect(edit).toHaveCSS('border-top-width','0px');
+ await expect(edit.locator('svg')).toBeVisible();
+ const editBox=await edit.boundingBox(),genresBox=await genres.boundingBox();
+ expect(editBox!.y+editBox!.height).toBeLessThanOrEqual(genresBox!.y);
+
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  await page.screenshot({path:info.outputPath('seller-profile.png'),fullPage:true});
  await page.goto('/sellers/test-seller');await expect(page.getByRole('link',{name:'프로필 설정',exact:true})).toHaveCount(0);
@@ -40,7 +47,7 @@ test('profile editor saves only profile fields, keeps failed draft, and persists
  await expect(page.getByLabel('소개 문구')).toHaveValue('내 소개\n둘째 줄');
  expect(mock.writes[0]).toEqual({nickname:'수정 판매자',bio:'내 소개\n둘째 줄',profile_genres:['치이카와','직접 입력'],avatar_url:null});
  mock.retrySave();await page.getByRole('button',{name:'저장',exact:true}).click();
- await expect(page.getByRole('status')).toHaveText('저장 완료');await page.reload();
+ await expect(page).toHaveURL('/sellers/test-profile');await page.goto('/me?v=profile');await page.reload();
  await expect(page.getByLabel('닉네임',{exact:true})).toHaveValue('수정 판매자');
  await expect(page.getByRole('list',{name:'선택한 프로필 장르'})).toContainText('직접 입력');
  const region=page.getByRole('region',{name:'프로필 설정',exact:true});
@@ -67,7 +74,7 @@ test('genre entry rejects duplicates, requires adding pending input, and support
  await expect(page.getByRole('region',{name:'프로필 설정',exact:true}).getByRole('alert')).toHaveText('이미 추가한 장르');
  await genre.fill('추가 전 장르');await page.getByRole('button',{name:'저장',exact:true}).click();await expect(page.getByRole('region',{name:'프로필 설정',exact:true}).getByRole('alert')).toContainText('입력한 장르 추가');expect(mock.writes).toHaveLength(0);
  await genre.fill('');await page.getByRole('button',{name:'치이카와 삭제',exact:true}).click();await page.getByLabel('소개 문구').fill('');
- await page.getByRole('button',{name:'저장',exact:true}).click();await expect(page.getByRole('status')).toHaveText('저장 완료');expect(mock.writes[0]).toMatchObject({profile_genres:[],bio:''});
+ await page.getByRole('button',{name:'저장',exact:true}).click();await expect(page).toHaveURL('/sellers/test-profile');expect(mock.writes[0]).toMatchObject({profile_genres:[],bio:''});
 });
 const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=','base64');
 test('avatar upload is a draft, reused on failed-save retry and removable',async({page})=>{
@@ -76,9 +83,9 @@ test('avatar upload is a draft, reused on failed-save retry and removable',async
  await page.goto('/me?v=profile');await page.getByLabel('프로필 사진 변경').setInputFiles({name:'avatar.png',mimeType:'image/png',buffer:png});
  await expect(page.getByRole('button',{name:'사진 삭제',exact:true})).toBeVisible();expect(mock.writes).toHaveLength(0);
  await page.getByRole('button',{name:'저장',exact:true}).click();await expect(page.getByRole('region',{name:'프로필 설정',exact:true}).getByRole('alert')).toContainText('프로필 저장 실패');
- mock.retrySave();await page.getByRole('button',{name:'저장',exact:true}).click();await expect(page.getByRole('status')).toHaveText('저장 완료');expect(uploads).toBe(1);
+ mock.retrySave();await page.getByRole('button',{name:'저장',exact:true}).click();await expect(page).toHaveURL('/sellers/test-profile');expect(uploads).toBe(1);
  expect(mock.writes[1].avatar_url).toContain(`/listing-photos/${owner}/`);
- await page.getByRole('button',{name:'사진 삭제',exact:true}).click();await page.getByRole('button',{name:'저장',exact:true}).click();await expect(page.getByRole('status')).toHaveText('저장 완료');expect(mock.writes[2].avatar_url).toBeNull();
+ await page.goto('/me?v=profile');await page.getByRole('button',{name:'사진 삭제',exact:true}).click();await page.getByRole('button',{name:'저장',exact:true}).click();await expect(page).toHaveURL('/sellers/test-profile');expect(mock.writes[2].avatar_url).toBeNull();
 });
 test('failed photo upload preserves biography and prevents false avatar persistence',async({page})=>{
  await login(page);const mock=await mockProfile(page);
@@ -86,5 +93,5 @@ test('failed photo upload preserves biography and prevents false avatar persiste
  await page.goto('/me?v=profile');await page.getByLabel('소개 문구').fill('유지할 문구');
  await page.getByLabel('프로필 사진 변경').setInputFiles({name:'avatar.png',mimeType:'image/png',buffer:png});
  await expect(page.getByRole('region',{name:'프로필 설정',exact:true}).getByRole('alert')).toContainText('사진 업로드 실패');await expect(page.getByLabel('소개 문구')).toHaveValue('유지할 문구');
- await page.getByRole('button',{name:'저장',exact:true}).click();await expect(page.getByRole('status')).toHaveText('저장 완료');expect(mock.writes[0]).toMatchObject({avatar_url:null,bio:'유지할 문구'});
+ await page.getByRole('button',{name:'저장',exact:true}).click();await expect(page).toHaveURL('/sellers/test-profile');expect(mock.writes[0]).toMatchObject({avatar_url:null,bio:'유지할 문구'});
 });
