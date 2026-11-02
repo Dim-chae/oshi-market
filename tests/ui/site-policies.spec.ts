@@ -37,7 +37,13 @@ for (const [title, path] of links) {
 
 test("privacy explains actual deletion limits and support does not invent a mailbox", async ({ page }, info) => {
   await page.goto("/privacy");
-  await expect(page.getByRole("main")).toContainText("신청 즉시 계정이나 모든 데이터가 삭제되지 않습니다");
+  const privacy = page.getByRole("main");
+  await expect(privacy).toContainText("탈퇴 신청만으로 계정이 삭제되지 않으며");
+  await expect(privacy).toContainText("상태를 확인한 뒤 승인합니다");
+  await expect(privacy).toContainText("계정 접근과 공개 프로필·판매글을 차단");
+  await expect(privacy).toContainText("주문 참조를 위한 내부 계정 식별자는 남습니다");
+  await expect(privacy).toContainText("거래 당사자 정보·관련 증빙은 비공개 보존 영역으로 분리");
+  await expect(privacy).toContainText("자동 파기를 실행하지 않습니다");
   await expect(page.getByRole("main")).toContainText("국외 이전");
   await page.screenshot({ path: info.outputPath("privacy-page.png"), fullPage: true, caret: "initial" });
   await page.goto("/support");
