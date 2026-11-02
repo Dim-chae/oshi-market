@@ -1,5 +1,5 @@
 ---
-description: "Oshi Market local development, automated tests, Mew commands, and Cloudflare Workers deployment setup and activation."
+description: "Oshi Market local development, automated tests, Mew commands, and Cloudflare Workers deployment using repository secrets in public or private GitHub repositories."
 ---
 
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
@@ -82,16 +82,24 @@ Before the first deployment:
 1. Apply [037_admin_claims.sql](supabase/037_admin_claims.sql) through Supabase SQL
    Editor after the existing migrations. This adds the admin-only claim queue,
    decisions, and audit history. The workflow does not apply database migrations.
-2. Create the GitHub environment **production**. In its Variables, set
-   `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to the public
-   project values used in local development. Repository-level Variables also work.
-3. In the environment's Secrets, set `CLOUDFLARE_API_TOKEN` and
-   `CLOUDFLARE_ACCOUNT_ID`. Use a token scoped to the existing Worker's account with
-   permission to deploy Workers and update its configured domain. Never commit the
-   token. Configure environment approval rules if your release process requires them.
+2. Open **Settings → Secrets and variables → Actions → Variables**. Under
+   **Repository variables**, set `NEXT_PUBLIC_SUPABASE_URL` and
+   `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to the public project values used locally.
+3. On the **Secrets** tab, add `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`
+   under **Repository secrets**. Use a token scoped to the existing Worker's account
+   with permission to deploy Workers and update `oshi.market`. Never commit the token.
+   The workflow uses repository configuration without a GitHub Environment, so it
+   also works in private repositories on GitHub Free, subject to Actions usage limits.
 4. Push the workflow to `main`, then inspect **Actions → Check and deploy Workers**.
    For a manual retry, choose **Run workflow** on `main`. Check the deployment output
    and the site after completion.
+
+When migrating from the old `production` environment, add all four repository-level
+values before deploying this workflow. Environment-only values are no longer read.
+Keep the old environment and token until a deployment succeeds with the new setup.
+If you issued a replacement token, revoke the old token after verifying the deployment.
+The workflow does not change repository visibility. See the [deployment credential
+decision](docs/ADR-006-repository-deploy-secrets.md) for the scope and tradeoffs.
 
 The application targets `oshi.market` via [wrangler.jsonc](wrangler.jsonc). Local
 deployment through Mew's **Workers 배포** button uses the same script and requires

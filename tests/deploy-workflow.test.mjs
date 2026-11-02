@@ -12,7 +12,6 @@ test('production deployment is restricted to main after all checks', () => {
   assert.deepEqual(workflow.on.push.branches, ['main']);
   assert.equal(workflow.jobs.deploy.needs, 'check');
   assert.equal(workflow.jobs.deploy.if, "github.ref == 'refs/heads/main' && github.event_name != 'pull_request'");
-  assert.equal(workflow.jobs.deploy.environment, 'production');
   assert.deepEqual(workflow.permissions, { contents: 'read' });
   assert.equal(workflow.concurrency['cancel-in-progress'], false);
   const runs = workflow.jobs.check.steps.map((step) => step.run);
@@ -27,4 +26,14 @@ test('only deployment step receives Cloudflare credentials', () => {
       assert.equal(step.env.CLOUDFLARE_ACCOUNT_ID, '${{ secrets.CLOUDFLARE_ACCOUNT_ID }}');
     } else assert.equal(step.env?.CLOUDFLARE_API_TOKEN, undefined);
   }
+});
+
+test('private repository deployment uses repository configuration without a paid environment', () => {
+  for (const [name, job] of Object.entries(workflow.jobs)) {
+    assert.equal(job.environment, undefined, `${name} must not depend on GitHub Environments`);
+  }
+  assert.deepEqual(workflow.jobs.deploy.env, {
+    NEXT_PUBLIC_SUPABASE_URL: '${{ vars.NEXT_PUBLIC_SUPABASE_URL }}',
+    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: '${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}',
+  });
 });

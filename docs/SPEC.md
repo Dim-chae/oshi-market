@@ -206,7 +206,7 @@ description: "오시마켓의 상품 분류, 판매·주문·클레임 흐름과
 - 검색어 없으면 최근 검색어만 (브라우저, 최근 10개, 개별·전체 삭제)
 - 판매자는 MY에서 자기 매물 삭제 가능. 주문 이력 있으면 삭제 불가(숨기기만)
 - DB 변경은 `supabase/NNN_*.sql`로 남기고 순서대로 실행
-- GitHub Actions: `main` push 또는 `main`에서 수동 실행 시 검사 후 Workers 배포. PR은 검사만. production 환경·Variables·Secrets 설정 완료. 2026-11-02 원격 검사·빌드·자동 배포 성공과 운영 사이트 응답 확인. 설정 절차는 [README 배포 안내](../README.md#deploy-on-cloudflare-workers), 적용·검증 결과는 [작업 기록](WORKLOG.md) 참고
+- GitHub Actions: `main` push 또는 `main`에서 수동 실행 시 검사 후 Workers 배포. PR은 검사만. GitHub Environment 없이 Repository Variables·Secrets를 사용해 GitHub Free의 프라이빗 저장소에서도 배포 가능(사용량 한도 적용). 자격증명 범위·근거는 [배포 설정 결정](ADR-006-repository-deploy-secrets.md) 참고. 2026-11-02 원격 검사·빌드·자동 배포 성공과 운영 사이트 응답 확인. 설정 절차는 [README 배포 안내](../README.md#deploy-on-cloudflare-workers), 적용·검증 결과는 [작업 기록](WORKLOG.md) 참고
 - 주소: https://oshi.market (2026-11-01 Cloudflare에서 1년 등록, 자동 갱신). 예비 주소 https://oshi-market.oshi-market.workers.dev. Supabase Site URL은 oshi.market, Redirect URL엔 둘 다
 
 ## 다음 할 일
