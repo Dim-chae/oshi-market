@@ -72,7 +72,7 @@ CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... npm run deploy
 ## 6. 화면 (src/app)
 
 - `/` 홈: 품목별 추천 10개·모든 장르 최근 매물 등록 60품목. 장르 칩은 추천만 필터 (`HomeFeed`, `ItemCard`)
-- `/search` 최근 검색 + 품목별 격자 (단어 순서 무관, 장르·캐릭터 이름이면 `/browse`로)
+- `/search` 첫 화면은 최근 검색어·장르 탐색만. 검색어 입력 후 품목별 결과·정렬 표시 (단어 순서 무관, 장르·캐릭터 이름이면 `/browse`로)
 - `/browse`, `/products/[id]`(가격 비교·위시·"N명이 찾는 중"), `/group`(같은 이름 자유 매물)
 - `/listings/[id]`(넓은 화면 2단), `/listings/[id]/edit`, `/sellers/[id]`(소개·공개 장르·평점·후기, 본인 프로필 설정은 `/me?v=profile`)
 - `/sell` 판매 등록 (탭바 없는 전체 화면)

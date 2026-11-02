@@ -32,9 +32,8 @@ test('unsupported and repeated sort parameters fall back safely and empty result
  await page.goto('/search?q=매물&sort=unknown');
  await expect(page.getByRole('navigation',{name:'상품 정렬'}).getByRole('link',{name:'최신순',exact:true})).toHaveAttribute('aria-current','true');
  await page.goto('/search?q=a&q=b&sort=price-asc&sort=price-desc');
- await expect(page.getByText('최근 등록 20건 내 정렬')).toHaveCount(0);
- await expect(page.getByText('가격은 배송비 제외')).toHaveCount(0);
- await expect(page.getByRole('navigation',{name:'상품 정렬'}).getByRole('link',{name:'최신순',exact:true})).toHaveAttribute('aria-current','true');
+ await expect(page.getByRole('navigation',{name:'상품 정렬'})).toHaveCount(0);
+ await expect(page.getByRole('heading',{name:'장르',exact:true})).toBeVisible();
  await page.goto('/search?q=찾지못하는조건&sort=price-asc');
  await expect(page.getByText('검색 결과 없음',{exact:true})).toBeVisible();
  await expect(page.getByRole('navigation',{name:'상품 정렬'}).getByRole('link',{name:'낮은 가격순',exact:true})).toHaveAttribute('aria-current','true');

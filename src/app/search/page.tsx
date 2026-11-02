@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { TabBar } from "@/components/TabBar";
 import { ItemGrid } from "@/components/ItemCard";
 import { RecentSearches, SearchForm } from "@/components/RecentSearches";
-import { getItemCatalog, resolveName } from "@/lib/data";
+import { getFranchises, getItemCatalog, resolveName } from "@/lib/data";
 import { selectCatalogItems } from "@/lib/item-catalog";
 import { parseSearchOrder, SEARCH_ORDERS, type SearchOrder } from "@/lib/search-order";
 
@@ -16,6 +16,21 @@ export default async function SearchPage({ searchParams }: {
   const named = await resolveName(q);
   if (named) redirect(`/browse?f=${encodeURIComponent(named.franchise)}${named.character ? `&c=${encodeURIComponent(named.character)}` : ""}`);
   const query = q.trim();
+  if (!query) {
+    const franchises = await getFranchises();
+    return <>
+      <SearchForm q="" />
+      <RecentSearches />
+      <section aria-label="장르" className="bg-card px-4 pt-5 pb-8 md:px-0">
+        <h1 className="mb-3 text-lg font-bold">장르</h1>
+        <nav aria-label="장르 탐색" className="grid grid-cols-2 gap-x-6 md:grid-cols-4">
+          {franchises.map(franchise => <Link key={franchise.id} href={`/browse?f=${encodeURIComponent(franchise.name)}`}
+            className="flex min-h-14 min-w-0 items-center border-b border-line py-3 text-sm hover:underline focus-visible:outline-2 focus-visible:outline-offset-2">{franchise.name}</Link>)}
+        </nav>
+      </section>
+      <TabBar current="/search" />
+    </>;
+  }
   const matches = selectCatalogItems(await getItemCatalog(), { query, order });
   const items = matches.filter(i => !i.isSet);
   const sets = matches.filter(i => i.isSet);
@@ -27,7 +42,6 @@ export default async function SearchPage({ searchParams }: {
   };
   return <>
     <SearchForm key={order} q={q} />
-    {!query && <RecentSearches />}
     <section aria-label="상품" className="bg-card px-4 pt-3 pb-8 md:px-0">
       <h1 className="text-lg font-bold">상품 <span className="text-sm font-normal text-ink/70">{items.length}</span></h1>
       <nav aria-label="상품 정렬" className="mb-5 mt-3 flex w-full max-w-sm gap-1 rounded bg-chip p-1">
