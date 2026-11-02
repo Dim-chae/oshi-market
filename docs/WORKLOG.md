@@ -4,6 +4,16 @@ description: "오시마켓 작업별 구현 결과, 실제 수행한 로컬 검�
 
 # 작업 기록
 
+## 2026-11-02 — 카카오 이메일 제외 운영 배포 완료
+
+사용자 배포 요청 후 수정 커밋 `f8e4d44`를 main에 push했다. [Actions 실행 41391992220](https://github.com/Dim-chae/oshi-market/actions/runs/41391992220)에서 타입 검사·기본 테스트 34개·격리 DB 테스트 47개·모바일/PC 브라우저 테스트 166개와 OpenNext 빌드·Workers 배포가 모두 통과했다. 린트 오류 0·기존 경고 16개, Worker 버전은 `23a1593b-8446-47bd-b9f3-3839e126c5da`다.
+
+- 운영 `https://oshi.market/login?next=%2Forders`에서 모바일·PC 카카오 로그인 버튼을 눌러 앱 요청에 단수 `scope=profile_nickname profile_image`가 있고 복수 `scopes`는 없음을 확인했다.
+- 해당 요청을 실제 Supabase에 전달한 HTTP 302의 카카오 인가 URL에서도 `profile_image`·`profile_nickname` 두 항목만 전달되고 `account_email`은 없음을 확인했다. 전체 인가 URL·상태 값·토큰은 기록하지 않았다.
+- 검증은 로그인 시작 요청과 공급자 리디렉션까지다. 실제 카카오 계정으로 동의·신규 가입·재로그인을 완료하지 않았으며, 사용자 계정의 로그인 검증은 남아 있다. DB 마이그레이션과 운영 설정 변경은 없다.
+
+현재 계약은 [SPEC](SPEC.md#기술), 카카오 닉네임·사진 동의항목과 이메일 없는 가입 허용 설정은 [소셜 로그인 안내](SOCIAL-LOGIN.md#koe205와-이메일-권한-없음) 참고. 이전 오류 화면 새로고침 대신 사이트의 로그인 버튼에서 다시 시작한다.
+
 ## 2026-11-02 — 카카오 이메일 권한 없는 로그인 요청 수정
 
 목적: 카카오 앱에 이메일 권한이 없어 `account_email` 요청으로 발생하는 `KOE205`를 해결하기 위해 요청 범위를 축소했다.
