@@ -30,9 +30,6 @@ export async function processWithdrawal(deps: WithdrawalDependencies, projectUrl
     }
     if (files.length) await deps.remove(files);
     if ((await deps.files(state.userId)).length) return state;
-    for (const path of retained) {
-      if (path) await deps.archive(path, `${state.id}/${path.split('/')[1]}`);
-    }
     state = await deps.operation('files_done');
   }
   await deps.deleteIdentity(state.userId);

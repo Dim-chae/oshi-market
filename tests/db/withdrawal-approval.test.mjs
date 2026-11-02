@@ -35,7 +35,8 @@ before(async()=>{
  create policy storage_all on storage.objects for all to authenticated using(true) with check(true);grant all on storage.objects to authenticated;grant usage on schema storage to anon,authenticated;
  update orders set status='completed';`);
  sql(file('../../supabase/051_withdrawal_approval.sql'));
- sql(`select test_assert(prerequisites and object_count=2 and secure,'deployment inspection') from (${withdrawalInspectSql}) s;`);
+ sql(file('../../supabase/052_withdrawal_media_completion.sql'));
+ sql(`select test_assert(prerequisites and object_count=2 and secure and media_guard,'deployment inspection') from (${withdrawalInspectSql}) s;`);
 });
 after(()=>{try{execFileSync('docker',['rm','-f',box],{stdio:'pipe'});}catch{}});
 test('approval is privileged, blocks self-approval and rechecks newly active transactions',()=>{
@@ -107,4 +108,15 @@ test('approval waits for in-flight account access and a concurrent cancellation 
   assert.throws(()=>tx(`${service} select withdrawal_operation('${requestId}','${actor}','begin');`));await held.exited;
   assert.equal(sql(`select status from withdrawal_requests where id='${requestId}'`).trim(),'cancelled');
  }finally{sql(`delete from withdrawal_requests where id='${requestId}'`);}
+});
+
+test('media checkpoint rejects remaining public uploads and missing private evidence before identity deletion',()=>{
+ tx(`${request(member)} ${op('begin')}
+ insert into storage.objects(bucket_id,name) values('listing-photos','${member}/proof.jpg');
+ select test_rejected('select withdrawal_operation(${rid},''${actor}'',''files_done'')');
+ delete from storage.objects where bucket_id='listing-photos';
+ update withdrawal_retained_records set photo_urls=array['https://bagxwxvpzxepsdsrdvoi.supabase.co/storage/v1/object/public/listing-photos/${member}/proof.jpg'] where request_id=${rid};
+ select test_rejected('select withdrawal_operation(${rid},''${actor}'',''files_done'')');
+ insert into storage.objects(bucket_id,name) values('withdrawal-retained',${rid}::text||'/proof.jpg');
+ ${op('files_done')} select test_assert((select files_done from withdrawal_requests where id=${rid}),'private copy and empty public prefix verified');`);
 });

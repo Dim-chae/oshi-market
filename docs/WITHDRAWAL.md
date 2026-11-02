@@ -20,9 +20,9 @@ description: "회원 탈퇴 신청 승인·재시도 절차, 차단 조건, 삭�
 
 ## DB와 배포
 
-[051](../supabase/051_withdrawal_approval.sql)은 040·041·043·047·048 이후 적용한다. 인증 제한 044는 선택 사항이며 이 작업에서 활성화하지 않는다. 운영 DB는 [withdrawal-setup](../scripts/withdrawal-setup.mjs)이 기존 스키마·권한을 조회하고 미적용인 경우 트랜잭션으로 적용한다. 부분 적용·알려지지 않은 기존 API 사전 검사 설정은 중단한다. 응답 유실 시 자동으로 쓰기를 반복하지 않고 다음 실행에서 스키마를 먼저 확인한다.
+[051](../supabase/051_withdrawal_approval.sql)은 040·041·043·047·048 이후 적용한다. [052](../supabase/052_withdrawal_media_completion.sql)는 공개 원본 부재와 비공개 증빙 존재를 DB에서 확인한 뒤에만 파일 정리 완료를 허용한다. 호출당 사진은 최대 10개씩 처리해 외부 요청을 제한한다. 인증 제한 044는 선택 사항이며 이 작업에서 활성화하지 않는다. 운영 DB는 [withdrawal-setup](../scripts/withdrawal-setup.mjs)이 기존 스키마·권한을 조회하고 미적용인 경우 트랜잭션으로 적용한다. 부분 적용·알려지지 않은 기존 API 사전 검사 설정은 중단한다. 응답 유실 시 자동으로 쓰기를 반복하지 않고 다음 실행에서 스키마를 먼저 확인한다.
 
-기존 main 배포 작업은 검사 통과 후 051을 준비하고 앱을 배포한다. GitHub 저장소 비밀 값 `SUPABASE_ACCESS_TOKEN`과 `SUPABASE_SERVICE_ROLE_KEY`가 필요하다. 서비스 역할 키는 [서버 설정 동기화](../scripts/withdrawal-deploy.mjs)가 표준입력으로 기존 Worker에만 전달하며 값은 저장소·명령 인수·로그에 넣지 않는다. 결제 활성화 설정과 분리하며 실제 신청을 자동 승인하지 않는다.
+기존 main 배포 작업은 검사 통과 후 051·052를 각각 조회해 필요한 변경만 적용하고 앱을 배포한다. GitHub 저장소 비밀 값 `SUPABASE_ACCESS_TOKEN`과 `SUPABASE_SERVICE_ROLE_KEY`가 필요하다. 서비스 역할 키는 [서버 설정 동기화](../scripts/withdrawal-deploy.mjs)가 표준입력으로 기존 Worker에만 전달하며 값은 저장소·명령 인수·로그에 넣지 않는다. 결제 활성화 설정과 분리하며 실제 신청을 자동 승인하지 않는다.
 
 Data API 사전 검사 `public.check_withdrawal_access`는 `authenticator`에 설정한다. 기존 JWT는 만료 전에도 처리 중·완료 계정의 DB 접근이 거부된다. 공개 RLS 테이블과 Storage에는 제한 정책이 있고 사용자 결제 API에서도 계정 상태를 검사한다. 새 RLS 테이블·별도 사용자 서버 API를 추가할 때 같은 차단 계약을 유지해야 한다. 익명 공개 조회와 서비스 역할을 사용하는 웹훅·운영 작업은 별도 권한 경계를 유지한다.
 

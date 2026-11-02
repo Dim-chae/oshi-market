@@ -11,7 +11,7 @@ export async function approveWithdrawal(db: SupabaseClient, id: string, actor: s
       return result.data as Withdrawal;
     },
     async files(userId) {
-      const result = await photos.list(userId, { limit: 25, sortBy: { column: 'name', order: 'asc' } });
+      const result = await photos.list(userId, { limit: 10, sortBy: { column: 'name', order: 'asc' } });
       if (result.error || !result.data || result.data.some(file => !file.id)) throw Error('file listing failed');
       return result.data.map(file => `${userId}/${file.name}`);
     },

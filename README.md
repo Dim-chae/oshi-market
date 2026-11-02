@@ -112,7 +112,8 @@ for environment Variables, Secrets, and protection rules. The feature contract i
 
 ## Withdrawal approval deployment
 
-The deployment workflow prepares [migration 051](supabase/051_withdrawal_approval.sql) with
+The deployment workflow prepares [migration 051](supabase/051_withdrawal_approval.sql) and
+[media verification 052](supabase/052_withdrawal_media_completion.sql) with
 `SUPABASE_ACCESS_TOKEN` after checks pass. Add `SUPABASE_SERVICE_ROLE_KEY` to repository
 Secrets for the server-only approval endpoint. The deployment sync passes the value
 through stdin to the existing Worker independently of payment activation. It does not

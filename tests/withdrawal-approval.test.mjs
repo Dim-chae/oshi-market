@@ -14,7 +14,7 @@ function fixture(){
 }
 test('preserves transaction evidence before removing files and deletes identity only after media completion',async()=>{
  const f=fixture();const result=await processWithdrawal(f.deps,url);assert.equal(result.state,'completed');
- assert.deepEqual(f.calls,['begin',['archive',`${uid}/proof.jpg`,`${id}/proof.jpg`],['remove',`${uid}/proof.jpg`,`${uid}/draft.jpg`],['archive',`${uid}/proof.jpg`,`${id}/proof.jpg`],'files_done',['delete',uid],'finish']);
+ assert.deepEqual(f.calls,['begin',['archive',`${uid}/proof.jpg`,`${id}/proof.jpg`],['remove',`${uid}/proof.jpg`,`${uid}/draft.jpg`],'files_done',['delete',uid],'finish']);
 });
 test('archive or removal failure never reports completion or deletes identity',async()=>{
  for(const step of ['archive','remove']){const f=fixture();f.deps[step]=async()=>{throw Error('failed');};await assert.rejects(()=>processWithdrawal(f.deps,url));assert.ok(!f.calls.includes('files_done'));assert.ok(!f.calls.some(c=>Array.isArray(c)&&c[0]==='delete'));}
@@ -69,4 +69,9 @@ test('storage adapter recovers a lost copy response and uses soft identity delet
 test('missing Auth lookup may resume only when database completion proves deletion',async()=>{
  const deleted=serverFixture({lookupMissing:true,authDeleted:true});assert.equal((await approveWithdrawal(deleted.db,id,uid,url)).state,'completed');
  const live=serverFixture({lookupMissing:true});await assert.rejects(()=>approveWithdrawal(live.db,id,uid,url));
+});
+test('large evidence plans use one database completion checkpoint instead of per-file network verification',async()=>{
+ const f=fixture();f.setFiles([]);f.setState({retainPhotos:Array.from({length:1000},(_,n)=>photo(`${uid}/proof-${n}.jpg`))});
+ assert.equal((await processWithdrawal(f.deps,url)).state,'completed');
+ assert.deepEqual(f.calls,['begin','files_done',['delete',uid],'finish']);
 });
