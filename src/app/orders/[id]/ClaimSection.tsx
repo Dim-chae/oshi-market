@@ -1,5 +1,7 @@
 "use client";
 
+import { refreshRefund } from "@/lib/payments/refund-browser";
+
 import { useCallback, useEffect, useState } from "react";
 import { Card } from "@/components/Card";
 import { won } from "@/lib/format";
@@ -80,15 +82,17 @@ export function ClaimSection({
   async function run(fn: string, args: Record<string, unknown>) {
     setBusy(true);
     setError("");
-    const { error } = await supabase.rpc(fn, { p_order_id: order.id, ...args });
-    setBusy(false);
-    if (error) {
-      setError("처리 실패");
-      return;
-    }
-    setFiling(false);
-    await load();
-    onChanged();
+    try {
+      const { error } = await supabase.rpc(fn, { p_order_id: order.id, ...args });
+      if (error) { setError("처리 실패"); return; }
+      if (order.test_payment_session_id && ((fn === "answer_refund" && args.p_accept === true) || fn === "confirm_return")) {
+        try {await refreshRefund(order.id);} catch {setError("환불 확인 중 · 다시 조회");}
+      }
+      setFiling(false);
+      await load();
+      onChanged();
+    } catch { setError("연결 실패 · 다시 시도"); }
+    finally { setBusy(false); }
   }
 
   async function file() {

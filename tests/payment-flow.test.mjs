@@ -44,3 +44,9 @@ test('repeated confirmed callback does not reapprove; repeated cancelled reads a
  const f=fixture('confirmed');await operatePayment(f.store,f.provider,'confirm','pg-key',12000);assert.deepEqual(f.calls,['read','confirm']);
  f.s.state='cancelled';f.calls.length=0;await operatePayment(f.store,f.provider,'read');assert.deepEqual(f.calls,['read']);
 });
+test('a late success callback for a fully refunded session displays cancellation without reapproval',async()=>{
+ const f=fixture('cancelled');assert.equal((await operatePayment(f.store,f.provider,'confirm','pg-key',12000)).state,'cancelled');assert.deepEqual(f.calls,['read']);
+});
+test('repeated full cancellation after per-order refunds is an inert terminal read',async()=>{
+ const f=fixture('cancelled');assert.equal((await operatePayment(f.store,f.provider,'cancel')).state,'cancelled');assert.deepEqual(f.calls,['read']);
+});

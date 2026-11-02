@@ -1,5 +1,6 @@
 "use client";
 
+import { refreshRefund } from "@/lib/payments/refund-browser";
 import { ShippingAddress } from "@/components/ShippingAddress";
 import { addressError, shippingRpcError } from "@/lib/shipping-validation";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
@@ -74,6 +75,9 @@ export function OrderDetail({ id }: { id: string }) {
     try {
       const { error } = await supabase.rpc(fn, { p_order_id: id, ...args });
       if (error) setError(shippingRpcError(error.message) || "처리 실패 · 주문 상태 확인 후 재시도");
+      if (!error && order?.test_payment_session_id && ((fn === "respond_order" && args.p_accept === false) || fn === "request_pg_refund")) {
+        try { await refreshRefund(id); } catch { setError("환불 확인 중 · 다시 조회"); }
+      }
       await load();
     } catch { setError("연결 실패 · 다시 시도"); }
     finally {
@@ -162,9 +166,19 @@ export function OrderDetail({ id }: { id: string }) {
   return (
     <div className="pb-4">
       {order.test_payment_session_id && <Card>
-        <p className="text-sm text-point">PG 테스트 주문 · 실제 청구 없음</p>
-        <p className="mt-2 text-xs text-sub">발송 전 구매자 전체 취소만 지원 · 부분 취소·배송 변경·클레임 미지원</p>
+        <p className="text-sm text-point">테스트 결제 · 실제 청구 없음</p>
         {!isSeller && <Link className="block min-h-11 py-3 text-sm underline" href={`/checkout/payment?session=${order.test_payment_session_id}`}>결제 상태·전체 취소</Link>}
+      </Card>}
+      {order.pg_refund_pending && <Card>
+        <p role="status" className="text-sm font-bold">환불 확인 중</p>
+        <button disabled={busy} className="min-h-11 text-sm underline" onClick={async()=>{
+          setBusy(true);setError("");
+          try {await refreshRefund(id);} catch {setError("환불 확인 중 · 다시 조회");}
+          finally {await load();setBusy(false);}
+        }}>환불 상태 다시 확인</button>
+      </Card>}
+      {!isSeller && order.test_payment_session_id && !order.pg_refund_pending && ["paid","accepted"].includes(order.status) && <Card>
+        <button disabled={busy} className="min-h-11 text-sm underline" onClick={()=>void run("request_pg_refund",{p_kind:"buyer_cancel"})}>이 주문 취소 (테스트)</button>
       </Card>}
       <Card>
         <p className="text-xs text-sub">
@@ -228,7 +242,7 @@ export function OrderDetail({ id }: { id: string }) {
         </Card>
       )}
 
-      {isSeller && order.status === "paid" && !changing && (
+      {isSeller && !order.pg_refund_pending && order.status === "paid" && !changing && (
         <Card>
           <h2 className="mb-3 font-bold text-[15px]">주문 확인</h2>
           <div className="flex gap-2">
@@ -239,7 +253,7 @@ export function OrderDetail({ id }: { id: string }) {
               수락
             </button>
             <button
-              disabled={!!order.test_payment_session_id}
+              disabled={!!order.pg_refund_pending}
               onClick={() => setConfirming("decline")}
               className="h-12 flex-1 rounded bg-chip"
             >
@@ -257,7 +271,7 @@ export function OrderDetail({ id }: { id: string }) {
         </Card>
       )}
 
-      {isSeller && canShipOrder(order) && (
+      {isSeller && !order.pg_refund_pending && canShipOrder(order) && (
         <Card>
           <h2 className="mb-3 font-bold text-[15px]">송장 입력</h2>
           <div className="flex flex-col gap-2">
@@ -298,7 +312,7 @@ export function OrderDetail({ id }: { id: string }) {
         </Card>
       )}
 
-      {!isSeller && order.status === "shipped" && (
+      {!isSeller && !order.pg_refund_pending && order.status === "shipped" && (
         <Card>
           <button
             onClick={() => setConfirming("complete")}
@@ -313,7 +327,7 @@ export function OrderDetail({ id }: { id: string }) {
         <ReviewBox orderId={order.id} />
       )}
 
-      {!order.test_payment_session_id && <ClaimSection
+      {!order.pg_refund_pending && <ClaimSection
         order={order}
         isSeller={isSeller}
         userId={user.id}

@@ -1,0 +1,23 @@
+name: Reconcile test payments
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: payments-reconcile
+  cancel-in-progress: false
+jobs:
+  reconcile:
+    if: vars.NEXT_PUBLIC_TEST_PAYMENTS_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Reconcile persisted approvals and refunds
+        env:
+          RECONCILE_SECRET: ${{ secrets.PAYMENTS_RECONCILE_SECRET }}
+        run: |
+          test ${#RECONCILE_SECRET} -ge 32 || { echo 'Missing reconciliation secret'; exit 1; }
+          curl --fail --silent --show-error --max-time 55 \
+            -X POST 'https://oshi.market/api/payments/reconcile' \
+            -H "Authorization: Bearer $RECONCILE_SECRET"

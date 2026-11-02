@@ -6,6 +6,7 @@ description: "테스트 PG와 주문을 잇는 영속 결제 세션, 승인·취
 
 - 상태: 채택, 운영 미활성화
 - 날짜: 2026-11-02
+- 확장: 주문별 환불·웹훅·정산 보류는 [ADR-012](ADR-012-order-refunds.md)에서 추가했다.
 - 관련: [결제 전송 경계](ADR-008-payment-provider-boundary.md), [결제 도입](PAYMENTS.md)
 
 ## 배경

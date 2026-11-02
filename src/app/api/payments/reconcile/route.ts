@@ -1,4 +1,5 @@
 import {createClient} from '@supabase/supabase-js';
+import {processRefund} from '@/lib/payments/refund-server';
 import {getTossTestClient} from '@/lib/payments/server';
 import {operatePayment, type PaymentSession} from '@/lib/payments/flow';
 
@@ -27,6 +28,11 @@ export async function POST(request:Request) {
     const result=await operatePayment(store,provider,'read');
     if(['confirmed','cancelled'].includes(result.state)) resolved++; else pending++;
    } catch {pending++;}
+  }
+  const refunds=await db.from('payment_refunds').select('id').neq('state','done').order('checked_at',{ascending:true,nullsFirst:true}).limit(50);
+  if(refunds.error)throw Error('refund queue unavailable');
+  for(const refund of refunds.data ?? []) {
+   try {await processRefund(db,refund.id);resolved++;} catch {pending++;}
   }
   return Response.json({resolved,pending},{headers});
  } catch {return Response.json({error:'reconciliation unavailable'},{status:503,headers});}

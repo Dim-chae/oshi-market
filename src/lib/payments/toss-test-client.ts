@@ -1,7 +1,8 @@
 // The application entry point is server.ts. This transport accepts test keys only.
 export type PaymentStatus = "READY" | "IN_PROGRESS" | "WAITING_FOR_DEPOSIT" | "DONE" | "CANCELED" | "PARTIAL_CANCELED" | "ABORTED" | "EXPIRED";
 export type PaymentExpectation = { paymentKey: string; orderId: string; amount: number };
-export type PaymentSnapshot = PaymentExpectation & { status: PaymentStatus; balanceAmount: number };
+export type RefundEvidence = { operationKey: string; amount: number; transactionKey: string };
+export type PaymentSnapshot = PaymentExpectation & { status: PaymentStatus; balanceAmount: number; refunds?: RefundEvidence[] };
 export type PaymentFailure = "configuration" | "invalid_input" | "unknown_outcome" | "unavailable" | "invalid_response";
 
 export class PaymentError extends Error {
@@ -28,7 +29,18 @@ function snapshot(raw: unknown, expected: PaymentExpectation): PaymentSnapshot {
   if (data.paymentKey !== expected.paymentKey || data.orderId !== expected.orderId || data.totalAmount !== expected.amount || data.currency !== "KRW" || !statuses.has(data.status as PaymentStatus) || !integer(data.balanceAmount) || data.balanceAmount > expected.amount)
     throw new PaymentError("invalid_response");
   if ((data.status === "DONE" && data.balanceAmount !== expected.amount) || (data.status === "CANCELED" && data.balanceAmount !== 0) || (data.status === "PARTIAL_CANCELED" && (data.balanceAmount === 0 || data.balanceAmount === expected.amount))) throw new PaymentError("invalid_response");
-  return { paymentKey: expected.paymentKey, orderId: expected.orderId, amount: expected.amount, status: data.status as PaymentStatus, balanceAmount: data.balanceAmount };
+  const refunds: RefundEvidence[] = [];
+  if (Array.isArray(data.cancels)) {
+    for (const entry of data.cancels) {
+      if (!entry || typeof entry !== "object") continue;
+      const record = entry as Record<string, unknown>;
+      const marker = typeof record.cancelReason === "string" ? /^oshi-refund:([0-9a-f-]{36})$/.exec(record.cancelReason) : null;
+      if (marker && record.cancelStatus === "DONE" && integer(record.cancelAmount) && record.cancelAmount > 0 && validToken(record.transactionKey, 200)) {
+        refunds.push({operationKey: marker[1], amount: record.cancelAmount, transactionKey: record.transactionKey as string});
+      }
+    }
+  }
+  return { paymentKey: expected.paymentKey, orderId: expected.orderId, amount: expected.amount, status: data.status as PaymentStatus, balanceAmount: data.balanceAmount, ...(refunds.length ? {refunds} : {}) };
 }
 
 export function createTossTestClient(config: {

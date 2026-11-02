@@ -11,7 +11,9 @@
     "start": "next start",
     "lint": "eslint src",
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
-    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy"
+    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "predeploy": "node scripts/payment-deploy.mjs check",
+    "postdeploy": "node scripts/payment-deploy.mjs sync"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.58.0",

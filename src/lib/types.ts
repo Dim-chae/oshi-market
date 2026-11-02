@@ -168,6 +168,8 @@ export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
 
 export type Order = {
   id: string;
+  pg_refund_pending?: boolean;
+  pg_refunded?: number;
   test_payment_session_id?: string | null;
   buyer_id: string;
   seller_id: string;

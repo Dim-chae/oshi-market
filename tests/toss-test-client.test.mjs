@@ -75,3 +75,14 @@ test('malformed or missing provider response cannot be mistaken for completed pa
  await assert.rejects(client.confirm(expected,operationKey),e=>['unknown_outcome','invalid_response'].includes(e.kind));
  }
 });
+test('lookup retains only completed refund operation markers, amounts and transaction identifiers',async()=>{
+ const key='00000000-0000-0000-0000-000000000123';
+ const client=createTossTestClient({...config,request:async()=>payment({status:'PARTIAL_CANCELED',balanceAmount:9000,cancels:[
+ {cancelReason:`oshi-refund:${key}`,cancelAmount:3000,transactionKey:'transaction-1',cancelStatus:'DONE',receiptKey:'PRIVATE'},
+ {cancelReason:'private customer text',cancelAmount:1,transactionKey:'other',cancelStatus:'DONE'},
+ {cancelReason:`oshi-refund:${key}`,cancelAmount:3000,transactionKey:'pending',cancelStatus:'PENDING'},
+ ]})});
+ const result=await client.lookup(expected);
+ assert.deepEqual(result.refunds,[{operationKey:key,amount:3000,transactionKey:'transaction-1'}]);
+ assert.ok(!JSON.stringify(result).includes('PRIVATE'));assert.ok(!JSON.stringify(result).includes('private customer'));
+});
