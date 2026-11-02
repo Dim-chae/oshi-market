@@ -109,3 +109,12 @@ See [GitHub's environment configuration guide](https://docs.github.com/en/action
 for environment Variables, Secrets, and protection rules. The feature contract is in
 [SPEC](docs/SPEC.md), with local verification and outstanding activation steps in the
 [work log](docs/WORKLOG.md).
+
+## Withdrawal approval deployment
+
+The deployment workflow prepares [migration 051](supabase/051_withdrawal_approval.sql) with
+`SUPABASE_ACCESS_TOKEN` after checks pass. Add `SUPABASE_SERVICE_ROLE_KEY` to repository
+Secrets for the server-only approval endpoint. The deployment sync passes the value
+through stdin to the existing Worker independently of payment activation. It does not
+automatically approve pending requests. See [withdrawal operations](docs/WITHDRAWAL.md)
+for deletion, private retention, retries, access guards and remaining retention decisions.

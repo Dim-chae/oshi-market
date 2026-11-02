@@ -9,13 +9,13 @@ const savedMode=process.env.PAYMENTS_MODE,savedKey=process.env.SUPABASE_SERVICE_
 process.env.PAYMENTS_MODE='test';process.env.SUPABASE_SERVICE_ROLE_KEY='fixture-private-service-key';
 after(()=>{if(savedMode===undefined)delete process.env.PAYMENTS_MODE;else process.env.PAYMENTS_MODE=savedMode;if(savedKey===undefined)delete process.env.SUPABASE_SERVICE_ROLE_KEY;else process.env.SUPABASE_SERVICE_ROLE_KEY=savedKey;delete globalThis.__refundRoute;});
 const orderId='00000000-0000-0000-0000-000000000100';
-async function fixture({authenticated=true,visible=true}={}) {
+async function fixture({authenticated=true,visible=true,withdrawn=false}={}) {
  const calls=[],processed=[];
  globalThis.__refundRoute={
  createClient:(_url,key,options)=>{
   calls.push({key,options});
   const builder={select:()=>builder,eq:(field,value)=>{calls.push({field,value});return builder;},neq:()=>builder,limit:async()=>({data:[{id:'owned-refund'}],error:null}),maybeSingle:async()=>({data:visible?{id:orderId}:null,error:null})};
-  return {auth:{getUser:async()=>({data:{user:authenticated?{id:'verified-user'}:null},error:null})},from:()=>builder};
+  return {auth:{getUser:async()=>({data:{user:authenticated?{id:'verified-user'}:null},error:null})},rpc:async()=>({data:null,error:withdrawn?{code:'42501'}:null}),from:()=>builder};
  },processRefund:async(_db,id)=>{processed.push(id);},
  };
  const {POST}=await import(`data:text/javascript;base64,${Buffer.from(js+'\n//'+Math.random()).toString('base64')}`);
@@ -38,3 +38,5 @@ test('verified order party processes only its order queue and receives no privat
  assert.ok(f.calls.some(x=>x.field==='order_id'&&x.value===orderId));assert.deepEqual(f.processed,['owned-refund']);
  assert.deepEqual(await response.json(),{ok:true});assert.equal(response.headers.get('cache-control'),'no-store');
 });
+
+test('withdrawn accounts cannot reach service refund processing with a cached auth identity',async()=>{const f=await fixture({withdrawn:true});assert.equal((await f.invoke()).status,403);assert.deepEqual(f.processed,[]);assert.ok(!f.calls.some(call=>call.key==='fixture-private-service-key'));});

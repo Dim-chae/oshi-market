@@ -26,6 +26,7 @@ export type ProductRow = {
   source_url?: string | null;
 };
 type SellerRow = {
+  withdrawn_at?: string | null;
   seller_verifications?: { seller_id: string } | null;
   id: string;
   user_id: string | null;
@@ -578,7 +579,7 @@ export async function getSellerProfile(id: string) {
   const row = check<SellerRow | null>(
     await supabase.from("sellers").select("*, seller_verifications(seller_id)").eq("id", id).maybeSingle(),
   );
-  if (!row) return undefined;
+  if (!row || row.withdrawn_at) return undefined;
   const [active, completed, reviews] = await Promise.all([
     getSellerActiveCount(id),
     supabase.rpc("seller_completed_count", { p_seller_id: id }),

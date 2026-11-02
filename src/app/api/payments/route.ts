@@ -16,6 +16,8 @@ export async function POST(request: Request) {
     });
     const {data:{user},error:authError} = await userDb.auth.getUser(token);
     if (authError || !user) return Response.json({error:'로그인 필요'}, {status:401, headers});
+    const access = await userDb.rpc('check_withdrawal_access');
+    if (access.error) return Response.json({error:'계정 상태 확인 필요'}, {status:403, headers});
     if (Number(request.headers.get('content-length') ?? 0)>65536) throw new Error('large request');
     const raw = await request.text();
     if (raw.length>65536) throw new Error('large request');

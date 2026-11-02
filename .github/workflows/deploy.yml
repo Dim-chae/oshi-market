@@ -61,6 +61,10 @@ jobs:
       - name: Verify listing search readiness
         run: node scripts/listing-search-setup.mjs verify-public
       - run: npm ci
+      - name: Prepare withdrawal approval database
+        run: node scripts/withdrawal-setup.mjs apply
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
       - name: Deploy Workers
         run: npm run deploy
         env:

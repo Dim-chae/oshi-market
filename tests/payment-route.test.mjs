@@ -9,10 +9,10 @@ const js=ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES20
 const old=process.env.TOSS_CLIENT_KEY,oldService=process.env.SUPABASE_SERVICE_ROLE_KEY;
 process.env.TOSS_CLIENT_KEY='test_ck_fixture';process.env.SUPABASE_SERVICE_ROLE_KEY='fixture-only-service-key';
 after(()=>{if(old===undefined)delete process.env.TOSS_CLIENT_KEY;else process.env.TOSS_CLIENT_KEY=old;if(oldService===undefined)delete process.env.SUPABASE_SERVICE_ROLE_KEY;else process.env.SUPABASE_SERVICE_ROLE_KEY=oldService;delete globalThis.__paymentRoute;});
-async function fixture({authenticated=true}={}) {
+async function fixture({authenticated=true,withdrawn=false}={}) {
  const calls=[];
  globalThis.__paymentRoute={
- createClient:(_url,key,options)=>({auth:{getUser:async(token)=>({data:{user:authenticated?{id:'verified-buyer'}:null},error:null})},rpc:async(name,args)=>{calls.push({key,options,name,args});return {data:name==='begin_test_payment'?'00000000-0000-0000-0000-000000000246':{id:'session',state:'ready',amount:14214,paymentKey:'PRIVATE_PAYMENT_KEY',confirmKey:'PRIVATE_OPERATION_KEY'},error:null};}}),
+ createClient:(_url,key,options)=>({auth:{getUser:async(token)=>({data:{user:authenticated?{id:'verified-buyer'}:null},error:null})},rpc:async(name,args)=>{calls.push({key,options,name,args});if(name==='check_withdrawal_access')return {data:null,error:withdrawn?{code:'42501'}:null};return {data:name==='begin_test_payment'?'00000000-0000-0000-0000-000000000246':{id:'session',state:'ready',amount:14214,paymentKey:'PRIVATE_PAYMENT_KEY',confirmKey:'PRIVATE_OPERATION_KEY'},error:null};}}),
  getTossTestClient:()=>({}),operatePayment:async(store)=>store('read'),
  };
  const {POST}=await import(`data:text/javascript;base64,${Buffer.from(js+'\n//'+Math.random()).toString('base64')}`);
@@ -28,14 +28,14 @@ test('server verifies user rather than trusting bearer presence or submitted buy
 });
 test('begin uses user RLS then verified user scope for service RPC; response excludes private keys',async()=>{
  const f=await fixture();const response=await f.invoke({action:'begin',buyer:'attacker',requestId:'request',groups:[]});
- assert.equal(response.status,200);assert.equal(f.calls[0].name,'begin_test_payment');
- assert.equal(f.calls[1].args.p_buyer,'verified-buyer');
+ assert.equal(response.status,200);assert.equal(f.calls[0].name,'check_withdrawal_access');assert.equal(f.calls[1].name,'begin_test_payment');
+ assert.equal(f.calls[2].args.p_buyer,'verified-buyer');
  const text=await response.text();assert.ok(!text.includes('PRIVATE'));assert.ok(!text.includes('fixture-only-service-key'));
  assert.equal(response.headers.get('cache-control'),'no-store');
 });
 test('unknown operations and malformed session ids cannot reach financial RPCs',async()=>{
  const f=await fixture();assert.equal((await f.invoke({action:'confirmed',id:'00000000-0000-0000-0000-000000000246'})).status,409);
- assert.equal((await f.invoke({action:'read',id:'bad'})).status,409);assert.deepEqual(f.calls,[]);
+ assert.equal((await f.invoke({action:'read',id:'bad'})).status,409);assert.ok(f.calls.every(call=>call.name==='check_withdrawal_access'));
 });
 test('scheduler rejects absent, short or wrong secrets before contacting DB or PG',async()=>{
  let calls=0;
@@ -54,3 +54,5 @@ test('scheduler rejects absent, short or wrong secrets before contacting DB or P
   assert.equal(calls,0);
  }finally{if(before===undefined)delete process.env.PAYMENTS_RECONCILE_SECRET;else process.env.PAYMENTS_RECONCILE_SECRET=before;delete globalThis.__paymentScheduler;}
 });
+
+test('withdrawn accounts cannot use a previously valid token for service payment operations',async()=>{const f=await fixture({withdrawn:true});assert.equal((await f.invoke({action:'read',id:'00000000-0000-0000-0000-000000000246'})).status,403);assert.deepEqual(f.calls.map(call=>call.name),['check_withdrawal_access']);});
