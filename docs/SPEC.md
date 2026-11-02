@@ -251,7 +251,7 @@ description: "오시마켓의 품목 중심 탐색·카탈로그, 거래 인증�
 
 ## HTTPS 연결
 
-- `oshi.market`의 HTTP 페이지·API 요청은 Cloudflare가 전달한 방문자 프로토콜을 확인해 HTTPS로 308 전환한다. 경로·쿼리·요청 방식을 유지하고 HTTPS 요청은 다시 전환하지 않는다.
+- `oshi.market`·`oshi-market.oshi-market.workers.dev`의 HTTP 페이지·API 요청은 Cloudflare가 전달한 방문자 프로토콜을 확인해 HTTPS로 308 전환한다. 경로·쿼리·요청 방식을 유지하고 HTTPS 요청은 다시 전환하지 않는다.
 - 운영 HTTPS 응답에는 1일 HSTS를 제공한다. 하위 도메인·preload와 로컬 개발에는 적용하지 않는다. [ADR-018](ADR-018-https-redirect.md) 참고. 실제 운영 적용은 WORKLOG에서 구분한다.
 
 ## 하단 정책 안내

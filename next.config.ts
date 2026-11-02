@@ -1,26 +1,28 @@
 import type { NextConfig } from "next";
 
+const productionHosts = ["oshi.market", "oshi-market.oshi-market.workers.dev"];
+
 const nextConfig: NextConfig = {
   async redirects() {
-    return [{
+    return productionHosts.map((host) => ({
       source: "/:path*",
       has: [
-        { type: "host", value: "oshi\\.market" },
-        { type: "header", key: "x-forwarded-proto", value: "http" },
+        { type: "host" as const, value: host.replace(/\./g, "\\.") },
+        { type: "header" as const, key: "x-forwarded-proto", value: "http" },
       ],
-      destination: "https://oshi.market/:path*",
+      destination: `https://${host}/:path*`,
       permanent: true,
-    }];
+    }));
   },
   async headers() {
-    return [{
+    return productionHosts.map((host) => ({
       source: "/:path*",
       has: [
-        { type: "host", value: "oshi\\.market" },
-        { type: "header", key: "x-forwarded-proto", value: "https" },
+        { type: "host" as const, value: host.replace(/\./g, "\\.") },
+        { type: "header" as const, key: "x-forwarded-proto", value: "https" },
       ],
       headers: [{ key: "Strict-Transport-Security", value: "max-age=86400" }],
-    }];
+    }));
   },
 };
 

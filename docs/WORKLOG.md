@@ -4,7 +4,7 @@ description: "오시마켓 작업별 구현 결과, 실제 수행한 로컬 검�
 
 ## 2026-11-03 — 운영 도메인 HTTPS 전환
 
-공개 HTTP 주소가 HTTPS로 전환되지 않고 200 본문을 제공하는 것을 확인했다. 운영 도메인의 HTTP 요청을 경로·쿼리·요청 방식을 유지한 HTTPS 308로 전환하고 HTTPS에는 1일 HSTS를 제공하도록 `next.config.ts`에 추가했다. 로컬·다른 host와 하위 도메인·preload는 대상이 아니다. 계약은 [SPEC](SPEC.md#https-연결), 근거·한계는 [ADR-018](ADR-018-https-redirect.md) 참고.
+공개 HTTP 주소가 HTTPS로 전환되지 않고 200 본문을 제공하는 것을 확인했다. 운영 도메인과 예비 Worker 도메인의 HTTP 요청을 경로·쿼리·요청 방식을 유지한 HTTPS 308로 전환하고 HTTPS에는 1일 HSTS를 제공하도록 `next.config.ts`에 추가했다. 로컬·다른 host와 하위 도메인·preload는 대상이 아니다. 계약은 [SPEC](SPEC.md#https-연결), 근거·한계는 [ADR-018](ADR-018-https-redirect.md) 참고.
 
 로컬 전송 회귀 8개·OpenNext 변환을 포함한 프로덕션 빌드·타입 통과, 린트 오류 0·기존 경고 16개. 테스트의 헤더 객체 타입 오류를 고친 뒤 빌드를 재실행했다. 로컬 Worker에서 308·경로/쿼리 보존·HTTPS 조건 200·HSTS를 확인했다. Wrangler 개발 프록시가 Location의 프로토콜을 로컬 값으로 바꾸는 동작은 설치된 ProxyWorker 소스로 확인했으며 변환된 manifest의 목적지는 HTTPS다. 실제 공개 HTTP→HTTPS 전환은 운영 배포 후 별도로 확인한다. 임시 Worker·검사 포트는 종료했다. 문서 description·로컬 참조·공백을 확인했다.
 

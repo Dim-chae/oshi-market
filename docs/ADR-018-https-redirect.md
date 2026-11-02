@@ -1,5 +1,5 @@
 ---
-description: "운영 도메인의 HTTP 요청을 HTTPS로 전환하고 1일 HSTS를 제공하는 앱 배포 규칙과 적용 범위 결정."
+description: "운영·예비 도메인의 HTTP 요청을 HTTPS로 전환하고 1일 HSTS를 제공하는 앱 배포 규칙과 적용 범위 결정."
 ---
 
 # ADR-018 — 운영 도메인 HTTPS 전환
@@ -12,7 +12,7 @@ description: "운영 도메인의 HTTP 요청을 HTTPS로 전환하고 1일 HSTS
 
 ## 결정
 
-기존 Next/OpenNext 구조를 유지하고 `next.config.ts`에서 정확한 운영 host와 Cloudflare의 `x-forwarded-proto: http`를 확인해 HTTPS로 308 전환한다. 경로·쿼리와 POST 방식은 유지한다. HTTPS에는 `Strict-Transport-Security: max-age=86400`을 제공한다. 현재 계약은 [SPEC](SPEC.md#https-연결)에 둔다.
+기존 Next/OpenNext 구조를 유지하고 `next.config.ts`에서 정확한 운영·예비 host와 Cloudflare의 `x-forwarded-proto: http`를 확인해 HTTPS로 308 전환한다. 경로·쿼리와 POST 방식은 유지한다. HTTPS에는 `Strict-Transport-Security: max-age=86400`을 제공한다. 현재 계약은 [SPEC](SPEC.md#https-연결)에 둔다.
 
 ## 대안과 근거
 
@@ -22,6 +22,6 @@ description: "운영 도메인의 HTTP 요청을 HTTPS로 전환하고 1일 HSTS
 
 ## 결과와 한계
 
-로컬·다른 host는 이 규칙의 대상이 아니다. 하위 도메인의 인증서를 확인하지 않았으므로 HSTS의 `includeSubDomains`·preload는 설정하지 않는다. 첫 HTTP 요청 자체의 내용을 암호화하는 기능은 아니며 새 링크·콜백은 계속 HTTPS를 사용한다. HSTS를 중단해도 기존 브라우저의 정책은 최대 1일 남을 수 있다.
+운영 도메인과 예비 Worker 도메인만 대상으로 하며 로컬·다른 host는 이 규칙의 대상이 아니다. 하위 도메인의 인증서를 확인하지 않았으므로 HSTS의 `includeSubDomains`·preload는 설정하지 않는다. HTTP와 HTTPS의 브라우저 저장소는 별개라 기존 HTTP 이용자는 재로그인이 필요할 수 있다. 첫 HTTP 요청 자체의 내용을 암호화하는 기능은 아니며 새 링크·콜백은 계속 HTTPS를 사용한다. HSTS를 중단해도 기존 브라우저의 정책은 최대 1일 남을 수 있다.
 
 운영 검증은 실제 HTTP 응답의 308·Location과 HTTPS 200·HSTS·비순환, 경로·검색어 보존을 확인한다. POST 보존은 더미 입력의 로컬 회귀 검사로 확인하며 운영 결제·주문 API에 검증 요청을 보내지 않는다. 일반 Next 검사와 OpenNext 변환 후 로컬 Worker 검사를 구분한다.
