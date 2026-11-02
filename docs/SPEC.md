@@ -249,6 +249,11 @@ description: "오시마켓의 품목 중심 탐색·카탈로그, 거래 인증�
 - GitHub Actions: `main` push 또는 `main`에서 수동 실행 시 검사 후 Workers 배포. PR은 검사만. GitHub Environment 없이 Repository Variables·Secrets를 사용해 GitHub Free의 프라이빗 저장소에서도 배포 가능(사용량 한도 적용). 자격증명 범위·근거는 [배포 설정 결정](ADR-006-repository-deploy-secrets.md) 참고. 2026-11-02 원격 검사·빌드·자동 배포 성공과 운영 사이트 응답 확인. 설정 절차는 [README 배포 안내](../README.md#deploy-on-cloudflare-workers), 적용·검증 결과는 [작업 기록](WORKLOG.md) 참고
 - 주소: https://oshi.market (2026-11-01 Cloudflare에서 1년 등록, 자동 갱신). 예비 주소 https://oshi-market.oshi-market.workers.dev. Supabase Site URL은 oshi.market, Redirect URL엔 둘 다
 
+## HTTPS 연결
+
+- `oshi.market`의 HTTP 페이지·API 요청은 Cloudflare가 전달한 방문자 프로토콜을 확인해 HTTPS로 308 전환한다. 경로·쿼리·요청 방식을 유지하고 HTTPS 요청은 다시 전환하지 않는다.
+- 운영 HTTPS 응답에는 1일 HSTS를 제공한다. 하위 도메인·preload와 로컬 개발에는 적용하지 않는다. [ADR-018](ADR-018-https-redirect.md) 참고. 실제 운영 적용은 WORKLOG에서 구분한다.
+
 ## 하단 정책 안내
 
 - 공통 하단에 이용약관(`/terms`)·개인정보처리방침(`/privacy`)·운영정책(`/policy`)·문의·신고(`/support`)를 모바일·PC 모두 표시한다. 개인정보처리방침은 굵게 구분하고 링크는 최소 44px 높이로 제공한다.
