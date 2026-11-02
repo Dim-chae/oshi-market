@@ -91,7 +91,15 @@ export async function checkPaymentCredentials(env,request=fetch) {
   const payload=await response.json().catch(()=>null);
   if(response.status!==404 || payload?.code!=='NOT_FOUND_PAYMENT'){
    const publicCode=typeof payload?.code==='string' && /^[A-Z][A-Z0-9_]{2,59}$/.test(payload.code)?payload.code:'unrecognized_response';
-   const code=`; ${publicCode}`;
+   let code=`; ${publicCode}`;
+   if(response.status===403 && publicCode==='unrecognized_response'){
+    try{
+     const baseline=await request('https://api.tosspayments.com/v1/payments/orders/oshi-credential-check-no-payment',{
+      redirect:'error',signal:AbortSignal.timeout(15000),
+     });
+     code+=`; unauthenticated probe HTTP ${baseline.status}`;
+    }catch{code+='; unauthenticated probe network failure';}
+   }
    tossError=`Toss test credential check failed (HTTP ${response.status}${code})`;
   }
  }

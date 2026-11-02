@@ -54,6 +54,18 @@ test('a rejected Toss probe still checks Supabase and only reports public error 
  }),error=>error.message.includes('FORBIDDEN_REQUEST')&&error.message.includes('Supabase private table access passed')&&!error.message.includes('private provider response'));
  assert.equal(calls,2);
 });
+test('a nonstandard 403 is compared with an unauthenticated request without forwarding keys',async()=>{
+ let calls=0;
+ await assert.rejects(checkPaymentCredentials(env,async(url,options)=>{
+  calls++;
+  if(calls<=2){
+   if(calls===2)assert.equal(options.headers,undefined);
+   return new Response('private access-denied page',{status:403});
+  }
+  assert.match(url,/supabase\.co/);return ok([]);
+ }),error=>error.message.includes('unauthenticated probe HTTP 403')&&!error.message.includes('private access-denied page'));
+ assert.equal(calls,3);
+});
 test('credential probe only reads a nonexistent Toss order and an empty private Supabase table',async()=>{
  const calls=[];
  const result=await checkPaymentCredentials(env,async(url,options)=>{
