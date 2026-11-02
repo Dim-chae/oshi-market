@@ -1,5 +1,6 @@
 import { supabase } from "./supabase";
 import { buildBrowseCatalog } from "./catalog";
+import type { SearchOrder } from "./search-order";
 import type {
   Franchise,
   Listing,
@@ -556,38 +557,20 @@ export async function getListingsByTitle(franchise: string, title: string) {
 
 export type FeedItem = { listing: Listing; name: string };
 
-// 홈·검색 격자용: 판매 중 매물 하나하나, 최신순. query 있으면 상품 이름·제목·캐릭터로 거른다
-export async function getFeed({
-  query = "",
-  limit = 60,
-  sellerId,
-}: { query?: string; limit?: number; sellerId?: string } = {}): Promise<
-  FeedItem[]
-> {
-  const rows = check<(ListingRow & { products: { name: string } | null })[]>(
-    await supabase
-      .from("listings")
-      .select("*, products(name)")
-      .eq("status", "active")
-      .eq(sellerId ? "seller_id" : "status", sellerId ?? "active")
-      .order("created_at", { ascending: false })
-      .limit(query.trim() ? 300 : limit),
-  );
-  const items = rows.map((r) => ({
-    listing: toListing(r),
-    name: r.products?.name ?? r.title ?? "",
-  }));
-  const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  if (!words.length) return items;
-  // 단어마다 이름·캐릭터·장르 어딘가에 있으면 (순서 상관없이)
-  return items
-    .filter(({ listing, name }) => {
-      const hay = [name, listing.character ?? "", listing.franchiseName]
-        .join(" ")
-        .toLowerCase();
-      return words.every((w) => hay.includes(w));
-    })
-    .slice(0, limit);
+type FeedRow = ListingRow & { products: { name: string } | null };
+const toFeed = (r: FeedRow): FeedItem => ({ listing: toListing(r), name: r.products?.name ?? r.title ?? "" });
+
+export async function searchListings(query: string, order: SearchOrder): Promise<FeedItem[]> {
+  return check<FeedRow[]>(await supabase.rpc("search_listing_feed", {
+    p_query: query.trim(), p_order: order, p_limit: 120,
+  })).map(toFeed);
+}
+
+// 홈·판매자 격자용: 판매 중 매물 최신순
+export async function getFeed({ limit = 60, sellerId }: { limit?: number; sellerId?: string } = {}): Promise<FeedItem[]> {
+  return check<FeedRow[]>(await supabase.from("listings").select("*, products(name)")
+    .eq("status", "active").eq(sellerId ? "seller_id" : "status", sellerId ?? "active")
+    .order("created_at", { ascending: false }).limit(limit)).map(toFeed);
 }
 
 // 판매자 페이지 머리: 프로필 + 판매 중 수 + 거래 완료 수

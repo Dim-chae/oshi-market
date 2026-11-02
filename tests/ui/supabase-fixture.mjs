@@ -5,6 +5,7 @@ const products = [
   { id: 'test-p2', franchise_id: 'chiikawa', name: '테스트 인형 2', type: 'plush', status: 'approved', aliases: [] },
   { id: 'test-p3', franchise_id: 'chiikawa', name: '테스트 피규어', type: 'figure', status: 'approved', aliases: [] },
 ];
+const searchFailures = new Set();
 createServer(async (request, response) => {
   response.setHeader('Access-Control-Allow-Origin', '*');
   response.setHeader('Access-Control-Allow-Headers', '*');
@@ -65,6 +66,21 @@ createServer(async (request, response) => {
   ].map((row,index)=>({product_id:'test-p1',seller_id:`offer-seller-${index}`,status:'active',quantity:1,goods_type:'plush',franchise_name:'치이카와',box_grade:'A',is_set:false,set_franchises:[],set_characters:[],memo:index===1?'작은 흠집 · 실물사진 확인':null,photos:[`http://127.0.0.1:45433/storage/v1/object/public/offer-${index}.jpg`],created_at:`2026-11-0${index+1}T00:00:00Z`,sellers:{id:`offer-seller-${index}`,nickname:`판매자 ${index+1}`,ship_fees:{normal:4000,half:2000},store_chains:['gs']},...row}));
   if (table === 'my_trade_eligibility') data = { identity_verified: true, bank_verified: true };
   if (table === 'is_admin') data = true;
+  if (table === 'search_listing_feed') {
+    let body='';for await(const chunk of request)body+=chunk;
+    const {p_query='',p_order='newest'}=JSON.parse(body||'{}');
+    if(p_query.startsWith('오류복구-') && !searchFailures.has(p_query)){
+      searchFailures.add(p_query);response.statusCode=500;response.end(JSON.stringify({message:'fixture query failure'}));return;
+    }
+    const older=p_query==='오래된 단독 매물';
+    data=(older?[['older-match',1000,'2025-01-01T00:00:00Z','오래된 단독 매물']]:[
+      ['home-new',20000,'2026-11-02T03:00:00Z','다른 장르 새 매물'],
+      ['home-interest',5000,'2026-11-01T03:00:00Z','관심 장르 매물'],
+      ['home-wish',10000,'2026-10-30T03:00:00Z','위시 상품 매물'],
+    ]).map(([id,price,created_at,title])=>({id,price,created_at,title,seller_id:id,franchise_name:'테스트',goods_type:'plush',status:'active',quantity:1,photos:[],set_franchises:[],set_characters:[],products:null,body_grade:'A',box_grade:'none',sealed:true,ship_methods:['normal'],ship_fees:{},is_set:false}));
+    if(!older && !p_query.startsWith('오류복구-'))data=data.filter(l=>p_query.split(/\s+/).every(word=>l.title.includes(word)));
+    data.sort((a,b)=>(p_order==='price-asc'?a.price-b.price:p_order==='price-desc'?b.price-a.price:0)||b.created_at.localeCompare(a.created_at)||a.id.localeCompare(b.id));
+  }
   if (table === 'search_catalog') {
     let body='';for await(const chunk of request)body+=chunk;
     const {p_query=''}=JSON.parse(body||'{}');

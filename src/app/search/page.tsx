@@ -4,7 +4,7 @@ import { ListingCard } from "@/components/ListingCard";
 import { ProductRow } from "@/components/ProductRow";
 import { redirect } from "next/navigation";
 import { RecentSearches, SearchForm } from "@/components/RecentSearches";
-import { getFeed, resolveName, searchCatalog } from "@/lib/data";
+import { getFeed, resolveName, searchCatalog, searchListings } from "@/lib/data";
 import { orderSearchResults, parseSearchOrder, SEARCH_ORDERS, type SearchOrder } from "@/lib/search-order";
 
 export default async function SearchPage({
@@ -23,11 +23,10 @@ export default async function SearchPage({
     redirect(`/browse?f=${encodeURIComponent(named.franchise)}${c}`);
   }
   const query = q.trim();
-  const [candidates, catalog] = await Promise.all([
-    getFeed({ query, limit: query ? 300 : 20 }),
+  const [items, catalog] = await Promise.all([
+    query ? searchListings(query, order) : getFeed({ limit: 20 }).then(rows => orderSearchResults(rows, order, 20)),
     query ? searchCatalog(query) : Promise.resolve({ items: [], failed: false }),
   ]);
-  const items = orderSearchResults(candidates, order, query ? 120 : 20);
   const sortHref = (value: SearchOrder) => {
     const next = new URLSearchParams();
     if (q) next.set("q", q);

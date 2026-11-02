@@ -78,7 +78,7 @@ CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... npm run deploy
 - `/sell` 판매 등록 (탭바 없는 전체 화면)
 - `/cart`, `/checkout`, `/orders`(`?tab=sell`이면 판매내역), `/orders/[id]`(수락·송장·구매확정·클레임·후기)
 - `/me` MY (`?v=profile|shipping|bank|listings|wish`), `/me/notifications`(알림 설정), `/me/withdraw`(탈퇴 신청), `/notifications`, `/admin`(상품·장르 요청, 클레임, 판매글 관리)
-- 데이터 함수는 `src/lib/data.ts` (`getFeed`, `getFranchises`는 서버 메모리 5분 캐시)
+- 데이터 함수는 `src/lib/data.ts` (`getFeed`는 홈·판매자 목록, `searchListings`는 전체 매물 검색 RPC, `getFranchises`는 서버 메모리 5분 캐시)
 - md(768px) 이상: `DesktopHeader` + max-w-5xl 본문, 하단 `TabBar` 숨김
 
 ## 7. 꼭 지킬 규칙

@@ -39,3 +39,20 @@ test('unsupported and repeated sort parameters fall back safely and empty result
  await expect(page.getByText('검색 결과 없음',{exact:true})).toBeVisible();
  await expect(page.getByRole('navigation',{name:'매물 정렬'}).getByRole('link',{name:'낮은 가격순',exact:true})).toHaveAttribute('aria-current','true');
 });
+
+
+test('search retrieves an older match outside the recent feed',async({page})=>{
+ await page.goto('/search?q=오래된 단독 매물&sort=price-asc');
+ await expect(page.locator('a[href="/listings/older-match"]')).toBeVisible();
+ await expect(page.locator('a[href="/listings/older-match"]')).toContainText('1,000원');
+ await expect(page.getByText('검색 결과 없음',{exact:true})).toHaveCount(0);
+});
+
+test('failed server search exposes retry and fetches fresh results instead of claiming no matches',async({page},info)=>{
+ await page.goto(`/search?q=${encodeURIComponent(`오류복구-${info.project.name}`)}`);
+ await expect(page.getByRole('alert').filter({hasText:'검색 조회 실패'})).toBeVisible();
+ await expect(page.getByText('검색 결과 없음',{exact:true})).toHaveCount(0);
+ await page.screenshot({path:info.outputPath('search-retry.png'),fullPage:true,caret:'initial'});
+ await page.getByRole('button',{name:'다시 조회',exact:true}).click();
+ await expect(page.locator('a[href="/listings/home-new"]')).toBeVisible();
+});

@@ -58,6 +58,8 @@ jobs:
           test -n "$NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY" || { echo "Missing NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY variable"; exit 1; }
       - name: Verify catalog database readiness
         run: node scripts/catalog-setup.mjs verify-public
+      - name: Verify listing search readiness
+        run: node scripts/listing-search-setup.mjs verify-public
       - run: npm ci
       - name: Deploy Workers
         run: npm run deploy

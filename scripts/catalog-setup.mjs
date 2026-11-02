@@ -1,7 +1,8 @@
 import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 
-export const projectRef='bagxwxvpzxepsdsrdvoi';
+import {managementQuery as query,projectRef} from './supabase-management.mjs';
+export {projectRef} from './supabase-management.mjs';
 const adminFunctions=[
  'public.save_catalog_product(text,text,text,text,text,text,text,text,text,text,text,boolean)',
  'public.catalog_candidates(text)',
@@ -43,16 +44,6 @@ export function catalogMigrationSql(){
  end $guard$;
  ${source.replace(/^begin;\s*/i,'').replace(/commit;\s*$/i,'')}
  notify pgrst, 'reload schema'; commit;`;
-}
-async function query(token,sql,readOnly,request){
- let response;
- try{response=await request(`https://api.supabase.com/v1/projects/${projectRef}/database/query`,{
-  method:'POST',redirect:'error',signal:AbortSignal.timeout(90000),
-  headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'},
-  body:JSON.stringify({query:sql,read_only:readOnly}),
- });}catch{throw Error('Catalog management request failed; inspect schema before retrying');}
- if(!response.ok)throw Error(`Catalog management request failed (HTTP ${response.status}); inspect schema before retrying`);
- try{return await response.json();}catch{throw Error('Invalid catalog management response; inspect schema before retrying');}
 }
 export async function setupCatalogDatabase(env,mode,request=fetch){
  if(!['inspect','apply'].includes(mode))throw Error('Select inspect or apply');
