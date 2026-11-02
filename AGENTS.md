@@ -1,5 +1,5 @@
 ---
-description: "오시마켓 개발 인수인계: 실행·배포, DB 변경, 화면·문구 규칙과 남은 운영 적용 작업."
+description: "오시마켓 개발 인수인계: 실행·배포, DB 변경, 화면·문구 규칙, 신고 운영과 출시 준비 작업."
 ---
 
 <!-- BEGIN:nextjs-agent-rules -->
@@ -100,6 +100,8 @@ CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... npm run deploy
 - 로그인: 이메일 매직링크(커스텀 SMTP 없음) + 구글·카카오 OAuth 버튼. 공급자 설정·실제 계정 검증은 별도 필요: `docs/SOCIAL-LOGIN.md`
 
 ## 9. 다음 할 일 (자세한 건 SPEC.md)
+
+출시 우선순위·완료 조건은 [출시 준비](docs/LAUNCH.md) 참고. 판매글 신고는 053·[신고 운영](docs/REPORTING.md) 기준이며 실제 DB 적용·배포 상태는 WORKLOG에서 확인한다.
 
 1. 기존에 노출된 토큰 폐기(교체 대상 확인 필요). GitHub Actions 자동 배포와 040 운영 DB 적용은 완료
 2. 카탈로그 대표사진 등록·동일 상품 매물 연결. 운영 승인 상품 75개 중 대표사진 준비 상품은 배포 확인 시점 0개이며 임의 외부 사진을 등록하지 않았다

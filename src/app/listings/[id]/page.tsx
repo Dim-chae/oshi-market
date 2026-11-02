@@ -123,6 +123,8 @@ export default async function ListingPage({
             </span>
           </Link>
 
+          <Link href={`/listings/${listing.id}/report`} className="inline-flex min-h-11 items-center self-end px-4 text-xs text-sub underline underline-offset-4 md:px-0">판매글 신고</Link>
+
           {listing.status === "active" ? (
             <ListingActions
               listingId={listing.id}
