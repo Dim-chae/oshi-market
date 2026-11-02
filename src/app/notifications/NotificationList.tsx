@@ -85,7 +85,7 @@ export function NotificationList() {
             <div className="flex min-w-0 grow flex-col gap-0.5">
               <span className="text-sm font-bold">{n.title}</span>
               {n.body && (
-                <span className="truncate text-[13px] text-sub">{n.body}</span>
+                <span className="whitespace-pre-wrap break-words text-[13px] text-sub">{n.body}</span>
               )}
             </div>
             <span className="shrink-0 text-xs text-sub">

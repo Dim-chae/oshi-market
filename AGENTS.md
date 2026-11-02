@@ -47,14 +47,16 @@ CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... npm run deploy
 
 ## 4. DB 변경 규칙
 
-- 변경은 `supabase/NNN_설명.sql` 새 파일로. 실행한 파일은 고치지 않는다. 운영 DB 적용 번호 038(`genre_requests`, 2026-11-02 적용·권한 확인 완료)
+- 변경은 `supabase/NNN_설명.sql` 새 파일로. 실행한 파일은 고치지 않는다. 운영 DB 적용 번호 039(`listing_moderation`, 2026-11-02 적용·권한 확인 완료)
 - 실행: Supabase SQL Editor 또는 Management API (`POST https://api.supabase.com/v1/projects/bagxwxvpzxepsdsrdvoi/database/query`, Bearer 개인 토큰)
 - 테스트는 `begin; ... rollback;`. 사용자 흉내: `select set_config('request.jwt.claims', '{"sub":"<uuid>","role":"authenticated"}', true); set local role authenticated;`
-- 권한은 RLS. 상태 바꾸기(주문·클레임·후기·상품 승인)는 전부 `security definer` 함수로만
+- 권한은 RLS. 상태 바꾸기(주문·클레임·후기·상품 승인·운영자 판매글 관리)는 전부 `security definer` 함수로만
 
 ## 5. 데이터 모델
 
 - `franchises`(장르, aliases) / `characters`(장르별, aliases): 장르 26개, 오타쿠 장르만 (캐릭터 브랜드·디즈니 X)
+- `seller_verifications`: 공개 운영자 인증 표시. 클라이언트는 조회만 가능
+- `listing_moderations`: 운영자 판매글 삭제·분류 변경 이력. `admin_listings`·`moderate_listing` 사용. 삭제는 `removed_at`+숨김, 주문 이력 보존·재노출 차단
 - `genre_requests`: 장르 요청·검토 이력. 본인·운영자만 조회, `request_genre`·`review_genre_request`로만 등록·승인·기존 장르 연결·거절
 - `products`(카탈로그): `status` approved/pending, `aliases`, `photo`, `created_by`. 사용자는 "등록 요청"(pending, 사진 필수)만, 운영자가 승인/합치기/거절
 - `listings`(매물): product_id 또는 title, franchise_name, character, goods_type(10종), body_grade/box_grade/sealed, photos[], ship_methods(normal/half), ship_fees, quantity, is_set·set_*, status(active/reserved/sold/hidden)
@@ -71,7 +73,7 @@ CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... npm run deploy
 - `/listings/[id]`(넓은 화면 2단), `/listings/[id]/edit`, `/sellers/[id]`(평점·후기·장르 칩)
 - `/sell` 판매 등록 (탭바 없는 전체 화면)
 - `/cart`, `/checkout`, `/orders`(`?tab=sell`이면 판매내역), `/orders/[id]`(수락·송장·구매확정·클레임·후기)
-- `/me` MY (`?v=profile|shipping|bank|listings|wish`), `/notifications`, `/admin`(운영자)
+- `/me` MY (`?v=profile|shipping|bank|listings|wish`), `/notifications`, `/admin`(상품·장르 요청, 클레임, 판매글 관리)
 - 데이터 함수는 `src/lib/data.ts` (`getFeed`, `getFranchises`는 서버 메모리 5분 캐시)
 - md(768px) 이상: `DesktopHeader` + max-w-5xl 본문, 하단 `TabBar` 숨김
 
@@ -85,14 +87,14 @@ CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... npm run deploy
 
 ## 8. 운영 정보
 
-- 운영자: `admins` 테이블 (사용자 본인 계정 1개)
+- 운영자: `admins` 테이블 (사용자 지정 계정 확인 완료). 인증 표시는 `seller_verifications`로 별도 관리
 - 예시 판매자 3명은 `sellers.user_id` null (id `00000000-0000-0000-0000-00000000000{1,2,3}`)
 - Supabase Auth Site URL/Redirect URL: oshi.market (+ workers.dev)
 - 로그인: 이메일 매직링크 (커스텀 SMTP 없음)
 
 ## 9. 다음 할 일 (자세한 건 SPEC.md)
 
-1. 기존에 노출된 토큰 폐기(교체 대상 확인 필요). GitHub Actions 자동 배포와 038 운영 DB 적용은 완료
+1. 기존에 노출된 토큰 폐기(교체 대상 확인 필요). GitHub Actions 자동 배포와 039 운영 DB 적용은 완료
 4. 운영자 화면 확장: 승인된 중복 상품 합치기 (클레임 중재 037 운영 DB 적용 완료)
 5. 배송 완료 후 N일 자동 구매확정, 수령 후 3일 클레임 기한
 6. 주문 알림 메일 (발송 서비스 + 도메인 인증)

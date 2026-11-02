@@ -9,7 +9,7 @@ const admin = '00000000-0000-0000-0000-000000000001';
 const user = '00000000-0000-0000-0000-000000000002';
 const other = '00000000-0000-0000-0000-000000000004';
 function sql(input) {
-  return execFileSync('docker', ['exec', '-i', container, 'psql', '-U', 'postgres', '-v', 'ON_ERROR_STOP=1', '-At'], { input, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] });
+  return execFileSync('docker', ['exec', '-i', container, 'psql', '-h', '127.0.0.1', '-U', 'postgres', '-v', 'ON_ERROR_STOP=1', '-At'], { input, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] });
 }
 const identity = (id) => `reset role; select set_config('request.jwt.claim.sub', '${id}', true); set local role authenticated;`;
 const tx = (input) => sql(`begin; ${input} rollback;`);
@@ -89,7 +89,7 @@ test('concurrent approvals cannot create two genres with the same canonical name
   sql(`begin; ${identity(user)} select request_genre('경합 요청 A'); select request_genre('경합 요청 B'); commit;`);
   const ids = sql('select id from genre_requests order by name').trim().split('\n');
   const run = (id) => new Promise((resolve) => {
-    const child = spawn('docker', ['exec', '-i', container, 'psql', '-U', 'postgres', '-v', 'ON_ERROR_STOP=1'], { stdio: ['pipe', 'ignore', 'ignore'] });
+    const child = spawn('docker', ['exec', '-i', container, 'psql', '-h', '127.0.0.1', '-U', 'postgres', '-v', 'ON_ERROR_STOP=1'], { stdio: ['pipe', 'ignore', 'ignore'] });
     child.stdin.end(`begin; ${identity(admin)} select review_genre_request('${id}','approve','동일 정식 이름'); commit;`);
     child.on('close', resolve);
   });

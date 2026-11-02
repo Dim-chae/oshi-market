@@ -20,6 +20,7 @@ export type ProductRow = {
   aliases: string[] | null;
 };
 type SellerRow = {
+  seller_verifications?: { seller_id: string } | null;
   id: string;
   user_id: string | null;
   nickname: string;
@@ -70,6 +71,7 @@ const toSeller = (r: SellerRow): Seller => ({
   id: r.id,
   userId: r.user_id ?? undefined,
   nickname: r.nickname,
+  verified: !!r.seller_verifications?.seller_id,
   avatarUrl: r.avatar_url ?? undefined,
   shipFees: r.ship_fees,
   storeChains: r.store_chains,
@@ -248,7 +250,7 @@ export async function getProductListings(
   const rows = check<(ListingRow & { sellers: SellerRow })[]>(
     await supabase
       .from("listings")
-      .select("*, sellers(*)")
+      .select("*, sellers(*, seller_verifications(seller_id))")
       .eq("product_id", productId)
       .eq("status", "active")
       .order("price"),
@@ -274,8 +276,9 @@ export async function getListingDetail(id: string) {
   const row = check<ListingJoinRow | null>(
     await supabase
       .from("listings")
-      .select("*, products(*), sellers(*)")
+      .select("*, products(*), sellers(*, seller_verifications(seller_id))")
       .eq("id", id)
+      .is("removed_at", null)
       .maybeSingle(),
   );
   return row ? toLine(row) : undefined;
@@ -287,7 +290,7 @@ export async function getCartLines(ids: string[]) {
   const rows = check<ListingJoinRow[]>(
     await supabase
       .from("listings")
-      .select("*, products(*), sellers(*)")
+      .select("*, products(*), sellers(*, seller_verifications(seller_id))")
       .in("id", ids)
       .eq("status", "active"),
   );
@@ -308,7 +311,7 @@ export async function getFreeListings({
 }) {
   let q = supabase
     .from("listings")
-    .select("*, products(*), sellers(*)")
+    .select("*, products(*), sellers(*, seller_verifications(seller_id))")
     .is("product_id", null)
     .eq("status", "active")
     .order("created_at", { ascending: false })
@@ -325,7 +328,7 @@ export async function getFreeListings({
 export async function getSetListings(franchise: string, character?: string) {
   let q = supabase
     .from("listings")
-    .select("*, products(*), sellers(*)")
+    .select("*, products(*), sellers(*, seller_verifications(seller_id))")
     .eq("is_set", true)
     .eq("status", "active")
     .contains("set_franchises", [franchise])
@@ -510,7 +513,7 @@ export async function getListingsByTitle(franchise: string, title: string) {
   return check<ListingJoinRow[]>(
     await supabase
       .from("listings")
-      .select("*, products(*), sellers(*)")
+      .select("*, products(*), sellers(*, seller_verifications(seller_id))")
       .eq("franchise_name", franchise)
       .eq("title", title)
       .is("product_id", null)
@@ -559,7 +562,7 @@ export async function getFeed({
 // 판매자 페이지 머리: 프로필 + 판매 중 수 + 거래 완료 수
 export async function getSellerProfile(id: string) {
   const row = check<SellerRow | null>(
-    await supabase.from("sellers").select("*").eq("id", id).maybeSingle(),
+    await supabase.from("sellers").select("*, seller_verifications(seller_id)").eq("id", id).maybeSingle(),
   );
   if (!row) return undefined;
   const [active, completed, reviews] = await Promise.all([

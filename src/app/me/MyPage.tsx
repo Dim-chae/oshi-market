@@ -1,5 +1,7 @@
 "use client";
 
+import { VerifiedBadge } from "@/components/VerifiedBadge";
+
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -22,6 +24,7 @@ import {
 } from "@/lib/types";
 
 type SellerForm = {
+  verified: boolean;
   id: string;
   nickname: string;
   avatarUrl: string;
@@ -161,7 +164,7 @@ export function MyPage() {
     (async () => {
       const { data: s } = await supabase
         .from("sellers")
-        .select("*")
+        .select("*, seller_verifications(seller_id)")
         .eq("user_id", user.id)
         .single();
       if (!s) return;
@@ -169,6 +172,7 @@ export function MyPage() {
       setSeller({
         id: s.id,
         nickname: s.nickname,
+        verified: !!s.seller_verifications?.seller_id,
         avatarUrl: s.avatar_url ?? "",
         shipFees: Object.fromEntries(
           SHIP_METHODS.map((m) => [m, String(s.ship_fees[m] ?? "")]),
@@ -184,6 +188,7 @@ export function MyPage() {
           "id, title, price, status, quantity, photos, goods_type, products(name)",
         )
         .eq("seller_id", s.id)
+        .is("removed_at", null)
         .order("created_at", { ascending: false })
         .returns<MyListing[]>();
       setListings(rows ?? []);
@@ -629,7 +634,7 @@ export function MyPage() {
         >
           <Avatar url={seller?.avatarUrl} className="size-14" />
           <span className="flex grow flex-col gap-0.5">
-            <span className="text-lg font-bold">{seller?.nickname ?? ""}</span>
+            <span className="text-lg font-bold">{seller?.nickname ?? ""}<VerifiedBadge verified={seller?.verified} /></span>
             <span className="text-[13px] text-sub">판매 중 {activeCount}</span>
           </span>
           <span aria-hidden="true" className="text-sub">
@@ -671,7 +676,7 @@ export function MyPage() {
       <div className={group}>
         <p className={groupTitle}>기타</p>
         <Row label="알림" href="/notifications" />
-        {isAdmin && <Row label="상품 등록 요청 (운영자)" href="/admin" />}
+        {isAdmin && <Row label="운영자 관리" href="/admin" />}
         <button
           onClick={() => supabase.auth.signOut()}
           className="w-full py-3.5 text-left text-[15px] text-sub"

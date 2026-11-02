@@ -9,6 +9,7 @@ import { hangulIncludes } from "@/lib/hangul";
 import { supabase } from "@/lib/supabase";
 import { GOODS_TYPE_LABEL, type GoodsType, type Product } from "@/lib/types";
 import { AdminClaims } from "./AdminClaims";
+import { AdminListings } from "./AdminListings";
 import { AdminGenres } from "./AdminGenres";
 
 const TYPES = Object.keys(GOODS_TYPE_LABEL) as GoodsType[];
@@ -19,7 +20,7 @@ export function AdminRequests() {
   const [admin, setAdmin] = useState<boolean | null>(null);
   const [all, setAll] = useState<Product[]>([]);
   const [genres, setGenres] = useState<Record<string, string>>({});
-  const [tab, setTab] = useState<"products" | "genres" | "claims">("products");
+  const [tab, setTab] = useState<"products" | "genres" | "claims" | "listings">("products");
   const [authError, setAuthError] = useState(false);
   const [adminUser, setAdminUser] = useState<string | null>(null);
 
@@ -70,11 +71,13 @@ export function AdminRequests() {
         </Link>
         <h1 className="text-base font-bold">운영자</h1>
       </header>
-      <nav aria-label="운영자 메뉴" className="flex border-b border-line">
+      <nav aria-label="운영자 메뉴" className="grid grid-cols-2 border-b border-line md:grid-cols-4">
         <button aria-current={tab === "products" ? "page" : undefined} onClick={() => setTab("products")} className={`min-h-11 flex-1 text-sm ${tab === "products" ? "border-b-2 border-ink font-bold" : ""}`}>상품 등록 요청 {pending.length}</button>
         <button aria-current={tab === "claims" ? "page" : undefined} onClick={() => setTab("claims")} className={`min-h-11 flex-1 text-sm ${tab === "claims" ? "border-b-2 border-ink font-bold" : ""}`}>클레임 관리</button>
         <button aria-current={tab === "genres" ? "page" : undefined} onClick={() => setTab("genres")} className={`min-h-11 flex-1 text-sm ${tab === "genres" ? "border-b-2 border-ink font-bold" : ""}`}>장르 등록 요청</button>
+        <button aria-current={tab === "listings" ? "page" : undefined} onClick={() => setTab("listings")} className={`min-h-11 text-sm ${tab === "listings" ? "border-b-2 border-ink font-bold" : ""}`}>판매글 관리</button>
       </nav>
+      {tab === "listings" && <AdminListings />}
       {tab === "genres" && <AdminGenres />}
       {tab === "claims" && <AdminClaims />}
       {tab === "products" && pending.length === 0 && (

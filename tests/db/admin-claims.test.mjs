@@ -8,7 +8,7 @@ const name = `oshi-claims-test-${process.pid}`;
 const order = '00000000-0000-0000-0000-000000000100';
 const admin = '00000000-0000-0000-0000-000000000001';
 function sql(input) {
-  return execFileSync('docker', ['exec', '-i', name, 'psql', '-U', 'postgres', '-v', 'ON_ERROR_STOP=1', '-At'], { input, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] });
+  return execFileSync('docker', ['exec', '-i', name, 'psql', '-h', '127.0.0.1', '-U', 'postgres', '-v', 'ON_ERROR_STOP=1', '-At'], { input, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] });
 }
 function asUser(id, statement) {
   return `set local role authenticated; select set_config('request.jwt.claim.sub', '${id}', true); ${statement}`;
@@ -70,7 +70,7 @@ test('decision history cannot be forged, updated, or deleted by admins', () => {
 });
 test('concurrent admin decisions produce exactly one result and one pair of notifications', async () => {
   const run = (action) => new Promise((resolve) => {
-    const child = spawn('docker', ['exec', '-i', name, 'psql', '-U', 'postgres', '-v', 'ON_ERROR_STOP=1', '-At'], { stdio: ['pipe', 'ignore', 'ignore'] });
+    const child = spawn('docker', ['exec', '-i', name, 'psql', '-h', '127.0.0.1', '-U', 'postgres', '-v', 'ON_ERROR_STOP=1', '-At'], { stdio: ['pipe', 'ignore', 'ignore'] });
     child.stdin.end(`begin; ${asUser(admin, `select resolve_claim('${order}', '${action}', '경합 테스트');`)} commit;`);
     child.on('close', resolve);
   });

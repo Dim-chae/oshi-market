@@ -1,5 +1,7 @@
 "use client";
 
+import { VerifiedBadge } from "@/components/VerifiedBadge";
+
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -28,7 +30,7 @@ export function OrderList() {
       setOrders(null);
       let q = supabase
         .from("orders")
-        .select("*, order_items(*), sellers(nickname, user_id)")
+        .select("*, order_items(*), sellers(nickname, user_id, seller_verifications(seller_id))")
         .order("created_at", { ascending: false });
       if (tab === "buy") q = q.eq("buyer_id", user.id);
       else {
@@ -104,7 +106,7 @@ export function OrderList() {
                     {o.status === "paid" && o.ship_change_fee !== null
                       ? "일반택배 변경 요청"
                       : ORDER_STATUS_LABEL[o.status]}
-                    {tab === "buy" && ` · ${o.sellers.nickname}`}
+                    {tab === "buy" && <> · {o.sellers.nickname}<VerifiedBadge verified={!!o.sellers.seller_verifications?.seller_id} /></>}
                   </span>
                 </div>
                 <span className="shrink-0 text-sm font-bold">

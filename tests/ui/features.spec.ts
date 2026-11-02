@@ -57,6 +57,7 @@ test("signed-out and non-admin visitors cannot open claim management", async ({ 
   await expect(page.getByText("운영자만 볼 수 있음")).toBeVisible();
   await expect(page.getByRole("button", { name: "클레임 관리", exact: true })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "장르 등록 요청", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "판매글 관리", exact: true })).toHaveCount(0);
 });
 test("queue failure shows retry action instead of an empty queue", async ({ page }) => {
   await login(page);

@@ -1,3 +1,4 @@
+import { VerifiedBadge } from "@/components/VerifiedBadge";
 import Link from "next/link";
 import { Card } from "@/components/Card";
 import { GradeChips } from "@/components/GradeChips";
@@ -50,7 +51,7 @@ export default async function GroupPage({
               />
               <div className="flex grow flex-col gap-1">
                 <GradeChips listing={l} />
-                <span className="text-[13px] text-sub">{seller.nickname}</span>
+                <span className="text-[13px] text-sub">{seller.nickname}<VerifiedBadge verified={seller.verified} /></span>
               </div>
               <span className="text-[15px] font-bold">{won(l.price)}</span>
             </Link>

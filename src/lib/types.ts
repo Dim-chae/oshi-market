@@ -119,6 +119,7 @@ export type Seller = {
   // 로그인 계정. 예시 판매자는 없음
   userId?: string;
   nickname: string;
+  verified?: boolean;
   avatarUrl?: string;
   // 방법별 기본 택배비
   shipFees: Record<ShipMethod, number>;
@@ -185,5 +186,5 @@ export type Order = {
   created_at: string;
   accept_by: string;
   order_items: { listing_id: string; title: string; price: number }[];
-  sellers: { nickname: string; user_id: string | null };
+  sellers: { nickname: string; user_id: string | null; seller_verifications?: { seller_id: string } | null };
 };

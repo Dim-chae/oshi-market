@@ -1,3 +1,4 @@
+import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { Card } from "./Card";
 import { GradeChips } from "./GradeChips";
 import { PriceRow } from "./PriceRow";
@@ -32,7 +33,7 @@ export function SellerGroupCard({
   return (
     <Card>
       <div className="mb-3 flex items-baseline justify-between">
-        <h2 className="font-bold text-[15px]">{seller.nickname}</h2>
+        <h2 className="font-bold text-[15px]">{seller.nickname}<VerifiedBadge verified={seller.verified} /></h2>
         {bundle && (
           <span className="rounded bg-warn-soft px-2 py-0.5 text-xs text-warn">
             {bundle.minCount}개 이상 {Math.round(bundle.rate * 100)}% 할인

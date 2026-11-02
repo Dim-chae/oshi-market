@@ -1,3 +1,4 @@
+import { VerifiedBadge } from "@/components/VerifiedBadge";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Card } from "@/components/Card";
@@ -88,7 +89,7 @@ export default async function ProductPage({
                 <div className="flex min-w-0 grow flex-col gap-1">
                   <GradeChips listing={l} />
                   <span className="text-[13px] text-sub">
-                    {seller.nickname}
+                    {seller.nickname}<VerifiedBadge verified={seller.verified} />
                     {l.quantity > 1 && ` · ${l.quantity}개`}
                   </span>
                 </div>

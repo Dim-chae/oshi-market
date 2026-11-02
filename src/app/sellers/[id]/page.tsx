@@ -1,3 +1,4 @@
+import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { notFound } from "next/navigation";
 import { SellerListings } from "./SellerListings";
 import { TabBar } from "@/components/TabBar";
@@ -37,7 +38,7 @@ export default async function SellerPage({
             <div className="size-16 shrink-0 rounded-full bg-chip" />
           )}
           <div className="flex flex-col gap-1">
-            <span className="text-lg font-bold">{seller.nickname}</span>
+            <span className="text-lg font-bold">{seller.nickname}<VerifiedBadge verified={seller.verified} /></span>
             <span className="text-[13px] text-sub">
               {rating !== null && (
                 <span className="mr-1.5 font-bold text-ink">

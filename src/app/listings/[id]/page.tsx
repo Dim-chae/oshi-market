@@ -1,3 +1,4 @@
+import { VerifiedBadge } from "@/components/VerifiedBadge";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Card } from "@/components/Card";
@@ -126,7 +127,7 @@ export default async function ListingPage({
               <div className="size-11 shrink-0 rounded-full bg-chip" />
             )}
             <div className="flex flex-col gap-0.5">
-              <span className="font-bold text-[15px]">{seller.nickname}</span>
+              <span className="font-bold text-[15px]">{seller.nickname}<VerifiedBadge verified={seller.verified} /></span>
               <span className="text-xs text-sub">판매 중 {sellingCount}</span>
             </div>
             <span aria-hidden="true" className="ml-auto text-sub">

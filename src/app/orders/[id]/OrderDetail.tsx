@@ -1,5 +1,7 @@
 "use client";
 
+import { VerifiedBadge } from "@/components/VerifiedBadge";
+
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Card } from "@/components/Card";
@@ -43,7 +45,7 @@ export function OrderDetail({ id }: { id: string }) {
   const load = useCallback(async () => {
     const { data } = await supabase
       .from("orders")
-      .select("*, order_items(*), sellers(nickname, user_id)")
+      .select("*, order_items(*), sellers(nickname, user_id, seller_verifications(seller_id))")
       .eq("id", id)
       .maybeSingle<Order>();
     setOrder(data);
@@ -127,7 +129,7 @@ export function OrderDetail({ id }: { id: string }) {
     <div className="pb-4">
       <Card>
         <p className="text-xs text-sub">
-          {isSeller ? "판매" : `${order.sellers.nickname}에게 구매`}
+          {isSeller ? "판매" : <>{order.sellers.nickname}<VerifiedBadge verified={!!order.sellers.seller_verifications?.seller_id} />에게 구매</>}
         </p>
         <h2 className="mt-1 font-bold text-lg">
           {changing ? "일반택배 변경 요청" : ORDER_STATUS_LABEL[order.status]}
