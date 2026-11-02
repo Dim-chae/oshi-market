@@ -603,6 +603,7 @@ export function MyPage() {
           }
         />
         <Row label="구매내역" href="/orders" />
+        <Row label="본인·계좌 인증" href="/me/verification" />
         <Row label="위시리스트" onClick={() => go("wish")} />
         <Row
           label="내 매물"

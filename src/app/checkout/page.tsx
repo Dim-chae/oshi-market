@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ShippingAddress } from "@/components/ShippingAddress";
 import { nameError, phoneError, addressError, pickupError, normalizePhone, shippingRpcError } from "@/lib/shipping-validation";
+import { TradeAccessGate } from "@/components/TradeAccessGate";
 import { Card } from "@/components/Card";
 import { useCart } from "@/components/CartProvider";
 import { PriceRow } from "@/components/PriceRow";
@@ -81,6 +82,7 @@ export default function CheckoutPage() {
   return (
     <>
       <TopBar title="주문하기" backHref="/cart" />
+      <TradeAccessGate purpose="buy" next="/checkout">
       <Card>
         <h2 className="mb-3 font-bold text-[15px]">받는 곳</h2>
         <div className="flex flex-col gap-2">
@@ -287,6 +289,7 @@ export default function CheckoutPage() {
           </button>
         )}
       </div>
+      </TradeAccessGate>
     </>
   );
 }

@@ -41,6 +41,7 @@ createServer(async (request, response) => {
       ship_methods: ['normal'], ship_fees: {}, is_set: false, set_franchises: [], set_characters: [], created_at: '2026-11-02T00:00:00Z',
     })) : [];
   }
+  if (table === 'my_trade_eligibility') data = { identity_verified: true, bank_verified: true };
   if (table === 'is_admin') data = true;
   if (table === 'product_wish_counts') {
     let body = ''; for await (const chunk of request) body += chunk;

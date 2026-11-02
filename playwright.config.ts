@@ -18,7 +18,7 @@ export default defineConfig({
     {
       command: "npm run dev -- --hostname 127.0.0.1 --port 45432",
       url: "http://127.0.0.1:45432/admin", timeout: 120000, reuseExistingServer: false,
-      env: { NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:45433", NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "test-publishable-key" },
+      env: { NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:45433", NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "test-publishable-key", NEXT_PUBLIC_TRADE_VERIFICATION_ENABLED: process.env.NEXT_PUBLIC_TRADE_VERIFICATION_ENABLED ?? "true" },
     },
   ],
 });

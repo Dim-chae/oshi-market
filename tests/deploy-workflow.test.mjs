@@ -35,5 +35,6 @@ test('private repository deployment uses repository configuration without a paid
   assert.deepEqual(workflow.jobs.deploy.env, {
     NEXT_PUBLIC_SUPABASE_URL: '${{ vars.NEXT_PUBLIC_SUPABASE_URL }}',
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: '${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}',
+    NEXT_PUBLIC_TRADE_VERIFICATION_ENABLED: '${{ vars.NEXT_PUBLIC_TRADE_VERIFICATION_ENABLED }}',
   });
 });

@@ -1,3 +1,4 @@
+import { TradeAccessGate } from "@/components/TradeAccessGate";
 import { TopBar } from "@/components/TopBar";
 import { getAllProducts, getFranchises, getNameOptions } from "@/lib/data";
 import { SellForm } from "./SellForm";
@@ -13,11 +14,13 @@ export default async function SellPage() {
   return (
     <>
       <TopBar title="판매 등록" backHref="/" />
+      <TradeAccessGate purpose="sell" next="/sell">
       <SellForm
         products={products}
         franchises={franchises}
         suggestions={suggestions}
       />
+      </TradeAccessGate>
     </>
   );
 }
