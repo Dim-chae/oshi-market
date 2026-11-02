@@ -5,7 +5,7 @@ import { promisify } from 'node:util';
 import { readFileSync } from 'node:fs';
 import { setTimeout } from 'node:timers/promises';
 const container = `oshi-nicknames-${process.pid}`;
-const args = ['exec', '-i', container, 'psql', '-U', 'postgres', '-v', 'ON_ERROR_STOP=1', '-At'];
+const args = ['exec', '-i', container, 'psql', '-h', '127.0.0.1', '-U', 'postgres', '-v', 'ON_ERROR_STOP=1', '-At'];
 const sql = input => execFileSync('docker', args, { input, encoding: 'utf8', stdio: ['pipe','pipe','pipe'] });
 const file = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const tx = input => sql(`begin; ${input} rollback;`);
