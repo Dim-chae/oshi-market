@@ -47,7 +47,7 @@ CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... npm run deploy
 
 ## 4. DB 변경 규칙
 
-- 변경은 `supabase/NNN_설명.sql` 새 파일로. 실행한 파일은 고치지 않는다. 운영 DB 적용 번호 042(`seller_profile`, 2026-11-02 적용·공개 조회와 본인 수정 정책·장르 검증 제약 확인 완료). 배포 상태는 `docs/WORKLOG.md` 참고
+- 변경은 `supabase/NNN_설명.sql` 새 파일로. 실행한 파일은 고치지 않는다. 운영 DB 적용 번호 043(`direct_payment_stages`, 2026-11-02 적용·입금 단계 함수 11개·권한·주문 RLS·만료 작업 확인 완료). 배포 상태는 `docs/WORKLOG.md` 참고
 - 실행: Supabase SQL Editor 또는 Management API (`POST https://api.supabase.com/v1/projects/bagxwxvpzxepsdsrdvoi/database/query`, Bearer 개인 토큰)
 - 테스트는 `begin; ... rollback;`. 사용자 흉내: `select set_config('request.jwt.claims', '{"sub":"<uuid>","role":"authenticated"}', true); set local role authenticated;`
 - 판매자 공개 프로필 042 운영 DB 적용·앱 배포 완료(2026-11-02). 계약은 `docs/SPEC.md`의 판매자 페이지, 검증은 `docs/WORKLOG.md` 참고
