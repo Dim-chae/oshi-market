@@ -47,7 +47,7 @@ CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... npm run deploy
 
 ## 4. DB 변경 규칙
 
-- 변경은 `supabase/NNN_설명.sql` 새 파일로. 실행한 파일은 고치지 않는다. 운영 DB는 043(`direct_payment_stages`)까지와 독립 변경 045·046(`friendly_nicknames`·`nickname_capacity`, 2026-11-02 신규 가입 닉네임 20,000개와 빈 조합 우선 발급)를 적용했다. 044(`trade_verification`)는 인증업체 연동 전으로 미적용이다. 적용·배포 상태는 `docs/WORKLOG.md` 참고
+- 변경은 `supabase/NNN_설명.sql` 새 파일로. 실행한 파일은 고치지 않는다. 운영 DB는 043(`direct_payment_stages`)까지와 독립 변경 045·046(`friendly_nicknames`·`nickname_capacity`, 2026-11-02 신규 가입 닉네임 20,000개와 빈 조합 우선 발급)를 적용했다. 047·048(테스트 PG 세션·환불)과 049(카탈로그 관리)도 적용했다. 049 적용·상품 탐색 앱 배포 확인일은 2026-11-02다. 044(`trade_verification`)는 인증업체 연동 전으로 미적용이다. 적용·배포 상태는 `docs/WORKLOG.md` 참고
 - 실행: Supabase SQL Editor 또는 Management API (`POST https://api.supabase.com/v1/projects/bagxwxvpzxepsdsrdvoi/database/query`, Bearer 개인 토큰)
 - 테스트는 `begin; ... rollback;`. 사용자 흉내: `select set_config('request.jwt.claims', '{"sub":"<uuid>","role":"authenticated"}', true); set local role authenticated;`
 - 판매자 공개 프로필 042 운영 DB 적용·앱 배포 완료(2026-11-02). 계약은 `docs/SPEC.md`의 판매자 페이지, 검증은 `docs/WORKLOG.md` 참고
@@ -62,6 +62,7 @@ CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... npm run deploy
 - `withdrawal_requests`: 탈퇴 신청·취소 이력. 계정 자동 삭제 아님. 진행 거래·마지막 운영자 제한. 운영자는 접수 목록 조회
 - `genre_requests`: 장르 요청·검토 이력. 본인·운영자만 조회, `request_genre`·`review_genre_request`로만 등록·승인·기존 장르 연결·거절
 - `products`(카탈로그): `status` approved/pending, `aliases`, `photo`, `created_by`. 위시리스트의 사용자 요청과 운영자 "카탈로그 추가"는 pending·사진 필수, 운영자가 승인/합치기/거절. 판매 등록에서는 별도 상품 요청 없이 자유 매물 등록, 운영자가 나중에 정확한 상품으로 연결. 탐색의 상품별 시세는 승인·대표사진 준비 상품만 노출 ([ADR-009](docs/ADR-009-progressive-catalog.md))
+- 카탈로그 049: 상품코드·원문명·옵션·출처, 운영자 `save_catalog_product`·`catalog_candidates`·`link_catalog_listings`, 공개 `search_catalog`. 동일 상품 일괄 연결은 명시적 선택·변경 감지·단일 트랜잭션이며 기존 판매글 이력·알림 유지. 운영 절차는 [카탈로그 운영](docs/CATALOG.md) 참고
 - `listings`(매물): product_id 또는 title, franchise_name, character, goods_type(10종), body_grade/box_grade/sealed, photos[], ship_methods(normal/half), ship_fees, quantity, is_set·set_*, status(active/reserved/sold/hidden)
 - `sellers`(사용자 = 판매자 겸 구매자, 가입 시 자동 생성, 닉네임은 빈 단어 조합 우선, 20,000개 전체 소진 시 숫자 접미사): ship_fees, store_chains, free_shipping_over, bundle_*, interests, avatar_url, bio, profile_genres(공개 장르, interests와 별도)
 - `orders`, `order_items`, `seller_bank`, `claims`, `reviews`, `notifications`(order_id 또는 listing_id), `wishes`(product_id 또는 keyword), `admins`
@@ -98,6 +99,7 @@ CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... npm run deploy
 ## 9. 다음 할 일 (자세한 건 SPEC.md)
 
 1. 기존에 노출된 토큰 폐기(교체 대상 확인 필요). GitHub Actions 자동 배포와 040 운영 DB 적용은 완료
+2. 카탈로그 대표사진 등록·동일 상품 매물 연결. 운영 승인 상품 75개 중 대표사진 준비 상품은 배포 확인 시점 0개이며 임의 외부 사진을 등록하지 않았다
 4. 운영자 화면 확장: 승인된 중복 상품 합치기 (클레임 중재 037 운영 DB 적용 완료)
 5. 배송 완료 후 N일 자동 구매확정, 수령 후 3일 클레임 기한
 6. 주문 알림 메일 (발송 서비스 + 도메인 인증)
