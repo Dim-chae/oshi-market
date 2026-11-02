@@ -10,6 +10,10 @@ async function setup(page:Page,blocker:string|null=null){
 }
 test('approval requires in-page confirmation, shows real completion, and submits only request id',async({page},info)=>{
  const fixture=await setup(page);let writes=0;
+ await expect(page.getByRole('region',{name:'탈퇴 신청 관리'}).getByRole('button',{name:'탈퇴 승인',exact:true})).toBeVisible();
+ let finishRefresh!: () => void;
+ const refreshGate=new Promise<void>(resolve=>{finishRefresh=resolve;});
+ await page.route('**/rest/v1/rpc/admin_withdrawals',async route=>{await refreshGate;await route.fulfill({json:[{...initial,status:'completed'}]});});
  await page.route('**/api/admin/withdrawals',route=>{writes++;expect(route.request().postDataJSON()).toEqual({id});expect(route.request().headers().authorization).toMatch(/^Bearer /);fixture.setState('completed');return route.fulfill({json:{state:'completed'}});});
  const region=page.getByRole('region',{name:'탈퇴 신청 관리'});await region.getByRole('button',{name:'탈퇴 승인',exact:true}).click();
  const dialog=page.getByRole('dialog',{name:'회원 탈퇴를 승인하고 계정 정보를 삭제하시겠습니까?'});
@@ -18,7 +22,10 @@ test('approval requires in-page confirmation, shows real completion, and submits
  await region.getByRole('button',{name:'탈퇴 승인',exact:true}).click();
  await page.screenshot({path:info.outputPath('withdrawal-approval.png'),fullPage:true,caret:'initial'});
  await dialog.getByRole('button',{name:'탈퇴 승인',exact:true}).click();
- await expect(region.getByRole('status')).toHaveText('탈퇴 처리 완료');await expect(region.getByText('처리 완료',{exact:true})).toBeVisible();
+ await expect(region.getByRole('status').filter({hasText:/^탈퇴 처리 완료$/})).toBeVisible();
+ await expect(region.getByRole('status').filter({hasText:/^불러오는 중$/})).toBeVisible();
+ finishRefresh();
+ await expect(region.getByText('처리 완료',{exact:true})).toBeVisible();
  await expect(region.getByRole('button',{name:'탈퇴 승인',exact:true})).toHaveCount(0);expect(writes).toBe(1);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
@@ -27,9 +34,9 @@ test('partial cleanup and network failure remain retryable without a false compl
  await page.route('**/api/admin/withdrawals',route=>{calls++;if(calls===1){fixture.setState('processing');return route.fulfill({json:{state:'processing'}});}if(calls===2)return route.fulfill({status:409,json:{error:'failed'}});fixture.setState('completed');return route.fulfill({json:{state:'completed'}});});
  const region=page.getByRole('region',{name:'탈퇴 신청 관리'});
  async function approve(label:string){await region.getByRole('button',{name:label,exact:true}).click();await page.getByRole('dialog').getByRole('button',{name:'탈퇴 승인',exact:true}).click();}
- await approve('탈퇴 승인');await expect(region.getByRole('status')).toContainText('사진 정리 중');
+ await approve('탈퇴 승인');await expect(region.getByRole('status').filter({hasText:'사진 정리 중'})).toBeVisible();
  await approve('처리 재시도');await expect(region.getByRole('alert')).toContainText('탈퇴 처리 미완료');await expect(region.getByText('처리 완료',{exact:true})).toHaveCount(0);
- await region.getByRole('button',{name:'다시 조회',exact:true}).click();await approve('처리 재시도');await expect(region.getByRole('status')).toHaveText('탈퇴 처리 완료');expect(calls).toBe(3);
+ await region.getByRole('button',{name:'다시 조회',exact:true}).click();await approve('처리 재시도');await expect(region.getByRole('status').filter({hasText:/^탈퇴 처리 완료$/})).toBeVisible();expect(calls).toBe(3);
 });
 test('active orders and last-admin blockers disable approval',async({page})=>{
  for(const blocker of ['active_orders','last_admin','pending_payment']){

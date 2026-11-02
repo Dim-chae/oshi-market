@@ -33,6 +33,8 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## 3. 실행 · 배포
 
+- 사용자 지침(2026-11-03): 기능·화면 수정은 검사·main 통합 후 기존 자동 배포 경로로 운영 배포와 실제 화면 확인까지 진행한다. 이를 위한 main push를 포함하며 매번 배포 여부를 다시 묻지 않는다.
+
 ```bash
 npm install
 npm run dev          # http://localhost:3000
