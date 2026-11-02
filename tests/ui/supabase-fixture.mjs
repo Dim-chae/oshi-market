@@ -15,6 +15,21 @@ createServer(async (request, response) => {
   const url = new URL(request.url, 'http://127.0.0.1:45433');
   const table = url.pathname.split('/').pop();
   let data = [];
+  if (table === 'listings' && url.searchParams.get('id')?.startsWith('eq.photo-')) {
+    const id = url.searchParams.get('id').slice(3);
+    const count = id === 'photo-multiple' ? 3 : id === 'photo-single' ? 1 : 0;
+    const colors = ['#dbe6ed', '#e9ded7', '#dce5d6'];
+    data = {
+      id, title: '사진 테스트 매물', product_id: null, seller_id: 'test-seller',
+      franchise_name: '치이카와', goods_type: 'plush', price: 12000,
+      body_grade: 'A', box_grade: 'A', sealed: false, quantity: 1, status: 'active',
+      ship_methods: ['normal'], ship_fees: {}, is_set: false,
+      set_franchises: [], set_characters: [], created_at: '2026-11-02T00:00:00Z',
+      photos: colors.slice(0, count).map((color, index) => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600"><rect width="600" height="600" fill="${color}"/><text x="300" y="320" text-anchor="middle" font-size="64">${index + 1}</text></svg>`)),
+      products: null,
+      sellers: { id: 'test-seller', nickname: '테스트 판매자', store_chains: [], ship_fees: { normal: 3800, half: 2000 } },
+    };
+  }
   if (table === 'products') data = products;
   if (table === 'products' && url.searchParams.get('id')?.startsWith('eq.')) data = products.find(p => `eq.${p.id}` === url.searchParams.get('id')) ?? null;
   if (table === 'products' && /^eq\.grid-[0-4]$/.test(url.searchParams.get('id') ?? '')) {

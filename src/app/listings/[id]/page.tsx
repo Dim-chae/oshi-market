@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Card } from "@/components/Card";
 import { GradeChips } from "@/components/GradeChips";
-import { Thumb } from "@/components/Thumb";
+import { ListingPhotos } from "@/components/ListingPhotos";
 import { TopBar } from "@/components/TopBar";
 import { ListingActions } from "./ListingActions";
 import { getListingDetail, getSellerActiveCount } from "@/lib/data";
@@ -29,20 +29,7 @@ export default async function ListingPage({
         backHref={product ? `/products/${product.id}` : "/search"}
       />
       <div className="flex grow flex-col md:mt-6 md:grid md:grid-cols-2 md:items-start md:gap-10">
-        {listing.photos.length > 0 ? (
-          <div className="flex aspect-square snap-x snap-mandatory overflow-x-auto">
-            {listing.photos.map((src, i) => (
-              <Thumb
-                key={src}
-                src={src}
-                alt={`매물 사진 ${i + 1}`}
-                className="aspect-square w-full shrink-0 snap-center"
-              />
-            ))}
-          </div>
-        ) : (
-          <Thumb type={product?.type} className="aspect-square w-full" />
-        )}
+        <ListingPhotos key={listing.id} photos={listing.photos} type={product?.type} />
 
         {/* 넓은 화면에선 사진 오른쪽 한 칸에 정보·메모·판매자·버튼 */}
         <div className="flex grow flex-col">
