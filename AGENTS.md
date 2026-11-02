@@ -53,6 +53,7 @@ CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... npm run deploy
 - 실행: Supabase SQL Editor 또는 Management API (`POST https://api.supabase.com/v1/projects/bagxwxvpzxepsdsrdvoi/database/query`, Bearer 개인 토큰)
 - 테스트는 `begin; ... rollback;`. 사용자 흉내: `select set_config('request.jwt.claims', '{"sub":"<uuid>","role":"authenticated"}', true); set local role authenticated;`
 - 판매자 공개 프로필 042 운영 DB 적용·앱 배포 완료(2026-11-02). 계약은 `docs/SPEC.md`의 판매자 페이지, 검증은 `docs/WORKLOG.md` 참고
+- 051·052(탈퇴 승인·매체 정리 확인)·053(판매글 신고)도 운영 DB 적용·권한 재확인·앱 배포 완료(2026-11-03). 신고 계약은 [신고 운영](docs/REPORTING.md), HTTPS 전환은 [SPEC](docs/SPEC.md#https-연결), 실제 적용 근거는 WORKLOG 참고. 044는 계속 미적용이다.
 - 권한은 RLS. 상태 바꾸기(주문·클레임·후기·상품 승인·운영자 판매글 관리)는 전부 `security definer` 함수로만
 
 ## 5. 데이터 모델
