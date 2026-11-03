@@ -9,9 +9,12 @@ async function actionHierarchy(page: Page) {
   const wish = page.getByRole('link', { name:'위시 추가', exact:true }).or(page.getByRole('button', { name:/^위시 (추가|✓)$/ }));
   const sell = page.getByRole('link', { name:'이 상품 판매', exact:true });
   await expect(wish).toBeVisible();
-  const icon = await wish.boundingBox();
+  await expect.poll(async()=>{
+    const icon=await wish.boundingBox();
+    return icon && {height:icon.height,width:icon.width};
+  }).toEqual({height:44,width:44});
+  await expect(sell).toBeVisible();
   const sale = await sell.boundingBox();
-  expect(icon!.height).toBe(44);expect(icon!.width).toBe(44);
   expect(sale!.height).toBe(44);expect(sale!.width).toBeGreaterThan(44);
   await expect(wish.locator('../..').locator('h1')).toHaveCount(1);
   await expect(wish.locator('svg')).toBeVisible();
