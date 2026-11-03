@@ -48,9 +48,9 @@ export default async function SearchPage({ searchParams }: {
         {SEARCH_ORDERS.map(({ value, label }) => <Link key={value} href={sortHref(value)} scroll={false} aria-current={order === value ? "true" : undefined}
           className={`flex min-h-11 min-w-0 flex-1 items-center justify-center rounded px-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 ${order === value ? "bg-card font-bold" : "hover:bg-card/60"}`}>{label}</Link>)}
       </nav>
-      {items.length ? <ItemGrid items={items} /> : sets.length === 0 ? <p className="py-12 text-center text-sm text-sub">검색 결과 없음</p> : null}
+      {items.length ? <ItemGrid items={items} showFranchise /> : sets.length === 0 ? <p className="py-12 text-center text-sm text-sub">검색 결과 없음</p> : null}
     </section>
-    {sets.length > 0 && <section aria-label="세트·일괄" className="bg-card px-4 py-6 md:border-t md:border-line md:px-0"><h2 className="mb-5 text-lg font-bold">세트·일괄</h2><ItemGrid items={sets} /></section>}
+    {sets.length > 0 && <section aria-label="세트·일괄" className="bg-card px-4 py-6 md:border-t md:border-line md:px-0"><h2 className="mb-5 text-lg font-bold">세트·일괄</h2><ItemGrid items={sets} showFranchise /></section>}
     <TabBar current="/search" />
   </>;
 }
