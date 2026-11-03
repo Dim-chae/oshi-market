@@ -1,5 +1,7 @@
 import type { GoodsType, Listing, Product } from "./types";
 
+export type RecentTrade = { productId: string; price: number; completedAt: string };
+
 export type CatalogItem = {
   key: string;
   href: string;
@@ -12,6 +14,7 @@ export type CatalogItem = {
   photo?: string;
   productId?: string;
   minPrice: number | null;
+  recentTrade?: RecentTrade;
   offerCount: number;
   sellerIds: string[];
   newestAt: string;
@@ -26,14 +29,16 @@ export function groupHref(listing: Pick<Listing, "franchiseName" | "title" | "ch
 }
 
 // 미연결 이름 묶음은 비교용이며 상품 ID와 원본 데이터는 바꾸지 않는다.
-export function buildItemCatalog(products: Product[], listings: Listing[], franchiseNames: Record<string, string>): CatalogItem[] {
+export function buildItemCatalog(products: Product[], listings: Listing[], franchiseNames: Record<string, string>, recentTrades: RecentTrade[] = []): CatalogItem[] {
   const items = new Map<string, CatalogItem>();
+  const trades = new Map(recentTrades.map(trade => [trade.productId, trade]));
   for (const p of products) {
     if (p.pending) continue;
     items.set(`product:${p.id}`, {
       key: `product:${p.id}`, href: `/products/${p.id}`, name: p.name,
       franchise: franchiseNames[p.franchiseId] ?? "", character: p.character, characters: p.character ? [p.character] : [], variant: p.variant, type: p.type,
       photo: p.photo?.trim() || undefined, productId: p.id, minPrice: null, offerCount: 0, sellerIds: [], newestAt: "",
+      recentTrade: trades.get(p.id),
       genres: [franchiseNames[p.franchiseId] ?? ""],
       terms: [p.name, p.originalName ?? "", p.catalogCode ?? "", p.series ?? "", p.variant ?? "", ...(p.aliases ?? [])], isSet: false,
     });

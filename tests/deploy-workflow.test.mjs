@@ -39,3 +39,11 @@ test('private repository deployment uses repository configuration without a paid
     NEXT_PUBLIC_TEST_PAYMENTS_ENABLED: '${{ vars.NEXT_PUBLIC_TEST_PAYMENTS_ENABLED }}',
   });
 });
+
+
+test('recent trade schema is prepared with management credentials before deploying the app', () => {
+  const steps = workflow.jobs.deploy.steps;
+  const prepare = steps.findIndex(step => step.run === 'node scripts/recent-trades-setup.mjs apply');
+  assert.ok(prepare > -1 && prepare < steps.findIndex(step => step.run === 'npm run deploy'));
+  assert.equal(steps[prepare].env.SUPABASE_ACCESS_TOKEN, '${{ secrets.SUPABASE_ACCESS_TOKEN }}');
+});

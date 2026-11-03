@@ -50,3 +50,14 @@ test('multi-genre and multi-character sets remain findable without entering cano
  assert.equal(selectCatalogItems(items,{query:'장르 B 캐릭터 B'}).length,1);
  assert.equal(selectCatalogItems(items,{character:'다른 캐릭터'}).length,0);
 });
+
+test('historical trades belong only to their approved catalog product and never change offers or price sorting', () => {
+ const trade={productId:'p',price:8000,completedAt:'2026-10-28T00:00:00Z'};
+ const items=buildItemCatalog([product('p'),product('q'),product('pending',{pending:true})],[listing('a',{productId:'q',price:9000}),listing('free',{productId:undefined})],{f:'장르'},[trade]);
+ const historical=items.find(i=>i.productId==='p');
+ assert.deepEqual(historical.recentTrade,trade);assert.equal(historical.minPrice,null);assert.equal(historical.offerCount,0);
+ assert.equal(items.find(i=>i.productId==='q').recentTrade,undefined);
+ assert.equal(items.find(i=>!i.productId).recentTrade,undefined);
+ assert.equal(selectCatalogItems(items,{order:'price-asc'}).at(-1).productId,'p');
+ assert.equal(recommendCatalogItems(items,[],[]).some(i=>i.productId==='p'),false);
+});

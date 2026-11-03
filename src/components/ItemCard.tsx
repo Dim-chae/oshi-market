@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Thumb } from "./Thumb";
-import { won } from "@/lib/format";
+import { CatalogPrice } from "./CatalogPrice";
 import type { CatalogItem } from "@/lib/item-catalog";
 
 export function ItemCard({ item, showFranchise = false }: { item: CatalogItem; showFranchise?: boolean }) {
@@ -9,7 +9,7 @@ export function ItemCard({ item, showFranchise = false }: { item: CatalogItem; s
     <div className="mt-2 min-w-0 space-y-1">
       {showFranchise && <p data-item-franchise className="truncate text-xs leading-4 text-ink/70">{item.franchise || "\u00a0"}</p>}
       <h3 title={item.name} className="truncate text-sm leading-5 group-hover:underline">{item.name}</h3>
-      <p className="text-base font-bold leading-6 tabular-nums">{item.minPrice === null ? "판매 매물 없음" : `${won(item.minPrice)}~`}</p>
+      <CatalogPrice minPrice={item.minPrice} recentTrade={item.recentTrade} />
     </div>
   </Link>;
 }

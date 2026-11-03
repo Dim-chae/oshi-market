@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { CatalogPrice } from "@/components/CatalogPrice";
 import { ProductOffers } from "@/components/ProductOffers";
 import { Thumb } from "@/components/Thumb";
 import { TopBar } from "@/components/TopBar";
 import { WishButton } from "@/components/WishButton";
-import { getFranchises, getProduct, getProductListings } from "@/lib/data";
+import { getFranchises, getProduct, getProductListings, getRecentTrades } from "@/lib/data";
 import { won } from "@/lib/format";
 import { supabase } from "@/lib/supabase";
 import { GOODS_TYPE_LABEL } from "@/lib/types";
@@ -16,9 +17,10 @@ export default async function ProductPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const [product, listings] = await Promise.all([
+  const [product, listings, trades] = await Promise.all([
     getProduct(id),
     getProductListings(id),
+    getRecentTrades([id]),
   ]);
   const franchise =
     (await getFranchises()).find((f) => f.id === product?.franchiseId)?.name ??
@@ -56,7 +58,8 @@ export default async function ProductPage({
               {metadata.map(([label,value])=><div key={label} className="contents"><dt className="text-ink/70">{label}</dt><dd className="break-all">{value}</dd></div>)}
             </dl>}
             <div className="mt-1">
-              <p className="text-[13px] text-ink/70">{available.length?"판매 최저가":"판매 중인 매물 없음"}</p>
+              <p className="text-[13px] text-ink/70">{available.length?"판매 최저가": trades.length ? "판매 매물 없음" : "판매 중인 매물 없음"}</p>
+              {!available.length && trades[0] && <div className="mt-1 space-y-1"><CatalogPrice minPrice={null} recentTrade={trades[0]} /></div>}
               {available.length>0 && <p className="mt-1 text-3xl font-bold tabular-nums">{won(available[0].listing.price)}<span className="ml-2 text-xs font-normal text-ink/70">배송비 별도</span></p>}
             </div>
             {waiting > 0 && (

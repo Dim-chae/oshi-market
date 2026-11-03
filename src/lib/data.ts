@@ -1,7 +1,7 @@
 import { readAllPages } from "./paged-read";
 import { supabase } from "./supabase";
 import { buildBrowseCatalog } from "./catalog";
-import { buildItemCatalog } from "./item-catalog";
+import { buildItemCatalog, type RecentTrade } from "./item-catalog";
 import type { SearchOrder } from "./search-order";
 import type {
   Franchise,
@@ -610,5 +610,21 @@ export async function getItemCatalog() {
     readAllPages<ListingRow>((from, to) => supabase.from("listings").select("*").eq("status", "active").gt("quantity", 0).is("removed_at", null).order("id").range(from, to)),
     getFranchises(),
   ]);
-  return buildItemCatalog(products.map(toProduct), listings.map(toListing), Object.fromEntries(franchises.map(f => [f.id, f.name])));
+  const trades = await getRecentTrades(products.map(p => p.id));
+  return buildItemCatalog(products.map(toProduct), listings.map(toListing), Object.fromEntries(franchises.map(f => [f.id, f.name])), trades);
+}
+
+export async function getRecentTrades(productIds: string[]): Promise<RecentTrade[]> {
+  const trades: RecentTrade[] = [];
+  for (let offset = 0; offset < productIds.length; offset += 500) {
+    const { data, error } = await supabase.rpc("product_recent_trades", { p_ids: productIds.slice(offset, offset + 500) });
+    // A missing migration or history outage must not prevent browsing active offers.
+    if (error) {
+      console.error("Recent trade lookup failed:", error.code);
+      continue;
+    }
+    trades.push(...((data ?? []) as {product_id: string; price: number; completed_at: string}[])
+      .map(row => ({ productId: row.product_id, price: row.price, completedAt: row.completed_at })));
+  }
+  return trades;
 }

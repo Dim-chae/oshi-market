@@ -23,6 +23,7 @@ catalogRows.push(...Array.from({length:5},(_,index)=>({ ...catalogRows[0],id:`gr
 catalogRows.push(...['캐릭터 A','캐릭터 B'].map((character,index)=>({...catalogRows[0],id:`identity-${index}`,title:'분류 비교 품목',franchise_name:'카탈로그검증',character,price:3000+index,created_at:'2020-01-01T00:00:00Z'})));
 catalogRows.push({...catalogRows[0],id:'character-set',is_set:true,title:'세트 비교 품목',franchise_name:'카탈로그격자',set_franchises:['카탈로그격자'],set_characters:['우사기','하치와레'],created_at:'2020-01-01T00:00:00Z'});
 let failNextCatalog = false;
+let failNextTrade = false;
 const searchFailures = new Set();
 createServer(async (request, response) => {
   response.setHeader('Access-Control-Allow-Origin', '*');
@@ -31,6 +32,7 @@ createServer(async (request, response) => {
   response.setHeader('Content-Type', 'application/json');
   if (request.method === 'OPTIONS') { response.end(); return; }
   const url = new URL(request.url, 'http://127.0.0.1:45433');
+  if (url.pathname === '/fixture/fail-next-trade') { failNextTrade = true; response.end('{}'); return; }
   if (url.pathname === '/fixture/fail-next-catalog') { failNextCatalog = true; response.end('{}'); return; }
   const table = url.pathname.split('/').pop();
   if (table === 'listings' && url.searchParams.get('select') === '*' && failNextCatalog) {
@@ -123,6 +125,13 @@ createServer(async (request, response) => {
     let body='';for await(const chunk of request)body+=chunk;
     const {p_query=''}=JSON.parse(body||'{}');
     data=p_query==='TEST-001'?[{...products[0],listing_count:3,min_price:9000}]:[];
+  }
+  if (table === 'product_recent_trades' && failNextTrade) { failNextTrade = false; response.statusCode = 500; response.end(JSON.stringify({code:'TEST',message:'history unavailable'})); return; }
+  if (table === 'product_recent_trades') {
+    let body = ''; for await (const chunk of request) body += chunk;
+    const { p_ids = [] } = JSON.parse(body || '{}');
+    data = [{product_id:'test-p3',price:10000,completed_at:'2026-10-27T23:30:00Z'},
+      {product_id:'test-p1',price:7000,completed_at:'2026-10-27T23:30:00Z'}].filter(t=>p_ids.includes(t.product_id));
   }
   if (table === 'product_wish_counts') {
     let body = ''; for await (const chunk of request) body += chunk;

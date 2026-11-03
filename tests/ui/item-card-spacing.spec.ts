@@ -15,7 +15,7 @@ test('item cards show only one truncated title and a closely spaced price', asyn
       await expect(card.locator('h3')).toHaveCSS('text-overflow', 'ellipsis');
       await expect(card.locator('h3')).toHaveCSS('overflow', 'hidden');
       await expect(card.locator('p')).toHaveCount(1);
-      await expect(card.locator('p')).toHaveText(/^(?:[\d,]+원~|판매 매물 없음)$/);
+      await expect(card.locator('p')).toHaveText(/^(?:[\d,]+원~|최근 거래 [\d,]+원|판매 매물 없음)$/);
       const metrics = await card.evaluate(element => {
         const title = element.querySelector('h3')!;
         const price = element.querySelector('p')!;
