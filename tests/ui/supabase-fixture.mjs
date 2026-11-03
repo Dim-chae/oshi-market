@@ -53,6 +53,11 @@ createServer(async (request, response) => {
       sellers: { id: 'test-seller', nickname: '테스트 판매자', store_chains: [], ship_fees: { normal: 3800, half: 2000 } },
     };
   }
+  if (table === 'listings' && url.searchParams.get('id') === 'eq.delivery-layout') data = {
+    ...catalogRows[0], id:'delivery-layout', title:'배송 배치 검사', product_id:null,
+    ship_methods:['half','normal'], ship_fees:{normal:3800,half:2000}, photos:[], products:null,
+    sellers:{id:'test-seller',nickname:'배송 검사 판매자',store_chains:['gs','cu'],ship_fees:{normal:4000,half:2200},free_shipping_over:50000,bundle_min_count:2,bundle_rate:0.05},
+  };
   if (table === 'products') data = products;
   if (table === 'products' && url.searchParams.get('id')?.startsWith('eq.')) data = products.find(p => `eq.${p.id}` === url.searchParams.get('id')) ?? null;
   if (table === 'products' && /^eq\.grid-[0-4]$/.test(url.searchParams.get('id') ?? '')) {

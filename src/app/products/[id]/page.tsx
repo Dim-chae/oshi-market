@@ -50,7 +50,10 @@ export default async function ProductPage({
                 .filter(Boolean)
                 .join(" · ")}
             </span>
-            <h1 className="break-words text-2xl font-bold leading-snug">{product.name}</h1>
+            <div className="relative pr-12">
+              <h1 className="min-w-0 break-words text-2xl font-bold leading-snug">{product.name}</h1>
+              <div className="absolute -top-1 right-0"><WishButton productId={product.id} productName={product.name} franchise={franchise} /></div>
+            </div>
             {product.originalName && <p className="text-sm text-ink/70">{product.originalName}</p>}
             {metadata.length > 0 && <dl className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-5 gap-y-2 text-[13px]">
               {metadata.map(([label,value])=><div key={label} className="contents"><dt className="text-ink/70">{label}</dt><dd className="break-all">{value}</dd></div>)}
@@ -64,14 +67,7 @@ export default async function ProductPage({
                 {waiting}명이 찾는 중
               </span>
             )}
-            <div className="mt-3 grid w-full max-w-sm grid-cols-2 gap-2">
-              <WishButton
-                productId={product.id}
-                productName={product.name}
-                franchise={franchise}
-              />
-              <Link href={`/sell?product=${encodeURIComponent(product.id)}`} className="flex min-h-11 items-center justify-center rounded border border-ink px-5 text-sm font-bold">이 상품 판매</Link>
-            </div>
+            <Link href={`/sell?product=${encodeURIComponent(product.id)}`} className="mt-2 inline-flex min-h-11 items-center justify-center self-start rounded border border-ink px-4 text-sm font-medium hover:bg-chip focus-visible:outline-2">이 상품 판매</Link>
           </div>
       </div>
       <ProductOffers offers={listings} />

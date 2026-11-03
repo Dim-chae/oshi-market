@@ -1,0 +1,44 @@
+import { test, expect } from '@playwright/test';
+
+test.beforeEach(async ({page})=>{
+  await page.route('**/storage/v1/object/public/**',route=>route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600"><rect width="600" height="600" fill="#ececec"/></svg>'}));
+});
+
+test('compact offers show normal and half fees together, no shipping checkbox, and a short view action',async({page},info)=>{
+  await page.goto('/products/test-p1');
+  const offers=page.getByRole('region',{name:'판매자별 매물 비교'});
+  const both=offers.locator('[data-offer-id="offer-b"]');
+  await expect(offers.getByRole('checkbox')).toHaveCount(0);
+  await expect(both.locator('[data-offer-pricing] dt')).toHaveText(['일반택배','반값택배']);
+  await expect(both.locator('[data-offer-pricing] dd')).toHaveText(['4,000원','500원']);
+  await expect(both.getByText('작은 흠집 · 실물사진 확인',{exact:true})).toBeVisible();
+  await expect(both.getByRole('link',{name:'판매자 2 매물 보기'})).toHaveText('보기');
+  const first=offers.locator('[data-offer-id="offer-a"]');
+  await expect(first.locator('[data-offer-summary] img')).toHaveCSS('height','64px');
+  await expect(first.getByText('미개봉',{exact:true})).toHaveCSS('font-size','12px');
+  await expect(first.locator('[data-offer-summary]')).not.toContainText('테스트 인형');
+  if(info.project.name==='desktop'){
+    expect((await first.boundingBox())!.height).toBeLessThanOrEqual(112);
+  }
+  await offers.getByLabel('매물 정렬').selectOption('delivered');
+  await expect(offers.locator('[data-offer-id]').first()).toHaveAttribute('data-offer-id','offer-b');
+  await expect(both).toContainText('합계 10,500원 · 반값택배');
+  await expect(both.locator('[data-offer-pricing] dt')).toHaveText(['일반택배','반값택배']);
+  await page.screenshot({path:info.outputPath('compact-offer-shipping.png'),fullPage:true});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});
+
+test('listing delivery groups shipping side by side with carrier and benefit captions',async({page},info)=>{
+  await page.goto('/listings/delivery-layout');
+  const delivery=page.getByRole('region',{name:'배송·혜택'});
+  await expect(delivery.locator('dt')).toHaveText(['일반택배','반값택배']);
+  await expect(delivery.locator('dd')).toHaveText(['3,800원','2,000원']);
+  const regular=await delivery.locator('dl > div').first().boundingBox();
+  const half=await delivery.locator('dl > div').nth(1).boundingBox();
+  expect(regular!.y).toBe(half!.y);
+  await expect(delivery.getByText('GS25 · CU',{exact:true})).toBeVisible();
+  await expect(delivery).toContainText('50,000원 이상 무료배송 · 2개 이상 5% 할인');
+  await expect(delivery.getByText('혜택',{exact:true})).toHaveCount(0);
+  await page.screenshot({path:info.outputPath('listing-shipping.png'),fullPage:true});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});
