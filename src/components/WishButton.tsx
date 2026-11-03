@@ -15,6 +15,7 @@ export function WishButton({
   productName: string;
   franchise: string;
 }) {
+  const controlClass = "flex min-h-11 w-full items-center justify-center rounded border px-4 text-sm font-bold hover:bg-chip focus-visible:outline-2";
   const user = useAuth();
   const [wishId, setWishId] = useState<string | null | undefined>(undefined);
 
@@ -32,12 +33,12 @@ export function WishButton({
     return (
       <Link
         href={`/login?next=/products/${productId}`}
-        className="text-[13px] text-sub underline"
+        className={`${controlClass} border-line text-ink`}
       >
         위시 추가
       </Link>
     );
-  if (wishId === undefined) return null;
+  if (wishId === undefined) return <button type="button" disabled className={`${controlClass} border-line text-ink disabled:opacity-50`}>위시 추가</button>;
 
   async function toggle() {
     if (wishId) {
@@ -62,7 +63,7 @@ export function WishButton({
     <button
       type="button"
       onClick={toggle}
-      className={`rounded border px-3 py-1.5 text-[13px] ${wishId ? "border-ink font-bold" : "border-line text-sub"}`}
+      className={`${controlClass} ${wishId ? "border-ink" : "border-line"}`}
     >
       {wishId ? "위시 ✓" : "위시 추가"}
     </button>

@@ -20,7 +20,7 @@ export function ProductOffers({offers}: {offers:ProductOffer[]}) {
  const [normalOnly,setNormalOnly] = useState(false);
  const available = compareOffers(offers,"all","price");
  const visible = compareOffers(offers,filter,sort,normalOnly);
- return <section aria-label="판매자별 매물 비교" className="mt-2 bg-card px-4 py-6 md:mt-10 md:px-0">
+ return <section aria-label="판매자별 매물 비교" className="mt-2 bg-card px-4 py-4 md:mt-4 md:px-0">
   <div className="flex items-baseline justify-between gap-3">
    <h2 className="text-lg font-bold">판매 중인 매물 <span className="tabular-nums">{available.length}</span></h2>
   </div>
@@ -43,9 +43,9 @@ export function ProductOffers({offers}: {offers:ProductOffer[]}) {
     const {listing,seller} = offer;
     const shipping = offerShipping(offer);
     return <li key={listing.id} data-offer-id={listing.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-3 py-5 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_9rem_7rem] md:gap-5 md:px-3">
-     <Link href={`/listings/${listing.id}`} aria-label={`${seller.nickname} 매물 실물·상태`} className="col-span-2 flex min-w-0 items-start gap-3 rounded focus-visible:outline-2 md:col-span-1">
+     <Link href={`/listings/${listing.id}`} aria-label={`${seller.nickname} 매물 실물·상태`} className="col-span-2 flex min-w-0 items-center gap-3 rounded focus-visible:outline-2 md:col-span-1">
       <Thumb src={listing.photos[0]} alt={`${seller.nickname} 실물사진`} type={listing.goodsType} className="size-20 shrink-0 rounded md:size-24" />
-      <div className="min-w-0 py-1"><GradeChips listing={listing} />
+      <div className="min-w-0"><GradeChips listing={listing} />
        {listing.memo && <p className="mt-2 line-clamp-2 whitespace-pre-wrap break-words text-[13px] text-ink/70">{listing.memo}</p>}
        {listing.quantity>1 && <p className="mt-2 text-xs text-ink/70">남은 수량 {listing.quantity}</p>}
       </div>
