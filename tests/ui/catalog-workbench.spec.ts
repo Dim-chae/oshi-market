@@ -21,8 +21,9 @@ test('product comparison filters conditions, sorts delivered prices and recovers
  await offers.getByLabel('매물 정렬').selectOption('delivered');
  await expect(offers.locator('[data-offer-id]').first()).toHaveAttribute('data-offer-id','offer-b');
  await expect(offers.locator('[data-offer-id="offer-b"]')).toContainText('합계 10,500원');
- await offers.getByLabel('일반택배만').check();
- await expect(offers.locator('[data-offer-id]').first()).toHaveAttribute('data-offer-id','offer-c');
+ await expect(offers.getByRole('checkbox',{name:'일반택배만'})).toHaveCount(0);
+ await expect(offers.locator('[data-offer-id="offer-b"] [data-offer-pricing]')).toContainText('일반택배4,000원');
+ await expect(offers.locator('[data-offer-id="offer-b"] [data-offer-pricing]')).toContainText('반값택배500원');
  await offers.getByRole('button',{name:'미개봉',exact:true}).click();
  await expect(offers.locator('[data-offer-id]')).toHaveCount(1);
  await offers.getByRole('button',{name:'개봉 A',exact:true}).click();

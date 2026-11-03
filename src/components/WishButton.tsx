@@ -15,7 +15,7 @@ export function WishButton({
   productName: string;
   franchise: string;
 }) {
-  const controlClass = "flex min-h-11 w-full items-center justify-center rounded border px-4 text-sm font-bold hover:bg-chip focus-visible:outline-2";
+  const controlClass = "inline-flex size-11 shrink-0 items-center justify-center rounded text-ink/70 hover:bg-chip hover:text-ink focus-visible:outline-2";
   const user = useAuth();
   const [wishId, setWishId] = useState<string | null | undefined>(undefined);
 
@@ -29,16 +29,20 @@ export function WishButton({
       .then(({ data }) => setWishId(data?.id ?? null));
   }, [user, productId]);
 
+  const label = wishId ? "위시 ✓" : "위시 추가";
+  const icon = <><svg aria-hidden="true" viewBox="0 0 24 24" fill={wishId ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="size-6"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" /></svg><span className="sr-only">{label}</span></>;
+
   if (user === null)
     return (
       <Link
         href={`/login?next=/products/${productId}`}
-        className={`${controlClass} border-line text-ink`}
+        className={controlClass}
+        title="위시 추가"
       >
-        위시 추가
+        {icon}
       </Link>
     );
-  if (wishId === undefined) return <button type="button" disabled className={`${controlClass} border-line text-ink disabled:opacity-50`}>위시 추가</button>;
+  if (wishId === undefined) return <button type="button" disabled className={`${controlClass} disabled:opacity-50`} title="위시 추가">{icon}</button>;
 
   async function toggle() {
     if (wishId) {
@@ -63,9 +67,11 @@ export function WishButton({
     <button
       type="button"
       onClick={toggle}
-      className={`${controlClass} ${wishId ? "border-ink" : "border-line"}`}
+      aria-pressed={Boolean(wishId)}
+      title={label}
+      className={controlClass}
     >
-      {wishId ? "위시 ✓" : "위시 추가"}
+      {icon}
     </button>
   );
 }
