@@ -15,6 +15,12 @@ async function actionHierarchy(page: Page) {
   expect(sale!.height).toBe(44);expect(sale!.width).toBeGreaterThan(44);
   await expect(wish.locator('../..').locator('h1')).toHaveCount(1);
   await expect(wish.locator('svg')).toBeVisible();
+  const offers=page.getByRole('region',{name:'판매자별 매물 비교'});
+  await expect(offers.getByRole('link',{name:'이 상품 판매',exact:true})).toHaveCount(1);
+  const heading=await offers.getByRole('heading').boundingBox();
+  expect(Math.abs(sale!.y+sale!.height/2-heading!.y-heading!.height/2)).toBeLessThan(1);
+  expect(sale!.x).toBeGreaterThan(heading!.x+heading!.width);
+  await expect(sell).toHaveAttribute('href',/\/sell\?product=test-p[12]$/);
 }
 
 test('product header omits empty metadata and divider and separates the signed-out wish icon from the selling action', async ({ page }, info) => {
@@ -67,4 +73,9 @@ test('wish loading, adding and selected states preserve the same action dimensio
   await page.getByRole('button',{name:'위시 추가',exact:true}).click();
   await expect(page.getByRole('button',{name:'위시 ✓',exact:true})).toBeVisible();
   await actionHierarchy(page);
+});
+
+test('product classification shows identical franchise and character only once',async({page})=>{
+  await page.goto('/products/test-p2');
+  await expect(page.locator('[data-product-classification]')).toHaveText('치이카와 · 인형');
 });

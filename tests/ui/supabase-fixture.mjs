@@ -2,7 +2,7 @@ import { createServer } from 'node:http';
 
 const products = [
   { id: 'test-p1', franchise_id: 'chiikawa', name: '테스트 인형', type: 'plush', status: 'approved', aliases: [], series: '테스트 시리즈', catalog_code: 'TEST-001', variant: 'S', original_name: 'テスト', photo: 'http://127.0.0.1:45433/storage/v1/object/public/catalog-ready.jpg' },
-  { id: 'test-p2', franchise_id: 'chiikawa', name: '테스트 인형 2', type: 'plush', status: 'approved', aliases: [] },
+  { id: 'test-p2', franchise_id: 'chiikawa', character: '치이카와', name: '테스트 인형 2', type: 'plush', status: 'approved', aliases: [] },
   { id: 'test-p3', franchise_id: 'chiikawa', name: '테스트 피규어', type: 'figure', status: 'approved', aliases: [] },
 ];
 const catalogProducts = [
