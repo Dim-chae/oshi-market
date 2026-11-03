@@ -1,10 +1,10 @@
 import {test,expect} from '@playwright/test';
 
-test('genre catalog uses image grids with actual offer counts and preserves filters across ordering and history',async({page},info)=>{
+test('genre catalog uses image grids with prices and preserves filters across ordering and history',async({page},info)=>{
  await page.goto('/browse?f=카탈로그격자');
  const catalog=page.getByRole('region',{name:'상품별 시세',exact:true});
  await expect(catalog.getByRole('link')).toHaveCount(5);
- await expect(catalog.getByRole('link').first()).toContainText('매물 1');
+ await expect(catalog.getByRole('link').first()).toContainText('50,000원~');
  await expect(catalog.getByRole('link').first().locator('img')).toHaveCSS('object-fit','contain');
  await page.getByRole('navigation',{name:'캐릭터',exact:true}).getByRole('link',{name:'우사기 1',exact:true}).click();
  await expect(page.getByRole('navigation',{name:'캐릭터',exact:true}).getByRole('link',{name:'우사기 1',exact:true})).toHaveAttribute('aria-current','page');

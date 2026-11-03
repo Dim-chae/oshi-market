@@ -8,14 +8,14 @@ test('home, search and genre show a product once and open its offers rather than
   await page.goto('/');
   const recent = page.getByRole('region',{name:'최근 매물 등록 상품',exact:true});
   await expect(recent.locator('a[href="/products/test-p1"]')).toHaveCount(1);
-  await expect(recent.locator('a[href="/products/test-p1"]')).toContainText('매물 3 · 판매자 3');
+  await expect(recent.locator('a[href="/products/test-p1"]')).toContainText('9,000원~');
   await expect(recent.locator('a[href^="/listings/"]')).toHaveCount(0);
   await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
   await page.screenshot({path:info.outputPath('item-home.png'),fullPage:true});
   await page.goto('/search?q=테스트 인형');
   const items=page.locator('a[data-catalog-key]');
   await expect(items).toHaveCount(2);
-  await expect(page.locator('a[href="/products/test-p2"]')).toContainText('매물 1');
+  await expect(page.locator('a[href="/products/test-p2"]')).toContainText('8,000원~');
   await expect(page.locator('a[href^="/listings/"]')).toHaveCount(0);
   await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
   await page.screenshot({path:info.outputPath('item-search.png'),fullPage:true});
@@ -28,7 +28,7 @@ test('home, search and genre show a product once and open its offers rather than
   await expect(page.locator('a[href="/products/test-p1"]')).toHaveCount(1);
   await expect(page.locator('a[href="/products/test-p2"]')).toHaveCount(1);
   await expect(page.locator('a[data-catalog-key^="group:"]').filter({hasText:'같은 이름 자유 매물'})).toHaveCount(1);
-  await expect(page.locator('a[data-catalog-key^="group:"]').filter({hasText:'같은 이름 자유 매물'})).toContainText('매물 2');
+  await expect(page.locator('a[data-catalog-key^="group:"]').filter({hasText:'같은 이름 자유 매물'})).toContainText('6,000원~');
   await expect(page.getByRole('heading',{name:'카탈로그검증',exact:true})).toBeVisible();
   await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
   await page.screenshot({path:info.outputPath('item-browse.png'),fullPage:true});
@@ -58,8 +58,8 @@ test('free item comparison retains the complete identity and lists offers in pri
 test('matching titles in different characters stay separate and legacy group URLs require a choice', async ({page}) => {
   await page.goto('/search?q=분류 비교 품목');
   await expect(page.locator('a[data-catalog-key]')).toHaveCount(2);
-  await expect(page.locator('a[data-catalog-key]').first()).toContainText('캐릭터 A');
-  await expect(page.locator('a[data-catalog-key]').nth(1)).toContainText('캐릭터 B');
+  await expect(page.locator('a[data-catalog-key]').first()).toHaveAttribute('href', /c=.*A/);
+  await expect(page.locator('a[data-catalog-key]').nth(1)).toHaveAttribute('href', /c=.*B/);
   await page.locator('a[data-catalog-key]').first().click();
   await expect(page.locator('[data-offer-id]')).toHaveCount(1);
   expect(new URL(page.url()).searchParams.get('c')).toBeTruthy();

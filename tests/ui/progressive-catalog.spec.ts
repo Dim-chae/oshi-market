@@ -123,14 +123,14 @@ test("browse groups catalog products without photo requirements and nests matchi
   await page.route("**/storage/v1/object/public/**", r => r.fulfill({ contentType: "image/png", body: image }));
   await page.goto("/browse?f=카탈로그검증");
   const product = page.locator('a[href="/products/test-p1"]');
-  await expect(product).toContainText("매물 3");
+  await expect(product).toContainText("9,000원~");
   await expect(product.locator("img")).toHaveAttribute("src", /catalog-ready/);
   await expect(product.locator("img")).toHaveCSS("object-fit", "contain");
-  await expect(page.locator('a[href="/products/test-p2"]')).toContainText("매물 1");
+  await expect(page.locator('a[href="/products/test-p2"]')).toContainText("8,000원~");
   await expect(page.locator('a[href^="/listings/"]')).toHaveCount(0);
   const free = page.locator('a[data-catalog-key^="group:"]').filter({hasText:'같은 이름 자유 매물'});
   await expect(free).toHaveCount(1);
-  await expect(free).toContainText("매물 2");
+  await expect(free).toContainText("6,000원~");
   await free.click();
   await expect(page.getByRole('heading',{name:'같은 이름 자유 매물',exact:true})).toBeVisible();
   await expect(page.locator('[data-offer-id]')).toHaveCount(2);
