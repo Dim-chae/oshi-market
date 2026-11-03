@@ -60,6 +60,13 @@ createServer(async (request, response) => {
     ship_methods:['half','normal'], ship_fees:{normal:3800,half:2000}, photos:[], products:null,
     sellers:{id:'test-seller',nickname:'배송 검사 판매자',store_chains:['gs','cu'],ship_fees:{normal:4000,half:2200},free_shipping_over:50000,bundle_min_count:2,bundle_rate:0.05},
   };
+  if (table === 'listings' && ['eq.delivery-normal','eq.delivery-half'].includes(url.searchParams.get('id'))) {
+    const half=url.searchParams.get('id')==='eq.delivery-half';
+    data={...catalogRows[0],id:half?'delivery-half':'delivery-normal',title:'단일 배송 검사',product_id:null,products:null,
+      ship_methods:[half?'half':'normal'],ship_fees:{normal:0,half:2000},photos:[],
+      sellers:{id:'test-seller',nickname:'배송 검사 판매자',store_chains:['gs','cu','seven'],ship_fees:{normal:4000,half:2200}},
+    };
+  }
   if (table === 'products') data = products;
   if (table === 'products' && url.searchParams.get('id')?.startsWith('eq.')) data = products.find(p => `eq.${p.id}` === url.searchParams.get('id')) ?? null;
   if (table === 'products' && /^eq\.grid-[0-4]$/.test(url.searchParams.get('id') ?? '')) {
