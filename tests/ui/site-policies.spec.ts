@@ -35,7 +35,7 @@ for (const [title, path] of links) {
   });
 }
 
-test("privacy explains actual deletion limits and support does not invent a mailbox", async ({ page }, info) => {
+test("privacy explains deletion limits and support respects configured contact", async ({ page }, info) => {
   await page.goto("/privacy");
   const privacy = page.getByRole("main");
   await expect(privacy).toContainText("탈퇴 신청만으로 계정이 삭제되지 않으며");
@@ -47,8 +47,15 @@ test("privacy explains actual deletion limits and support does not invent a mail
   await expect(page.getByRole("main")).toContainText("국외 이전");
   await page.screenshot({ path: info.outputPath("privacy-page.png"), fullPage: true, caret: "initial" });
   await page.goto("/support");
-  await expect(page.getByText("문의 채널 준비 중 · 현재 이메일 접수 불가", { exact: true })).toBeVisible();
-  await expect(page.locator('a[href^="mailto:"]')).toHaveCount(0);
+  const email = process.env.SITE_SUPPORT_EMAIL;
+  if (email) {
+    await expect(page.getByRole("link", { name: email, exact: true })).toHaveAttribute("href", `mailto:${encodeURIComponent(email)}`);
+    await expect(page.getByText("문의 채널 준비 중 · 현재 이메일 접수 불가", { exact: true })).toHaveCount(0);
+  } else {
+    await expect(page.getByText("문의 채널 준비 중 · 현재 이메일 접수 불가", { exact: true })).toBeVisible();
+    await expect(page.locator('a[href^="mailto:"]')).toHaveCount(0);
+  }
+  await page.screenshot({ path: info.outputPath("support-contact.png"), fullPage: true });
   await expect(page.getByRole("link", { name: "주문 내역", exact: true })).toHaveAttribute("href", "/orders");
   await expect(page.getByRole("link", { name: "회원 탈퇴 신청", exact: true })).toHaveAttribute("href", "/me/withdraw");
 });

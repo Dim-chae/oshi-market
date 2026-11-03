@@ -13,3 +13,20 @@ test('contact stays unavailable for missing or unsafe mailbox values', () => {
 test('configured mailbox is trimmed without inventing a fallback contact', () => {
   assert.equal(supportEmail(' help@example.invalid '), 'help@example.invalid');
 });
+
+test('production Worker contact reaches the existing runtime validator', () => {
+  const config = JSON.parse(readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf8'));
+  assert.equal(config.vars.SITE_SUPPORT_EMAIL, 'support@oshi.market');
+  assert.ok(config.compatibility_flags.includes('nodejs_compat'));
+  assert.ok(config.compatibility_date >= '2025-04-01');
+  const previous = process.env.SITE_SUPPORT_EMAIL;
+  try {
+    process.env.SITE_SUPPORT_EMAIL = config.vars.SITE_SUPPORT_EMAIL;
+    assert.equal(supportEmail(), 'support@oshi.market');
+    delete process.env.SITE_SUPPORT_EMAIL;
+    assert.equal(supportEmail(), null);
+  } finally {
+    if (previous === undefined) delete process.env.SITE_SUPPORT_EMAIL;
+    else process.env.SITE_SUPPORT_EMAIL = previous;
+  }
+});
