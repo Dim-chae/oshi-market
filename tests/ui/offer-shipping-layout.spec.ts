@@ -32,7 +32,7 @@ test('compact offers show normal and half fees together, no shipping checkbox, a
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
 
-test('listing delivery groups shipping side by side with carrier and benefit captions',async({page},info)=>{
+test('listing delivery shows compact text fees without button-like boxes',async({page},info)=>{
   await page.goto('/listings/delivery-layout');
   const delivery=page.getByRole('region',{name:'배송·혜택'});
   await expect(delivery.locator('dt')).toHaveText(['일반택배','반값택배']);
@@ -40,9 +40,44 @@ test('listing delivery groups shipping side by side with carrier and benefit cap
   const regular=await delivery.locator('dl > div').first().boundingBox();
   const half=await delivery.locator('dl > div').nth(1).boundingBox();
   expect(regular!.y).toBe(half!.y);
-  await expect(delivery.getByText('GS25 · CU',{exact:true})).toBeVisible();
+  await expect(delivery.getByText('GS25·CU',{exact:false})).toBeVisible();
+  for(const method of await delivery.locator('dl > div').all()){
+    await expect(method).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+    await expect(method).toHaveCSS('padding-top','0px');
+    expect((await method.boundingBox())!.height).toBeLessThanOrEqual(24);
+  }
+  await expect(delivery.locator('[data-shipping-notes]')).toContainText('반값택배 발송 편의점:');
   await expect(delivery).toContainText('50,000원 이상 무료배송 · 2개 이상 5% 할인');
   await expect(delivery.getByText('혜택',{exact:true})).toHaveCount(0);
   await page.screenshot({path:info.outputPath('listing-shipping.png'),fullPage:true});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});
+
+for(const [id,labels,fees] of [
+  ['delivery-normal',['일반택배'],['무료']],
+  ['delivery-half',['반값택배'],['2,000원']],
+] as const){
+  test(`delivery text preserves eligible methods and benefits for ${id}`,async({page})=>{
+    await page.goto(`/listings/${id}`);
+    const delivery=page.getByRole('region',{name:'배송·혜택'});
+    await expect(delivery.locator('dt')).toHaveText([...labels]);
+    await expect(delivery.locator('dd')).toHaveText([...fees]);
+    if(id==='delivery-normal'){
+      await expect(delivery).not.toContainText('GS25');
+      await expect(delivery).not.toContainText('할인');
+    }else await expect(delivery).toContainText('GS25·CU·세븐일레븐');
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  });
+}
+
+test('delivery methods remain readable together on a narrow phone',async({page})=>{
+  await page.setViewportSize({width:320,height:844});
+  await page.goto('/listings/delivery-layout');
+  const delivery=page.getByRole('region',{name:'배송·혜택'});
+  await expect(delivery.locator('dt')).toHaveText(['일반택배','반값택배']);
+  await page.evaluate(()=>document.fonts.ready);
+  const rows=await delivery.locator('dl > div').evaluateAll(elements=>elements.map(element=>element.getBoundingClientRect().toJSON()));
+  expect(rows[0].y).toBe(rows[1].y);
+  expect(rows[0].right).toBeLessThan(rows[1].x);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
