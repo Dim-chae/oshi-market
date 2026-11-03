@@ -11,6 +11,10 @@ test('compact offers show normal and half fees together, no shipping checkbox, a
   await expect(offers.getByRole('checkbox')).toHaveCount(0);
   await expect(both.locator('[data-offer-pricing] dt')).toHaveText(['일반택배','반값택배']);
   await expect(both.locator('[data-offer-pricing] dd')).toHaveText(['4,000원','500원']);
+  const fees=await both.locator('[data-offer-pricing] dl > div').evaluateAll(elements=>elements.map(element=>{const r=element.getBoundingClientRect();return {x:r.x,y:r.y,right:r.right};}));
+  expect(fees[0].y).toBe(fees[1].y);
+  expect(fees[0].right).toBeLessThan(fees[1].x);
+  expect(fees[1].right).toBeLessThanOrEqual(await page.evaluate(()=>innerWidth));
   await expect(both.getByText('작은 흠집 · 실물사진 확인',{exact:true})).toBeVisible();
   await expect(both.getByRole('link',{name:'판매자 2 매물 보기'})).toHaveText('보기');
   const first=offers.locator('[data-offer-id="offer-a"]');

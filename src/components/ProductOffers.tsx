@@ -14,13 +14,16 @@ const filters: {value:OfferFilter;label:string}[] = [
  {value:"A",label:"개봉 A"},{value:"B",label:"개봉 B"},{value:"C",label:"개봉 C"},
 ];
 
-export function ProductOffers({offers}: {offers:ProductOffer[]}) {
+export function ProductOffers({offers,sellHref}: {offers:ProductOffer[];sellHref?:string}) {
  const [filter,setFilter] = useState<OfferFilter>("all");
  const [sort,setSort] = useState<OfferSort>("price");
  const available = compareOffers(offers,"all","price");
  const visible = compareOffers(offers,filter,sort);
  return <section aria-label="판매자별 매물 비교" className="mt-2 bg-card px-4 py-4 md:mt-4 md:px-0">
-  <h2 className="text-lg font-bold">판매 중인 매물 <span className="tabular-nums">{available.length}</span></h2>
+  <div className="flex min-h-11 items-center justify-between gap-4">
+   <h2 className="text-lg font-bold">판매 중인 매물 <span className="tabular-nums">{available.length}</span></h2>
+   {sellHref && <Link href={sellHref} className="inline-flex min-h-11 shrink-0 items-center gap-1 text-[13px] font-medium underline-offset-4 hover:underline focus-visible:outline-2">이 상품 판매<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="m9 5 7 7-7 7" /></svg></Link>}
+  </div>
   <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
    <div className="flex w-full max-w-lg gap-1 rounded bg-chip p-1" role="group" aria-label="상품 상태">
     {filters.map(item=><button key={item.value} type="button" aria-pressed={filter===item.value} onClick={()=>setFilter(item.value)}
@@ -36,7 +39,7 @@ export function ProductOffers({offers}: {offers:ProductOffer[]}) {
     const {listing,seller} = offer;
     const shipping = offerShipping(offer);
     const methods = offerShippingOptions(offer);
-    return <li key={listing.id} data-offer-id={listing.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 py-4 md:grid-cols-[minmax(0,1fr)_14rem_4rem] md:gap-5">
+    return <li key={listing.id} data-offer-id={listing.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 py-4 md:grid-cols-[minmax(0,1fr)_auto_4rem] md:gap-5">
      <div data-offer-summary className="col-span-2 flex min-w-0 items-center gap-3 md:col-span-1">
       <Link href={`/listings/${listing.id}`} aria-label={`${seller.nickname} 매물 실물·상태`} className="shrink-0 rounded focus-visible:outline-2">
        <Thumb src={listing.photos[0]} alt={`${seller.nickname} 실물사진`} type={listing.goodsType} className="size-16 rounded" />
@@ -50,7 +53,7 @@ export function ProductOffers({offers}: {offers:ProductOffer[]}) {
      </div>
      <div data-offer-pricing className="min-w-0 space-y-1 tabular-nums md:text-right">
       <p className="text-base font-bold">{won(listing.price)}</p>
-      {methods.length ? <dl className="space-y-0.5 text-xs text-ink/70">{methods.map(method=><div key={method.method} className="flex flex-wrap items-baseline gap-x-2 md:justify-end"><dt>{SHIP_METHOD_LABEL[method.method]}</dt><dd>{method.fee===0?"무료":won(method.fee)}</dd></div>)}</dl> : <p className="text-xs text-ink/70">배송비 확인 필요</p>}
+      {methods.length ? <dl className="flex items-baseline gap-x-3 text-xs text-ink/70 md:justify-end">{methods.map(method=><div key={method.method} className="flex items-baseline gap-x-1 whitespace-nowrap"><dt>{SHIP_METHOD_LABEL[method.method]}</dt><dd>{method.fee===0?"무료":won(method.fee)}</dd></div>)}</dl> : <p className="text-xs text-ink/70">배송비 확인 필요</p>}
       {sort==="delivered" && shipping && <p className="text-xs font-medium">합계 {won(listing.price+shipping.fee)} · {SHIP_METHOD_LABEL[shipping.method]}</p>}
      </div>
      <Link href={`/listings/${listing.id}`} aria-label={`${seller.nickname} 매물 보기`} className="flex min-h-11 items-center justify-center rounded border border-ink px-4 text-[13px] font-medium hover:bg-chip focus-visible:outline-2">보기</Link>

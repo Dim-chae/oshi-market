@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ProductOffers } from "@/components/ProductOffers";
 import { Thumb } from "@/components/Thumb";
@@ -45,8 +44,8 @@ export default async function ProductPage({
             />
           )}
           <div className={`flex min-w-0 flex-col gap-2 md:justify-center ${product.photo?.trim() ? "mt-5 md:mt-0" : ""}`}>
-            <span className="text-xs text-ink/70">
-              {[franchise, product.character, GOODS_TYPE_LABEL[product.type]]
+            <span data-product-classification className="text-xs text-ink/70">
+              {[franchise, product.character?.trim() === franchise.trim() ? null : product.character, GOODS_TYPE_LABEL[product.type]]
                 .filter(Boolean)
                 .join(" · ")}
             </span>
@@ -67,10 +66,9 @@ export default async function ProductPage({
                 {waiting}명이 찾는 중
               </span>
             )}
-            <Link href={`/sell?product=${encodeURIComponent(product.id)}`} className="mt-2 inline-flex min-h-11 items-center justify-center self-start rounded border border-ink px-4 text-sm font-medium hover:bg-chip focus-visible:outline-2">이 상품 판매</Link>
           </div>
       </div>
-      <ProductOffers offers={listings} />
+      <ProductOffers offers={listings} sellHref={`/sell?product=${encodeURIComponent(product.id)}`} />
     </>
   );
 }
