@@ -615,6 +615,7 @@ export function MyPage() {
       <div className={group}>
         <p className={groupTitle}>판매 설정</p>
         <Row label="배송비" onClick={() => go("shipping")} />
+        <Row label="상품 대표사진 제공" href="/me/photo-contribution" />
         <Row
           label="정산 계좌"
           onClick={() => go("bank")}

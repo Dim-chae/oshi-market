@@ -337,10 +337,18 @@ export function SellForm({
         .single();
       id = data?.id;
     }
-    setBusy(false);
-    if (!id) setError("저장 실패");
-    else {
-      router.push(`/listings/${id}`);
+    if (!id) {
+      setBusy(false);
+      setError("저장 실패");
+    } else {
+      let showPrompt = false;
+      if (!initial) {
+        try {
+          const {data,error} = await supabase.rpc("offer_photo_contribution", {p_listing:id});
+          showPrompt = !error && data === true;
+        } catch { /* A preference lookup failure must not undo a saved listing. */ }
+      }
+      router.push(showPrompt ? `/sell/complete?listing=${encodeURIComponent(id)}` : `/listings/${id}`);
       router.refresh();
     }
   }
