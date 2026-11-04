@@ -15,6 +15,13 @@ test('first completion explains actual photo use, saves participation, and MY ch
  await login(page);const preference=await state(page);
  await page.goto('/sell/complete?listing=contribution-listing');
  const prompt=page.getByRole('region',{name:'상품 대표사진 제공 안내'});await expect(prompt).toBeVisible();
+ const mark=page.locator('[data-completion-mark]');
+ await expect(mark).toBeVisible();await expect(mark).toHaveCSS('width','36px');await expect(mark).toHaveAttribute('aria-hidden','true');
+ const heading=page.getByRole('heading',{name:'매물 등록 완료',exact:true});await expect(heading).toHaveCSS('font-size','20px');
+ const iconBox=await mark.boundingBox(),titleBox=await heading.boundingBox();
+ expect(Math.abs(iconBox!.y+iconBox!.height/2-titleBox!.y-titleBox!.height/2)).toBeLessThan(1);
+ expect(iconBox!.x+iconBox!.width).toBeLessThan(titleBox!.x);
+ await expect(page.getByRole('link',{name:'매물 보기',exact:true})).toHaveAttribute('href','/listings/contribution-listing');
  await expect(prompt.getByRole('img',{name:'등록한 매물 사진',exact:true})).toBeVisible();
  await expect(prompt).toContainText('이번 매물과 앞으로 등록할 사진');
  await expect(prompt).toContainText('판매 종료 후에도 표시');
