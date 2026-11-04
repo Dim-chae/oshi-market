@@ -36,7 +36,7 @@ test('listing delivery shows compact text fees without button-like boxes',async(
   await page.goto('/listings/delivery-layout');
   const delivery=page.getByRole('region',{name:'배송·혜택'});
   await expect(delivery.locator('dt')).toHaveText(['일반택배','반값택배']);
-  await expect(delivery.locator('dd')).toHaveText(['3,800원','2,000원']);
+  await expect(delivery.locator('dl > div > dd:first-of-type')).toHaveText(['3,800원','2,000원']);
   const regular=await delivery.locator('dl > div').first().boundingBox();
   const half=await delivery.locator('dl > div').nth(1).boundingBox();
   expect(regular!.y).toBe(half!.y);
@@ -44,9 +44,13 @@ test('listing delivery shows compact text fees without button-like boxes',async(
   for(const method of await delivery.locator('dl > div').all()){
     await expect(method).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
     await expect(method).toHaveCSS('padding-top','0px');
-    expect((await method.boundingBox())!.height).toBeLessThanOrEqual(24);
+    expect((await method.locator('dt').boundingBox())!.height).toBeLessThanOrEqual(24);
   }
-  await expect(delivery.locator('[data-shipping-notes]')).toContainText('반값택배 발송 편의점:');
+  const carriers=delivery.locator('[data-shipping-carriers]');
+  await expect(carriers).toContainText('반값택배 발송 편의점:');
+  const carrierBox=await carriers.boundingBox(),halfLabel=await delivery.locator('dt').nth(1).boundingBox(),halfFee=await delivery.locator('dl > div > dd:first-of-type').nth(1).boundingBox();
+  expect(carrierBox!.x).toBe(halfLabel!.x);expect(carrierBox!.y).toBeGreaterThanOrEqual(halfFee!.y+halfFee!.height);
+  expect((await delivery.locator('[data-shipping-notes]').boundingBox())!.y).toBeGreaterThanOrEqual(carrierBox!.y+carrierBox!.height);
   await expect(delivery).toContainText('50,000원 이상 무료배송 · 2개 이상 5% 할인');
   await expect(delivery.getByText('혜택',{exact:true})).toHaveCount(0);
   await page.screenshot({path:info.outputPath('listing-shipping.png'),fullPage:true});
@@ -61,7 +65,7 @@ for(const [id,labels,fees] of [
     await page.goto(`/listings/${id}`);
     const delivery=page.getByRole('region',{name:'배송·혜택'});
     await expect(delivery.locator('dt')).toHaveText([...labels]);
-    await expect(delivery.locator('dd')).toHaveText([...fees]);
+    await expect(delivery.locator('dl > div > dd:first-of-type')).toHaveText([...fees]);
     if(id==='delivery-normal'){
       await expect(delivery).not.toContainText('GS25');
       await expect(delivery).not.toContainText('할인');
