@@ -16,7 +16,7 @@ export function ListingShipping({ listing, seller }: { listing: Listing; seller:
         return <div key={method} className="grid grid-cols-[auto_auto] items-baseline gap-x-1.5 gap-y-1">
         <dt className="whitespace-nowrap text-[13px] text-ink/70">{SHIP_METHOD_LABEL[method]}</dt>
         <dd className="whitespace-nowrap text-[13px] font-medium tabular-nums">{fee === 0 ? "무료" : won(fee)}</dd>
-        {method === "half" && carriers && <dd data-shipping-carriers className="col-span-2 w-0 min-w-full break-keep text-xs leading-relaxed text-ink/70"><span className="sr-only">반값택배 발송 편의점: </span>{carriers}</dd>}
+        {method === "half" && carriers && <dd data-shipping-carriers className="col-span-2 whitespace-nowrap text-xs leading-relaxed text-ink/70"><span className="sr-only">반값택배 발송 편의점: </span>{carriers}</dd>}
       </div>;
       })}
     </dl>
