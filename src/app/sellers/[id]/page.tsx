@@ -5,7 +5,6 @@ import { SellerListings } from "./SellerListings";
 import { TabBar } from "@/components/TabBar";
 import { TopBar } from "@/components/TopBar";
 import { getFeed, getSellerProfile } from "@/lib/data";
-import { SellerShippingInfo } from "./SellerShippingInfo";
 
 export const dynamic = "force-dynamic";
 
@@ -58,7 +57,6 @@ export default async function SellerPage({
             {seller.profileGenres.map((genre) => <li key={genre} className="max-w-full break-words rounded border border-line px-2.5 py-1 text-xs">{genre}</li>)}
           </ul>
         )}
-        <SellerShippingInfo seller={seller} />
       </section>
 
       <section className="mt-2 grow bg-card px-4 pt-4 pb-8 md:mt-0 md:px-0">

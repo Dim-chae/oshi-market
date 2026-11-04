@@ -49,6 +49,7 @@ test('listing delivery shows compact text fees without button-like boxes',async(
   const carriers=delivery.locator('[data-shipping-carriers]');
   await expect(carriers).toContainText('반값택배 발송 편의점:');
   const carrierBox=await carriers.boundingBox(),halfLabel=await delivery.locator('dt').nth(1).boundingBox(),halfFee=await delivery.locator('dl > div > dd:first-of-type').nth(1).boundingBox();
+  expect(carrierBox!.height).toBeLessThanOrEqual(20);
   expect(carrierBox!.x).toBe(halfLabel!.x);expect(carrierBox!.y).toBeGreaterThanOrEqual(halfFee!.y+halfFee!.height);
   expect((await delivery.locator('[data-shipping-notes]').boundingBox())!.y).toBeGreaterThanOrEqual(carrierBox!.y+carrierBox!.height);
   await expect(delivery).toContainText('50,000원 이상 무료배송 · 2개 이상 5% 할인');
@@ -83,5 +84,6 @@ test('delivery methods remain readable together on a narrow phone',async({page})
   const rows=await delivery.locator('dl > div').evaluateAll(elements=>elements.map(element=>element.getBoundingClientRect().toJSON()));
   expect(rows[0].y).toBe(rows[1].y);
   expect(rows[0].right).toBeLessThan(rows[1].x);
+  const carriers=await delivery.locator('[data-shipping-carriers]').boundingBox();expect(carriers!.height).toBeLessThanOrEqual(20);expect(carriers!.x).toBe(rows[1].x);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
