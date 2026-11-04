@@ -18,6 +18,8 @@ export function OrderList() {
   const user = useAuth();
   // MY에서 판매내역(?tab=sell) / 구매내역으로 따로 들어온다
   const tab = useSearchParams().get("tab") === "sell" ? "sell" : "buy";
+  const [view, setView] = useState<"active" | "completed" | "closed">("active");
+  const groupOf = (order: Order) => order.pg_refund_pending ? "active" : order.status === "completed" ? "completed" : ["expired", "cancelled", "declined", "returned"].includes(order.status) ? "closed" : "active";
   const [orders, setOrders] = useState<Order[] | null>(null);
 
   useEffect(() => {
@@ -71,13 +73,16 @@ export function OrderList() {
           {tab === "sell" ? "판매내역" : "구매내역"}
         </h1>
       </header>
+      <div role="group" aria-label="주문 상태" className="mx-4 mt-4 flex rounded bg-chip p-1 md:mx-0">
+        {([{key:"active",label:"진행 중"},{key:"completed",label:"완료"},{key:"closed",label:"취소·만료"}] as const).map(item => <button key={item.key} type="button" aria-pressed={view === item.key} onClick={()=>setView(item.key)} className={`min-h-11 flex-1 rounded text-sm ${view === item.key ? "bg-ink font-bold text-white" : "text-ink/70"}`}>{item.label}{orders && <span className="ml-1 tabular-nums">{orders.filter(order=>groupOf(order)===item.key).length}</span>}</button>)}
+      </div>
       <Card>
         {orders === null ? (
           <p className="py-6 text-center text-sm text-sub">불러오는 중</p>
-        ) : orders.length === 0 ? (
-          <p className="py-6 text-center text-sm text-sub">주문 내역 없음</p>
+        ) : orders.filter(order=>groupOf(order)===view).length === 0 ? (
+          <p className="py-6 text-center text-sm text-sub">{view === "active" ? "진행 중인 주문 없음" : view === "completed" ? "완료된 주문 없음" : "취소·만료 내역 없음"}</p>
         ) : (
-          orders.map((o) => {
+          orders.filter(order=>groupOf(order)===view).map((o) => {
             const needsMe =
               tab === "sell"
                 ? needsSellerOrder(o)
@@ -86,7 +91,7 @@ export function OrderList() {
               <Link
                 key={o.id}
                 href={`/orders/${o.id}`}
-                className="flex items-center gap-3 border-b border-chip py-3 last:border-b-0"
+                className={`flex items-center gap-3 border-b border-chip py-3 last:border-b-0 ${view === "closed" ? "text-ink/60" : ""}`}
               >
                 <div className="flex min-w-0 grow flex-col gap-0.5">
                   <span className="truncate text-sm">
@@ -97,7 +102,7 @@ export function OrderList() {
                   <span
                     className={`text-xs ${needsMe ? "font-bold text-point" : "text-sub"}`}
                   >
-                    {o.status === "paid" && o.ship_change_fee !== null
+                    {o.pg_refund_pending ? "환불 처리 중" : o.status === "expired" ? "기한 만료" : o.status === "paid" && o.ship_change_fee !== null
                       ? "일반택배 변경 요청"
                       : orderStatusLabel(o)}
                     {tab === "buy" && <> · {o.sellers.nickname}<VerifiedBadge verified={!!o.sellers.seller_verifications?.seller_id} /></>}
