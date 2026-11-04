@@ -10,17 +10,17 @@ export function ListingShipping({ listing, seller }: { listing: Listing; seller:
   ].filter(Boolean);
   return <section aria-label="배송·혜택" className="mt-2 space-y-1.5 border-t border-line pt-3">
     {listing.quantity > 1 && <p className="text-xs text-ink/70">수량 {listing.quantity}개</p>}
-    <dl className="flex flex-wrap items-baseline gap-x-5 gap-y-1">
+    <dl className="flex flex-wrap items-start gap-x-5 gap-y-1">
       {methods.map(method => {
         const fee = shipFeeOf(listing, seller, method);
-        return <div key={method} className="flex items-baseline gap-1.5 whitespace-nowrap">
-        <dt className="text-[13px] text-ink/70">{SHIP_METHOD_LABEL[method]}</dt>
-        <dd className="text-[13px] font-medium tabular-nums">{fee === 0 ? "무료" : won(fee)}</dd>
+        return <div key={method} className="grid grid-cols-[auto_auto] items-baseline gap-x-1.5 gap-y-1">
+        <dt className="whitespace-nowrap text-[13px] text-ink/70">{SHIP_METHOD_LABEL[method]}</dt>
+        <dd className="whitespace-nowrap text-[13px] font-medium tabular-nums">{fee === 0 ? "무료" : won(fee)}</dd>
+        {method === "half" && carriers && <dd data-shipping-carriers className="col-span-2 w-0 min-w-full break-keep text-xs leading-relaxed text-ink/70"><span className="sr-only">반값택배 발송 편의점: </span>{carriers}</dd>}
       </div>;
       })}
     </dl>
-    {(carriers || benefits.length > 0) && <div data-shipping-notes className="flex flex-wrap gap-x-3 gap-y-1 text-xs leading-relaxed text-ink/70">
-      {carriers && <p><span className="sr-only">반값택배 발송 편의점: </span>{carriers}</p>}
+    {benefits.length > 0 && <div data-shipping-notes className="flex flex-wrap gap-x-3 gap-y-1 text-xs leading-relaxed text-ink/70">
       {benefits.length > 0 && <p>{benefits.join(" · ")}</p>}
     </div>}
   </section>;
