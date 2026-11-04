@@ -27,13 +27,19 @@ test('first completion explains actual photo use, saves participation, and MY ch
  await expect(prompt).toContainText('판매 종료 후에도 표시');
  await page.screenshot({path:info.outputPath('photo-contribution-first.png'),fullPage:true});
  await prompt.getByRole('button',{name:'사진 제공에 참여',exact:true}).click();
- await expect(page.getByRole('status')).toHaveText('사진 제공 참여 설정 완료');expect(preference.allowed).toBe(true);
+ await expect(page.getByRole('status')).toHaveText('사진 제공 참여 중');expect(preference.allowed).toBe(true);
+ const settingsLink=page.getByRole('link',{name:'참여 설정',exact:true});await expect(settingsLink).toHaveAttribute('href','/me/photo-contribution');
+ const statusBox=await page.getByRole('status').boundingBox(),linkBox=await settingsLink.boundingBox();expect(Math.abs(statusBox!.y+statusBox!.height/2-linkBox!.y-linkBox!.height/2)).toBeLessThan(1);
+ await page.screenshot({path:info.outputPath('photo-contribution-selected.png'),fullPage:true});
  await page.reload();await expect(prompt).toHaveCount(0);
  await page.goto('/me');
  await page.getByRole('link',{name:'상품 대표사진 제공',exact:true}).click();
  await expect(page.getByRole('button',{name:'참여',exact:true})).toHaveAttribute('aria-pressed','true');
+ const description=page.getByText('상품마다 대표사진을 모으고 있습니다.',{exact:true});
+ await expect(description).toHaveCSS('display','block');
+ if(info.project.name==='desktop'){const bounds=await page.getByRole('region',{name:'대표사진 제공 설정',exact:true}).boundingBox();expect(bounds!.width).toBeLessThanOrEqual(576);const sentence=page.getByText('같은 굿즈를 찾고, 매물별 가격과 상태를 비교하는 데 쓰입니다.',{exact:true});expect((await sentence.boundingBox())!.height).toBeLessThanOrEqual(24);}
  await page.getByRole('button',{name:'미참여',exact:true}).click();
- await expect(page.getByRole('status')).toHaveText('설정 저장 완료');expect(preference.allowed).toBe(false);
+ await expect(page.getByRole('button',{name:'미참여',exact:true})).toHaveAttribute('aria-pressed','true');await expect(page.getByText('설정 저장 완료',{exact:true})).toHaveCount(0);expect(preference.allowed).toBe(false);
  await page.reload();await expect(page.getByRole('button',{name:'미참여',exact:true})).toHaveAttribute('aria-pressed','true');
  await page.screenshot({path:info.outputPath('photo-contribution-my.png'),fullPage:true});
  await page.goto('/sell');await expect(page.getByText('앞·뒤·전체 사진 필수',{exact:true})).toBeVisible();
