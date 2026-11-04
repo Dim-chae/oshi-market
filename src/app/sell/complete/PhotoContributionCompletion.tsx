@@ -11,7 +11,16 @@ export function PhotoContributionCompletion({listing,title}:{listing:Listing;tit
  const settings=usePhotoContribution(user?.id);
  const pending=settings.value?.allowed===null&&settings.value?.first_listing_id===listing.id;
  return <div className="grow bg-card md:mx-auto md:w-full md:max-w-xl">
-  <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-5 md:px-0"><h1 className="text-lg font-bold">매물 등록 완료</h1><Link href={`/listings/${listing.id}`} className="inline-flex min-h-11 items-center text-[13px] underline underline-offset-4">매물 보기</Link></div>
+  <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-6 md:px-0">
+   <div className="flex min-w-0 items-center gap-3">
+    <svg data-completion-mark aria-hidden="true" focusable="false" viewBox="0 0 36 36" className="size-9 shrink-0">
+     <circle cx="18" cy="18" r="18" fill="currentColor"/>
+     <path d="m10 18 5 5 11-11" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+    </svg>
+    <h1 className="text-xl font-bold leading-snug">매물 등록 완료</h1>
+   </div>
+   <Link href={`/listings/${listing.id}`} className="inline-flex min-h-11 shrink-0 items-center text-[13px] underline underline-offset-4">매물 보기</Link>
+  </div>
   {user===undefined||!!user&&settings.loading?<p role="status" className="p-4 text-sm">불러오는 중</p>:!user?<Link href={`/login?next=${encodeURIComponent(`/sell/complete?listing=${listing.id}`)}`} className="inline-flex min-h-11 items-center px-4 underline">로그인 필요</Link>:<div className="px-4 py-6 md:px-0">
    {settings.error&&<p role="alert" className="mb-4 text-sm text-point">{settings.error}</p>}
    {!settings.value&&<button onClick={settings.retry} className="min-h-11 text-sm underline">다시 조회</button>}
