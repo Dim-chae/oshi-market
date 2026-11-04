@@ -65,6 +65,9 @@ createServer(async (request, response) => {
       sellers:{id:'test-seller',nickname:'배송 검사 판매자',store_chains:['gs','cu','seven'],ship_fees:{normal:4000,half:2200}},
     };
   }
+  if (table === 'listings' && url.searchParams.get('id') === 'eq.contribution-listing') data={...catalogRows[0],id:'contribution-listing',title:'하치와레 캔뱃지',product_id:null,products:null,photos:['http://127.0.0.1:45433/storage/v1/object/public/contribution.jpg'],sellers:{id:'test-seller',nickname:'테스트 판매자',ship_fees:{normal:3800},store_chains:[]}};
+  if (table === 'my_photo_contribution') data={allowed:null,first_listing_id:null,policy_version:1};
+  if (table === 'offer_photo_contribution') data=false;
   if (table === 'products') data = products;
   if (table === 'products' && url.searchParams.get('id')?.startsWith('eq.')) data = products.find(p => `eq.${p.id}` === url.searchParams.get('id')) ?? null;
   if (table === 'products' && /^eq\.grid-[0-4]$/.test(url.searchParams.get('id') ?? '')) {
