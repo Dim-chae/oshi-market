@@ -14,6 +14,14 @@ test("footer policies are accessible without login on mobile and desktop", async
   const business = footer.getByRole("definition");
   await expect(business).toHaveText(["오시마켓", "김채원", "669-17-02538", "전북특별자치도 전주시 덕진구 동부대로 737, 2층 201-가10호 (우아동3가)"]);
   await expect(footer).not.toContainText("011115");
+  const terms=footer.locator('dt'),values=footer.locator('dd');
+  for(let i=0;i<4;i++){
+    const label=await terms.nth(i).boundingBox(),value=await values.nth(i).boundingBox();
+    expect(value!.x-label!.x-label!.width).toBeGreaterThanOrEqual(16);
+    expect(value!.y).toBe(label!.y);
+    if(i>0){const prior=await terms.nth(i-1).boundingBox();expect(label!.y-prior!.y-prior!.height).toBeGreaterThanOrEqual(8);}
+  }
+  await expect(footer.locator('dl')).toHaveCSS('line-height','24px');
   for (const [label, href] of links) {
     const link = footer.getByRole("link", { name: label, exact: true });
     await expect(link).toBeVisible();
