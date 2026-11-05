@@ -11,6 +11,9 @@ test("footer policies are accessible without login on mobile and desktop", async
   const footer = page.getByRole("contentinfo");
   await footer.scrollIntoViewIfNeeded();
   await expect(footer.getByText("테스트 서비스 · 실제 결제·송금 금지")).toBeVisible();
+  const business = footer.getByRole("definition");
+  await expect(business).toHaveText(["오시마켓", "김채원", "669-17-02538", "전북특별자치도 전주시 덕진구 동부대로 737, 2층 201-가10호 (우아동3가)"]);
+  await expect(footer).not.toContainText("011115");
   for (const [label, href] of links) {
     const link = footer.getByRole("link", { name: label, exact: true });
     await expect(link).toBeVisible();
