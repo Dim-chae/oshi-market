@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import ts from 'typescript';
 let source=readFileSync(new URL('../src/app/api/payments/refunds/route.ts',import.meta.url),'utf8').replace(/import .*?;\n/g,'');
+source=readFileSync(new URL('../src/lib/request-body.ts',import.meta.url),'utf8')+'\n'+source;
 source='const {createClient,processRefund}=globalThis.__refundRoute;\n'+source;
 const js=ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ES2022}}).outputText;
 const savedMode=process.env.PAYMENTS_MODE,savedKey=process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -37,6 +38,11 @@ test('verified order party processes only its order queue and receives no privat
  assert.equal(f.calls[0].options.global.headers.Authorization,'Bearer user-token');
  assert.ok(f.calls.some(x=>x.field==='order_id'&&x.value===orderId));assert.deepEqual(f.processed,['owned-refund']);
  assert.deepEqual(await response.json(),{ok:true});assert.equal(response.headers.get('cache-control'),'no-store');
+});
+test('oversized refund input cannot reach the service queue',async()=>{
+ const f=await fixture();const response=await f.invoke({'Content-Length':'1025'});
+ assert.equal(response.status,409);assert.deepEqual(f.processed,[]);
+ assert.ok(!f.calls.some(call=>call.key==='fixture-private-service-key'));
 });
 
 test('withdrawn accounts cannot reach service refund processing with a cached auth identity',async()=>{const f=await fixture({withdrawn:true});assert.equal((await f.invoke()).status,403);assert.deepEqual(f.processed,[]);assert.ok(!f.calls.some(call=>call.key==='fixture-private-service-key'));});

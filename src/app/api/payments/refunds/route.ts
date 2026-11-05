@@ -1,5 +1,6 @@
 import {createClient} from '@supabase/supabase-js';
 import {processRefund} from '@/lib/payments/refund-server';
+import {readBoundedText} from '@/lib/request-body';
 export async function POST(request:Request) {
  const headers={'Cache-Control':'no-store'};
  try {
@@ -12,7 +13,7 @@ export async function POST(request:Request) {
   if(error || !user)return Response.json({error:'로그인 필요'},{status:401,headers});
   const access=await db.rpc('check_withdrawal_access');
   if(access.error)return Response.json({error:'계정 상태 확인 필요'},{status:403,headers});
-  const raw=await request.text();if(raw.length>1024)throw Error('large request');
+  const raw=await readBoundedText(request,1024);
   const {orderId}=JSON.parse(raw);
   if(typeof orderId!=='string' || !/^[0-9a-f-]{36}$/.test(orderId))throw Error('invalid order');
   const order=await db.from('orders').select('id').eq('id',orderId).maybeSingle();

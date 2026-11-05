@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import ts from 'typescript';
 let source=readFileSync(new URL('../src/app/api/payments/route.ts',import.meta.url),'utf8');
 source=source.replace(/import .*?;\n/g,'');
+source=readFileSync(new URL('../src/lib/request-body.ts',import.meta.url),'utf8')+'\n'+source;
 source='const {createClient,getTossTestClient,operatePayment}=globalThis.__paymentRoute;\n'+source;
 const js=ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ES2022}}).outputText;
 const old=process.env.TOSS_CLIENT_KEY,oldService=process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -36,6 +37,12 @@ test('begin uses user RLS then verified user scope for service RPC; response exc
 test('unknown operations and malformed session ids cannot reach financial RPCs',async()=>{
  const f=await fixture();assert.equal((await f.invoke({action:'confirmed',id:'00000000-0000-0000-0000-000000000246'})).status,409);
  assert.equal((await f.invoke({action:'read',id:'bad'})).status,409);assert.ok(f.calls.every(call=>call.name==='check_withdrawal_access'));
+});
+test('oversized multibyte payment body never reaches financial RPCs',async()=>{
+ const f=await fixture();
+ const response=await f.invoke({action:'begin',groups:[],note:'가'.repeat(22000)},{'Content-Length':'1'});
+ assert.equal(response.status,409);
+ assert.deepEqual(f.calls.map(call=>call.name),['check_withdrawal_access']);
 });
 test('scheduler rejects absent, short or wrong secrets before contacting DB or PG',async()=>{
  let calls=0;

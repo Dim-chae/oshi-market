@@ -4,14 +4,13 @@ import {verifyPaymentWebhook} from '@/lib/payments/webhook';
 import {getTossTestClient} from '@/lib/payments/server';
 import {operatePayment,type PaymentSession} from '@/lib/payments/flow';
 import {processRefund} from '@/lib/payments/refund-server';
+import {readBoundedText,RequestBodyTooLargeError} from '@/lib/request-body';
 
 export async function POST(request:Request) {
  const headers={'Cache-Control':'no-store'};
  try {
   if(process.env.PAYMENTS_MODE!=='test' || !process.env.SUPABASE_SERVICE_ROLE_KEY)return Response.json({error:'disabled'},{status:503,headers});
-  if(Number(request.headers.get('content-length') ?? 0)>65536) return Response.json({error:'payload too large'},{status:413,headers});
-  const raw=await request.text();
-  if(raw.length>65536)return Response.json({error:'payload too large'},{status:413,headers});
+  const raw=await readBoundedText(request,65536);
   if(!verifyPaymentWebhook(raw,request.headers,process.env.TOSS_WEBHOOK_SECURITY_KEY))return Response.json({error:'invalid signature'},{status:401,headers});
   const event=JSON.parse(raw);
   if(event?.eventType!=='PAYMENT_STATUS_CHANGED' || typeof event.data?.orderId!=='string' || !/^[0-9a-f-]{36}$/.test(event.data.orderId) || typeof event.data?.paymentKey!=='string' || event.data.paymentKey.length>200)return Response.json({ignored:true},{headers});
@@ -40,5 +39,8 @@ export async function POST(request:Request) {
   const finished=await db.rpc('payment_webhook_receipt',{p_hash:hash,p_session:session.id,p_finish:true});
   if(finished.error)throw Error('receipt finish failed');
   return Response.json({ok:true},{headers});
- }catch{return Response.json({error:'webhook reconciliation pending'},{status:503,headers});}
+ }catch(error){
+  if(error instanceof RequestBodyTooLargeError)return Response.json({error:'payload too large'},{status:413,headers});
+  return Response.json({error:'webhook reconciliation pending'},{status:503,headers});
+ }
 }

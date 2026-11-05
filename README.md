@@ -1,5 +1,5 @@
 ---
-description: "Oshi Market local development, automated tests, Mew commands, and Cloudflare Workers deployment using repository secrets in public or private GitHub repositories."
+description: "Oshi Market local development, automated tests, dependency security checks, Mew commands, and Cloudflare Workers deployment using repository secrets."
 ---
 
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
@@ -54,6 +54,7 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 ## Tests
 
 ```bash
+npm audit --audit-level=high
 npx tsc --noEmit
 npm run lint
 npm test
@@ -68,6 +69,11 @@ new admin migration against a minimal Supabase auth/order fixture. They do not c
 to the production database. UI tests start Next.js and a local Supabase fixture on
 ports 45432 and 45433; both ports must be free. Browser tests cover mobile and desktop.
 For an existing Chromium installation, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to its path.
+
+High and critical dependency advisories block the workflow's check job and deployment.
+See [security maintenance](docs/SECURITY.md) for scoped dependency overrides, remaining
+development-tool advisories, and server request body limits. A passing audit is not a
+complete application security review.
 
 ## Deploy on Cloudflare Workers
 

@@ -37,6 +37,7 @@ let admin=true,user=true,approved=0,approvalError=false;
 const client={auth:{getUser:async()=>({data:{user:user?{id:uid}:null},error:null})},rpc:async()=>({data:admin,error:null})};
 globalThis.__withdrawalRouteFixture={createClient:()=>client,approveWithdrawal:async()=>{approved++;if(approvalError)throw Error('PRIVATE DATABASE DETAIL');return {state:'completed'};}};
 let route=readFileSync(new URL('../src/app/api/admin/withdrawals/route.ts',import.meta.url),'utf8').replace(/^import .*;\n/gm,'');
+route=readFileSync(new URL('../src/lib/request-body.ts',import.meta.url),'utf8')+'\n'+route;
 route='const {createClient,approveWithdrawal}=globalThis.__withdrawalRouteFixture;\n'+route;
 const {POST}=await compile(route);
 const request=(options={})=>new Request('https://oshi.market/api/admin/withdrawals',{method:'POST',headers:{origin:'https://oshi.market',authorization:'Bearer fixture','content-type':'application/json',...options.headers},body:options.body??JSON.stringify({id})});
@@ -51,6 +52,11 @@ test('approval API validates request, returns safe errors and reports only verif
  assert.equal((await POST(request({body:JSON.stringify({id:'bad'})}))).status,409);assert.equal(approved,0);
  approvalError=true;const failure=await POST(request());assert.equal(failure.status,409);assert.ok(!(await failure.text()).includes('PRIVATE'));
  approvalError=false;const response=await POST(request());assert.equal(response.status,200);assert.deepEqual(await response.json(),{state:'completed'});
+});
+test('oversized withdrawal input is rejected before account deletion',async()=>{
+ const before=approved;
+ assert.equal((await POST(request({body:JSON.stringify({id,note:'가'.repeat(400)}),headers:{'content-length':'1'}}))).status,409);
+ assert.equal(approved,before);
 });
 
 const serverSource=readFileSync(new URL('../src/lib/withdrawals/server.ts',import.meta.url),'utf8').replace(/^import .*;\n/gm,'');

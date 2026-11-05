@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import { approveWithdrawal } from '@/lib/withdrawals/server';
+import { readBoundedText } from '@/lib/request-body';
 
 export async function POST(request: Request) {
   const headers = { 'Cache-Control': 'no-store' };
@@ -16,9 +17,7 @@ export async function POST(request: Request) {
     const admin = await userDb.rpc('is_admin');
     if (admin.error || admin.data !== true) return Response.json({ error: '운영자 권한 필요' }, { status: 403, headers });
     if (!process.env.SUPABASE_SERVICE_ROLE_KEY) return Response.json({ error: '탈퇴 처리 설정 확인 필요' }, { status: 503, headers });
-    if (Number(request.headers.get('content-length') ?? 0) > 1024) throw Error('large request');
-    const raw = await request.text();
-    if (raw.length > 1024) throw Error('large request');
+    const raw = await readBoundedText(request, 1024);
     const body = JSON.parse(raw);
     if (typeof body.id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(body.id)) throw Error('invalid id');
     const service = createClient(url, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });

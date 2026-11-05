@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { getTossTestClient } from '@/lib/payments/server';
 import { operatePayment, type PaymentSession } from '@/lib/payments/flow';
+import { readBoundedText } from '@/lib/request-body';
 
 export async function POST(request: Request) {
   const headers = {'Cache-Control': 'no-store'};
@@ -18,9 +19,7 @@ export async function POST(request: Request) {
     if (authError || !user) return Response.json({error:'로그인 필요'}, {status:401, headers});
     const access = await userDb.rpc('check_withdrawal_access');
     if (access.error) return Response.json({error:'계정 상태 확인 필요'}, {status:403, headers});
-    if (Number(request.headers.get('content-length') ?? 0)>65536) throw new Error('large request');
-    const raw = await request.text();
-    if (raw.length>65536) throw new Error('large request');
+    const raw = await readBoundedText(request, 65536);
     const body = JSON.parse(raw);
     const service = createClient(url, process.env.SUPABASE_SERVICE_ROLE_KEY, {auth:{persistSession:false,autoRefreshToken:false}});
     let id = body.id;
