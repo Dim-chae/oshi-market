@@ -29,7 +29,7 @@ async function actionHierarchy(page: Page) {
 test('product header omits empty metadata and divider and separates the signed-out wish icon from the selling action', async ({ page }, info) => {
   await page.goto('/products/test-p2');
   await expect(page.getByRole('heading', {name:'테스트 인형 2',exact:true})).toBeVisible();
-  await expect(page.locator('dl')).toHaveCount(0);
+  await expect(page.getByRole('heading', {name:'테스트 인형 2',exact:true}).locator('../..').locator('dl')).toHaveCount(0);
   const price = page.getByRole('heading', {name:'테스트 인형 2',exact:true}).locator('../..').getByText(/^(판매 최저가|판매 중인 매물 없음|판매 매물 없음)$/);
   await expect(price.locator('..')).toHaveCSS('border-top-width','0px');
   const gap = await price.evaluate(element=>element.getBoundingClientRect().top-element.parentElement!.parentElement!.querySelector('h1')!.getBoundingClientRect().bottom);
