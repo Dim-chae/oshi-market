@@ -6,6 +6,8 @@ date: 2026-11-02
 
 # 홈 추천과 계정 설정
 
+알림 선택 항목과 화면 구성은 [ADR-021](ADR-021-notification-options.md)로 확장됐다.
+
 탈퇴 처리 미구현 범위는 [ADR-015](ADR-015-withdrawal-approval.md)로 대체됐다. 아래 내용은 최초 결정이며 추천·알림 범위는 유지한다.
 
 ## 배경

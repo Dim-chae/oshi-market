@@ -26,21 +26,22 @@ test('MY opens notification settings and profile has a small withdrawal link',as
  await page.goto('/me?v=profile');const link=page.getByRole('link',{name:'회원 탈퇴',exact:true});await expect(link).toHaveCSS('font-size','12px');await expect(link).toHaveAttribute('href','/me/withdraw');
 });
 test('notification settings persist actual preferences and retain changes after save failure',async({page},info)=>{
- await login(page);let value={wish_alerts:true,unread_badge:true},fail=true;
+ await login(page);let value={wish_alerts:true,review_alerts:true,product_request_alerts:true,genre_request_alerts:true,unread_badge:true},fail=true;
  await page.route('**/rest/v1/notification_preferences*',async r=>{
   if(r.request().method()==='GET')return r.fulfill({json:value});
   const body=r.request().postDataJSON();expect(body.user_id).toBe('00000000-0000-0000-0000-000000000001');
   if(fail)return r.fulfill({status:400,json:{message:'failed'}});
-  value={wish_alerts:body.wish_alerts,unread_badge:body.unread_badge};return r.fulfill({json:null});
+  value=body;return r.fulfill({json:null});
  });
- await page.goto('/me/notifications');await page.getByLabel('위시 매물 알림').uncheck();await page.getByLabel('미확인 알림 배지').uncheck();await page.getByRole('button',{name:'저장',exact:true}).click();
- const section=page.getByRole('region',{name:'알림 설정',exact:true});await expect(section.getByRole('alert')).toContainText('저장 실패');await expect(page.getByLabel('위시 매물 알림')).not.toBeChecked();
- fail=false;await page.getByRole('button',{name:'저장',exact:true}).click();await expect(section.getByRole('status')).toHaveText('저장 완료');await page.reload();await expect(page.getByLabel('미확인 알림 배지')).not.toBeChecked();
+ await page.goto('/me/notifications');await expect(page.getByRole('switch')).toHaveCount(5);await expect(page.getByText('필수 수신',{exact:true})).toHaveCount(0);await page.getByRole('switch',{name:'위시 매물 등록',exact:true}).click();await page.getByRole('switch',{name:'미확인 알림 배지',exact:true}).click();await page.getByRole('switch',{name:'받은 후기',exact:true}).click();await page.getByRole('switch',{name:'상품 등록 요청 결과',exact:true}).click();await page.getByRole('switch',{name:'장르 등록 요청 결과',exact:true}).click();await page.getByRole('button',{name:'저장',exact:true}).click();
+ const section=page.getByRole('region',{name:'알림 설정',exact:true});await expect(section.getByRole('alert')).toContainText('저장 실패');await expect(page.getByRole('switch',{name:'위시 매물 등록',exact:true})).not.toBeChecked();
+ fail=false;await page.getByRole('button',{name:'저장',exact:true}).click();await expect(section.getByRole('status')).toHaveText('저장 완료');await page.reload();await expect(page.getByRole('switch',{name:'미확인 알림 배지',exact:true})).not.toBeChecked();
+ for(const label of ['받은 후기','상품 등록 요청 결과','장르 등록 요청 결과'])await expect(page.getByRole('switch',{name:label,exact:true})).not.toBeChecked();
  await page.screenshot({path:info.outputPath('notification-settings.png'),fullPage:true});
 });
 test('notification load failure exposes retry without allowing fabricated defaults to save',async({page})=>{
  await login(page);let fail=true;await page.route('**/rest/v1/notification_preferences*',r=>r.fulfill(fail?{status:400,json:{message:'failed'}}:{json:{wish_alerts:false,unread_badge:true}}));
- await page.goto('/me/notifications');await expect(page.getByRole('region',{name:'알림 설정',exact:true}).getByRole('alert')).toContainText('설정 조회 실패');await expect(page.getByRole('button',{name:'저장',exact:true})).toHaveCount(0);fail=false;await page.getByRole('button',{name:'다시 조회',exact:true}).click();await expect(page.getByLabel('위시 매물 알림')).not.toBeChecked();
+ await page.goto('/me/notifications');await expect(page.getByRole('region',{name:'알림 설정',exact:true}).getByRole('alert')).toContainText('설정 조회 실패');await expect(page.getByRole('button',{name:'저장',exact:true})).toHaveCount(0);fail=false;await page.getByRole('button',{name:'다시 조회',exact:true}).click();await expect(page.getByRole('switch',{name:'위시 매물 등록',exact:true})).not.toBeChecked();
 });
 test('disabled unread badge keeps the notification link and hides unread count',async({page})=>{
  await login(page);await page.route('**/rest/v1/notification_preferences*',r=>r.fulfill({json:{unread_badge:false,wish_alerts:true}}));

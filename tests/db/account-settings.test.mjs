@@ -17,6 +17,7 @@ before(async()=>{
  sql(readFileSync(new URL('./bootstrap.sql',import.meta.url),'utf8'));
  sql("alter table sellers add column nickname text default '테스트 회원'");
  sql(readFileSync(new URL('../../supabase/040_account_settings.sql',import.meta.url),'utf8'));
+ sql(readFileSync(new URL('../../supabase/056_notification_options.sql',import.meta.url),'utf8'));
 });
 after(()=>{try{execFileSync('docker',['rm','-f',container],{stdio:'pipe'});}catch{}});
 const member='00000000-0000-0000-0000-000000000004';
@@ -65,4 +66,15 @@ test('invalid rationale and eligibility changes are rechecked during submission'
   reset role; update orders set buyer_id='${member}';
   ${identity(member)} select test_rejected('select request_withdrawal()');
   select test_assert((select count(*)=0 from withdrawal_requests),'no invalid request');`);
+});
+
+test('each optional category is independent and transactional notices remain',()=>{
+ for(const [column,titles] of [
+  ['review_alerts',['새 후기']],
+  ['product_request_alerts',['상품 등록 완료','상품 등록 요청 반려']],
+  ['genre_request_alerts',['장르 등록 완료','장르 등록 요청 거절']],
+ ]) tx(`insert into notification_preferences(user_id,${column}) values('${member}',false);
+  insert into notifications(user_id,title) values ${['위시 매물 등록','새 후기','상품 등록 완료','상품 등록 요청 반려','장르 등록 완료','장르 등록 요청 거절','새 주문','발송 시작','클레임 접수','판매글 삭제'].map(title=>`('${member}','${title}')`).join(',')};
+  select test_assert((select count(*)=${10-titles.length} from notifications),'only chosen category suppressed');
+  select test_assert(not exists(select 1 from notifications where title in (${titles.map(t=>`'${t}'`).join(',')})),'category suppressed');`);
 });
