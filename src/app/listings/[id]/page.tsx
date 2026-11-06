@@ -30,7 +30,9 @@ export default async function ListingPage({
         backHref={product ? `/products/${product.id}` : !listing.isSet && listing.title ? groupHref(listing) : "/search"}
       />
       <div className="flex grow flex-col md:mt-6 md:grid md:grid-cols-2 md:items-start md:gap-10">
-        <ListingPhotos key={listing.id} photos={listing.photos} type={product?.type} />
+        <div className="md:w-4/5 md:overflow-hidden md:rounded-[12px]">
+          <ListingPhotos key={listing.id} photos={listing.photos} type={product?.type} />
+        </div>
 
         {/* 넓은 화면에선 사진 오른쪽 한 칸에 정보·메모·판매자·버튼 */}
         <div className="flex grow flex-col">

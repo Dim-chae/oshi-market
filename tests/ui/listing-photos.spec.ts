@@ -7,6 +7,19 @@ test('listing photos expose totals, navigate with arrows, scroll and keyboard, a
   const next = gallery.getByRole('button', { name: '다음 사진' });
   const counter = gallery.getByRole('status');
   const track = gallery.getByLabel('사진 넘기기');
+  const frame = gallery.locator('..');
+  const frameStyle = await frame.evaluate(element => ({
+    width: element.getBoundingClientRect().width,
+    columnWidth: element.parentElement!.getBoundingClientRect().width / 2 - 20,
+    radius: getComputedStyle(element).borderTopLeftRadius,
+  }));
+  if (info.project.name === 'desktop') {
+    expect(frameStyle.width / frameStyle.columnWidth).toBeCloseTo(0.8, 2);
+    expect(frameStyle.radius).toBe('12px');
+  } else {
+    expect(frameStyle.width).toBe(390);
+    expect(frameStyle.radius).toBe('0px');
+  }
   await expect(counter).toHaveText('1 / 3');
   await expect(previous).toBeDisabled();
   await expect(next).toBeEnabled();
