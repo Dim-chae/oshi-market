@@ -40,6 +40,13 @@ test('listing delivery shows compact text fees without button-like boxes',async(
   const regular=await delivery.locator('dl > div').first().boundingBox();
   const half=await delivery.locator('dl > div').nth(1).boundingBox();
   expect(regular!.y).toBe(half!.y);
+  expect(Math.abs(regular!.width-half!.width)).toBeLessThanOrEqual(1);
+  for(const method of await delivery.locator('dl > div').all()){
+    const label=await method.locator('dt').boundingBox(),fee=await method.locator('dd').first().boundingBox();
+    expect(label!.y).toBe(fee!.y);expect(fee!.x-label!.x-label!.width).toBe(8);
+    await expect(method.locator('dt')).toHaveCSS('line-height','24px');
+    await expect(method.locator('dd').first()).toHaveCSS('line-height','24px');
+  }
   await expect(delivery.getByText('GS25·CU',{exact:false})).toBeVisible();
   for(const method of await delivery.locator('dl > div').all()){
     await expect(method).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
