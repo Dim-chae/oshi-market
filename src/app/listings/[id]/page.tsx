@@ -30,7 +30,7 @@ export default async function ListingPage({
         backHref={product ? `/products/${product.id}` : !listing.isSet && listing.title ? groupHref(listing) : "/search"}
       />
       <div className="flex grow flex-col md:mt-6 md:grid md:grid-cols-2 md:items-start md:gap-10">
-        <div className="md:w-4/5 md:overflow-hidden md:rounded-[12px]">
+        <div className="md:overflow-hidden md:rounded-[12px]">
           <ListingPhotos key={listing.id} photos={listing.photos} type={product?.type} />
         </div>
 

@@ -14,7 +14,7 @@ test('listing photos expose totals, navigate with arrows, scroll and keyboard, a
     radius: getComputedStyle(element).borderTopLeftRadius,
   }));
   if (info.project.name === 'desktop') {
-    expect(frameStyle.width / frameStyle.columnWidth).toBeCloseTo(0.8, 2);
+    expect(frameStyle.width / frameStyle.columnWidth).toBeCloseTo(1, 2);
     expect(frameStyle.radius).toBe('12px');
   } else {
     expect(frameStyle.width).toBe(390);
