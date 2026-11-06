@@ -1,5 +1,5 @@
 ---
-description: "Oshi Market local development, automated tests, dependency security checks, Mew commands, and Cloudflare Workers deployment using repository secrets."
+description: "Oshi Market local development, automated tests, launch readiness, availability checks, and Cloudflare Workers deployment using repository secrets."
 ---
 
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
@@ -20,9 +20,9 @@ bun dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+You can start editing the page by modifying `src/app/page.tsx`. The page auto-updates as you edit the file.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+This project uses `next/font` to load Noto Sans KR.
 
 ## Mew command buttons
 
@@ -125,3 +125,20 @@ Secrets for the server-only approval endpoint. The deployment sync passes the va
 through stdin to the existing Worker independently of payment activation. It does not
 automatically approve pending requests. See [withdrawal operations](docs/WITHDRAWAL.md)
 for deletion, private retention, retries, access guards and remaining retention decisions.
+
+## Launch readiness and availability
+
+See the [current launch assessment](docs/LAUNCH.md) for open release blockers and the
+[operator setup steps](docs/LAUNCH-SETUP.md) for contracts, login SMTP, policy inputs,
+backup restoration, real-account testing, and monitoring activation.
+
+Run `npm run check:site` for read-only HTTP checks of the production home, search,
+login, and support pages. To check a local development server, set
+`SITE_CHECK_ORIGIN=http://127.0.0.1:45435`. The command checks HTTP 200, HTML, and
+HSTS on HTTPS. It does not test page content, authentication, database permissions,
+payments, or settlement.
+
+The [Site availability workflow](.github/workflows/site-check.yml) supports manual
+runs. Scheduled checks require the repository variable `SITE_MONITOR_ENABLED=true`.
+Confirm Actions usage limits and failure-notification delivery before enabling it.
+This workflow does not install packages, build, deploy, or read secrets.

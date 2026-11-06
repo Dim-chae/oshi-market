@@ -24,27 +24,53 @@ function ago(iso: string) {
   return `${Math.floor(min / 60 / 24)}일 전`;
 }
 
-// 열면 전부 읽음 처리. 안 읽었던 건 이번 화면에서만 점으로 표시
+// 조회한 알림만 읽음 처리. 이번 화면에서는 미확인 표시를 유지한다.
 export function NotificationList() {
   const user = useAuth();
   const [list, setList] = useState<Notification[] | null>(null);
+  const [loadError, setLoadError] = useState(false);
+  const [readError, setReadError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [page, setPage] = useState(0);
 
   useEffect(() => {
     if (!user) return;
+    let active = true;
     (async () => {
-      const { data } = await supabase
-        .from("notifications")
-        .select("id, order_id, listing_id, title, body, read_at, created_at")
-        .order("created_at", { ascending: false })
-        .limit(50)
-        .returns<Notification[]>();
-      setList(data ?? []);
-      await supabase
-        .from("notifications")
-        .update({ read_at: new Date().toISOString() })
-        .is("read_at", null);
+      setLoadError(false);
+      setReadError(false);
+      setList(null);
+      let notifications: Notification[];
+      try {
+        const { data, error } = await supabase
+          .from("notifications")
+          .select("id, order_id, listing_id, title, body, read_at, created_at")
+          .order("created_at", { ascending: false })
+          .range(page * 50, page * 50 + 49)
+          .returns<Notification[]>();
+        if (error || !data) throw Error("notifications lookup failed");
+        notifications = data;
+      } catch {
+        if (active) setLoadError(true);
+        return;
+      }
+      if (!active) return;
+      setList(notifications);
+      const unreadIds = notifications.filter(item => !item.read_at).map(item => item.id);
+      if (!unreadIds.length) return;
+      try {
+        const { error } = await supabase
+          .from("notifications")
+          .update({ read_at: new Date().toISOString() })
+          .in("id", unreadIds)
+          .is("read_at", null);
+        if (active) setReadError(!!error);
+      } catch {
+        if (active) setReadError(true);
+      }
     })();
-  }, [user]);
+    return () => { active = false; };
+  }, [user, attempt, page]);
 
   if (user === undefined) return null;
   if (user === null) {
@@ -60,12 +86,20 @@ export function NotificationList() {
       </Card>
     );
   }
-  if (list === null) return null;
+  if (loadError) return <Card className="text-center">
+    <p role="alert" className="text-sm text-point">알림 조회 실패</p>
+    <button type="button" className="mt-3 min-h-11 px-4 text-sm underline" onClick={() => setAttempt(value => value + 1)}>다시 조회</button>
+  </Card>;
+  if (list === null) return <Card><p role="status" className="py-8 text-center text-sm text-sub">알림 조회 중</p></Card>;
 
   return (
     <Card>
+      {readError && <div className="mb-3">
+        <p role="alert" className="text-sm text-point">읽음 처리 실패</p>
+        <button type="button" className="min-h-11 text-sm underline" onClick={() => setAttempt(value => value + 1)}>다시 조회</button>
+      </div>}
       {list.length === 0 ? (
-        <p className="py-8 text-center text-sm text-sub">알림 없음</p>
+        <p className="py-8 text-center text-sm text-sub">{page ? "이전 알림 없음" : "알림 없음"}</p>
       ) : (
         list.map((n) => (
           <Link
@@ -94,6 +128,10 @@ export function NotificationList() {
           </Link>
         ))
       )}
+      {(page > 0 || list.length === 50) && <nav aria-label="알림 페이지" className="mt-4 flex justify-between gap-4">
+        <button type="button" disabled={page === 0} onClick={() => setPage(value => value - 1)} className="min-h-11 px-2 text-sm underline disabled:opacity-40">최근 알림</button>
+        <button type="button" disabled={list.length < 50} onClick={() => setPage(value => value + 1)} className="min-h-11 px-2 text-sm underline disabled:opacity-40">이전 알림</button>
+      </nav>}
     </Card>
   );
 }

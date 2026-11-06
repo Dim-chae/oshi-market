@@ -12,7 +12,7 @@ import {
 } from "@/components/NamePicker";
 import { useAuth } from "@/components/useAuth";
 import type { TitleOption } from "@/lib/data";
-import { uploadListingPhotos } from "@/lib/photos";
+import { photoFileError, uploadListingPhotos } from "@/lib/photos";
 import { supabase } from "@/lib/supabase";
 import {
   GOODS_TYPE_LABEL,
@@ -265,11 +265,15 @@ export function SellForm({
 
   function addPhotos(files: FileList | null) {
     if (!files) return;
-    const added = [...files].map((file) => ({
+    const selected = [...files].slice(0, Math.max(0, MAX_PHOTOS - photos.length));
+    const invalid = selected.map(photoFileError).find(Boolean);
+    if (invalid) { setError(invalid); return; }
+    setError("");
+    const added = selected.map((file) => ({
       file,
       preview: URL.createObjectURL(file),
     }));
-    setPhotos((prev) => [...prev, ...added].slice(0, MAX_PHOTOS));
+    setPhotos((prev) => [...prev, ...added]);
   }
 
   async function submit(e: React.FormEvent) {

@@ -13,7 +13,8 @@
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "predeploy": "node scripts/payment-deploy.mjs check && node scripts/withdrawal-deploy.mjs check",
-    "postdeploy": "node scripts/payment-deploy.mjs sync && node scripts/withdrawal-deploy.mjs sync"
+    "postdeploy": "node scripts/payment-deploy.mjs sync && node scripts/withdrawal-deploy.mjs sync",
+    "check:site": "node scripts/site-check.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.58.0",

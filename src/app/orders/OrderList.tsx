@@ -21,33 +21,42 @@ export function OrderList() {
   const [view, setView] = useState<"active" | "completed" | "closed">("active");
   const groupOf = (order: Order) => order.pg_refund_pending ? "active" : order.status === "completed" ? "completed" : ["expired", "cancelled", "declined", "returned"].includes(order.status) ? "closed" : "active";
   const [orders, setOrders] = useState<Order[] | null>(null);
+  const [loadError, setLoadError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (!user) return;
+    let active = true;
     (async () => {
-      setOrders(null);
-      let q = supabase
-        .from("orders")
-        .select("*, order_items(*), sellers(nickname, user_id, seller_verifications(seller_id))")
-        .order("created_at", { ascending: false });
-      if (tab === "buy") q = q.eq("buyer_id", user.id);
-      else {
-        const { data: s } = await supabase
-          .from("sellers")
-          .select("id")
-          .eq("user_id", user.id)
-          .single();
-        q = q.eq("seller_id", s?.id ?? "");
-      }
-      const { data } = await q.returns<Order[]>();
-      const rows = data ?? [];
-      if (tab === "sell") {
-        const todo = (o: Order) => (needsSellerOrder(o) ? 0 : 1);
-        rows.sort((a, b) => todo(a) - todo(b));
-      }
-      setOrders(rows);
+      try {
+        setOrders(null);
+        setLoadError(false);
+        let q = supabase
+          .from("orders")
+          .select("*, order_items(*), sellers(nickname, user_id, seller_verifications(seller_id))")
+          .order("created_at", { ascending: false });
+        if (tab === "buy") q = q.eq("buyer_id", user.id);
+        else {
+          const { data: s, error: sellerError } = await supabase
+            .from("sellers")
+            .select("id")
+            .eq("user_id", user.id)
+            .single();
+          if (sellerError || !s) throw Error("seller lookup failed");
+          q = q.eq("seller_id", s.id);
+        }
+        const { data, error } = await q.returns<Order[]>();
+        if (error || !data) throw Error("orders lookup failed");
+        const rows = data;
+        if (tab === "sell") {
+          const todo = (o: Order) => (needsSellerOrder(o) ? 0 : 1);
+          rows.sort((a, b) => todo(a) - todo(b));
+        }
+        if (active) setOrders(rows);
+      } catch { if (active) setLoadError(true); }
     })();
-  }, [user, tab]);
+    return () => { active = false; };
+  }, [user, tab, attempt]);
 
   if (user === undefined) return null;
   if (user === null) {
@@ -77,7 +86,10 @@ export function OrderList() {
         {([{key:"active",label:"진행 중"},{key:"completed",label:"완료"},{key:"closed",label:"취소·만료"}] as const).map(item => <button key={item.key} type="button" aria-pressed={view === item.key} onClick={()=>setView(item.key)} className={`min-h-11 flex-1 rounded text-sm ${view === item.key ? "bg-ink font-bold text-white" : "text-ink/70"}`}>{item.label}{orders && <span className="ml-1 tabular-nums">{orders.filter(order=>groupOf(order)===item.key).length}</span>}</button>)}
       </div>
       <Card>
-        {orders === null ? (
+        {loadError ? <div className="py-8 text-center">
+          <p role="alert" className="text-sm text-point">주문 내역 조회 실패</p>
+          <button type="button" className="mt-3 min-h-11 px-4 text-sm underline" onClick={() => setAttempt(value => value + 1)}>다시 조회</button>
+        </div> : orders === null ? (
           <p className="py-6 text-center text-sm text-sub">불러오는 중</p>
         ) : orders.filter(order=>groupOf(order)===view).length === 0 ? (
           <p className="py-6 text-center text-sm text-sub">{view === "active" ? "진행 중인 주문 없음" : view === "completed" ? "완료된 주문 없음" : "취소·만료 내역 없음"}</p>

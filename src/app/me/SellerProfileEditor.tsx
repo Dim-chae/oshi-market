@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
-import { uploadListingPhotos } from "@/lib/photos";
+import { photoFileError, uploadListingPhotos } from "@/lib/photos";
 
 type Profile = { id: string; nickname: string; avatar_url: string | null; bio: string; profile_genres: string[] };
 const fields = "id,nickname,avatar_url,bio,profile_genres";
@@ -53,7 +53,8 @@ export function SellerProfileEditor({ userId, onSaved }: { userId: string; onSav
 
   async function photo(file: File) {
     if (busy) return;
-    if (!file.type.startsWith("image/") || file.size > 10 * 1024 * 1024) { setError("사진은 10MB 이하 이미지 파일 선택"); return; }
+    const invalid = photoFileError(file);
+    if (invalid) { setError(invalid); return; }
     setBusy("photo"); setError("");
     try {
       const [url] = await uploadListingPhotos(userId, [file]);
