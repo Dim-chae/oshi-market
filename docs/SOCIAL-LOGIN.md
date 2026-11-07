@@ -1,10 +1,18 @@
 ---
-description: "구글·카카오 로그인 활성화, 공개 인증 설정에 따른 수단 표시·실패 복구, 이메일 없는 카카오 범위와 실제 계정 검증."
+description: "이메일·비밀번호와 구글·카카오 로그인 활성화, 가입·재설정 메일의 개발/운영 복귀 URL, 공개 수단 표시와 실제 계정 검증."
 ---
 
-# 구글·카카오 로그인 활성화
+# 이메일·소셜 로그인 활성화
 
 대상: 오시마켓 운영자. 로그인 버튼 구현과 외부 서비스 활성화는 별개다. 아래 설정과 실제 계정 검증을 마쳐야 운영 로그인을 사용할 수 있다.
+
+## 이메일·비밀번호
+
+이메일 로그인은 `signInWithPassword`를 사용한다. 정상 로그인마다 메일을 보내지 않고 현재 브라우저의 사이트에서 원래 목적지로 이동한다. 신규 가입은 이메일·8자 이상 비밀번호·비밀번호 확인을 입력하며, Supabase의 Confirm email이 켜져 있으면 최초 확인 메일 인증이 필요하다. 앱에서 이메일 확인을 임의로 해제하거나 계정을 자동 연결하지 않는다.
+
+기존 매직링크 계정은 **비밀번호 설정·찾기**에서 한 번 재설정 메일을 받아 같은 계정에 비밀번호를 설정한다. 재설정 메일은 현재 사이트의 `/login/password?next=...`를 요청하며, 이 화면은 세션을 확인한 뒤 `updateUser({ password })`로 저장한다. 만료·인증 실패 시 로그인으로 돌아가 재요청한다. 비밀번호는 앱 DB·로그·별도 브라우저 저장소에 보관하지 않는다. 인증 확인·가입 트리거·기존 RLS는 Supabase가 담당한다.
+
+비밀번호 로그인 자체는 외부 리다이렉트를 거치지 않는다. 가입 확인·재설정 메일과 소셜 로그인에는 아래 URL 설정이 여전히 필요하다. 실제 메일 전달·확인 링크·기존 계정 비밀번호 설정 성공은 별도 검증 대상이다. [비밀번호 로그인 결정](ADR-022-password-login.md) 참고.
 
 ## 활성화된 로그인 수단 표시
 
@@ -19,6 +27,11 @@ description: "구글·카카오 로그인 활성화, 공개 인증 설정에 따
    - `https://oshi.market/login**`
    - `https://oshi-market.oshi-market.workers.dev/login**`
    - 로컬 개발용 `http://localhost:3000/login**`
+   - 로컬 개발용 `http://localhost:3001/login**`
+   - 루프백 개발용 `http://127.0.0.1:3000/login**`
+   - 루프백 개발용 `http://127.0.0.1:3001/login**`
+
+   위 패턴은 `/login/password`와 `?next=`도 포함한다. 다른 포트·호스트로 개발하면 실제 접속 origin을 별도로 등록한다. 미등록 URL은 Site URL로 대체될 수 있으므로 `redirectTo`를 코드에 넣는 것만으로 설정 완료로 보지 않는다. 메일 템플릿에 운영 주소나 `{{ .SiteURL }}`을 고정한 링크가 있다면 `{{ .ConfirmationURL }}` 또는 요청한 `{{ .RedirectTo }}`를 반영하도록 확인한다. [Supabase 복귀 URL](https://supabase.com/docs/guides/auth/redirect-urls)·[메일 템플릿](https://supabase.com/docs/guides/auth/auth-email-templates) 참고.
 3. 개발자 콘솔에서 사용할 OAuth 콜백은 아래 주소다. 오시마켓 `/login`은 Supabase 인증 완료 후 돌아올 주소다.
 
 ```text
@@ -48,7 +61,7 @@ https://bagxwxvpzxepsdsrdvoi.supabase.co/auth/v1/callback
 
 `KOE205`는 카카오 앱에서 허용하지 않은 동의항목을 요청할 때 발생한다. 이메일 없는 가입 허용 설정은 이메일 요청 범위를 자동 제거하지 않는다. 실제 운영 Supabase에서도 이 설정이 켜진 상태로 기본 요청에 `account_email`이 포함되는 것을 확인했다(2026-11-02).
 
-현재 카카오 요청은 `options.queryParams.scope`를 `profile_nickname profile_image`로 지정한다. 일반 `options.scopes`는 기본 범위에 추가되므로 이메일 제외 용도로 사용하지 않는다. Google과 이메일 매직링크 요청은 변경하지 않는다.
+현재 카카오 요청은 `options.queryParams.scope`를 `profile_nickname profile_image`로 지정한다. 일반 `options.scopes`는 기본 범위에 추가되므로 이메일 제외 용도로 사용하지 않는다. Google의 요청 범위는 유지한다. 이메일 인증은 위 비밀번호 절차를 따른다.
 
 카카오 동의항목을 저장한 뒤 기존 오류 화면 새로고침 대신 오시마켓 로그인 버튼에서 다시 시작한다. 실제 Supabase가 돌려주는 카카오 인가 URL의 `scope`에 두 항목만 있고 `account_email`이 없는지 확인한다. OAuth 공급자 업데이트 시에도 이 조건을 재확인한다. 인가 URL의 상태 값·토큰·비밀 키는 기록하지 않는다.
 
@@ -62,7 +75,9 @@ https://bagxwxvpzxepsdsrdvoi.supabase.co/auth/v1/callback
 
 ## 실제 계정 검증
 
-- 모바일·데스크톱에서 각 공급자로 신규 가입하고 MY에 프로필이 생성되는지 확인한다.
+- 모바일·데스크톱에서 이메일 회원가입·최초 이메일 확인·비밀번호 로그인·틀린 비밀번호 재시도·비밀번호 재설정과 각 소셜 공급자의 가입을 확인한다.
+- 기존 이메일 계정의 비밀번호 설정 후 기존 프로필·매물·주문이 유지되는지 확인한다. 로컬 3000·3001과 운영에서 가입·재설정 링크가 요청한 origin으로 돌아오는지 확인한다.
+- MY에 프로필이 생성되는지 확인한다.
 - 로그아웃 후 같은 계정으로 재로그인해 기존 프로필·매물·주문이 유지되는지 확인한다.
 - `/login?next=%2Fcheckout`에서 시작해 로그인 후 주문 화면으로 돌아오는지 확인한다.
 - 공급자 동의 취소 시 로그인 실패 표시와 재시도를 확인한다.

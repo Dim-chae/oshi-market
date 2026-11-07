@@ -7,15 +7,14 @@ import { useAuth } from "@/components/useAuth";
 import { supabase } from "@/lib/supabase";
 import { getLoginNext } from "@/lib/login";
 import { loadLoginMethods, type LoginMethods } from "@/lib/login-methods";
+import { EmailPasswordForm } from "./EmailPasswordForm";
 
-// 이메일 링크·소셜 인증 후 같은 브라우저 세션으로 로그인. 처음이면 자동 가입
+// 비밀번호·소셜 인증 후 같은 브라우저 세션으로 로그인
 export function LoginForm() {
   const router = useRouter();
   const user = useAuth();
   const searchParams = useSearchParams();
   const next = getLoginNext(searchParams.get("next"));
-  const [email, setEmail] = useState("");
-  const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState<"email" | "google" | "kakao" | null>(null);
   const [error, setError] = useState("");
   const [methods, setMethods] = useState<LoginMethods | null>(null);
@@ -49,7 +48,7 @@ export function LoginForm() {
     return () => { active = false; };
   }, [searchParams, next]);
 
-  // 링크로 돌아와서 세션이 잡히면 원래 가려던 곳으로
+  // 세션이 잡히면 현재 사이트의 원래 목적지로
   useEffect(() => {
     if (user) router.replace(next);
   }, [user, next, router]);
@@ -73,43 +72,6 @@ export function LoginForm() {
     }
   }
 
-  async function sendLink(e: React.FormEvent) {
-    e.preventDefault();
-    if (busy || !methods?.email) return;
-    setBusy("email");
-    setError("");
-    try {
-      const { error } = await supabase.auth.signInWithOtp({
-        email: email.trim(),
-        options: {
-          emailRedirectTo: `${location.origin}/login?next=${encodeURIComponent(next)}`,
-        },
-      });
-      if (error) throw error;
-      setSent(true);
-    } catch {
-      setError("메일 전송 실패 · 다시 시도");
-    } finally {
-      setBusy(null);
-    }
-  }
-
-  if (sent) {
-    return (
-      <Card className="text-center">
-        <h2 className="mb-2 font-bold text-[15px]">로그인 메일 발송</h2>
-        <p className="text-sm text-sub">{email}</p>
-        <button
-          type="button"
-          onClick={() => setSent(false)}
-          className="mt-4 text-xs text-sub"
-        >
-          이메일 다시 입력
-        </button>
-      </Card>
-    );
-  }
-
   return (
     <Card className="md:mx-auto md:max-w-sm">
       {settingsError ? <div role="alert" aria-label="로그인 설정 오류">
@@ -130,24 +92,7 @@ export function LoginForm() {
           </button>
         ))}
       </div>}
-      {methods?.email && <form onSubmit={sendLink}>
-        <h2 className="mb-3 font-bold text-[15px]">이메일로 시작하기</h2>
-        <input
-          type="email"
-          aria-label="이메일"
-          required
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="이메일"
-          className="h-11 w-full rounded border border-line px-3 text-sm"
-        />
-        <button
-          disabled={busy !== null || user === undefined || !email}
-          className="mt-3 h-12 w-full rounded bg-accent font-bold text-white disabled:opacity-40"
-        >
-          {busy === "email" ? "메일 전송 중" : "로그인 링크 받기"}
-        </button>
-      </form>}
+      {methods?.email && <EmailPasswordForm next={next} disabled={busy !== null || user === undefined} onBusyChange={value => setBusy(value ? "email" : null)} />}
       {error && <p role="alert" aria-label="로그인 오류" className="mt-3 text-center text-xs text-point">{error}</p>}
     </Card>
   );

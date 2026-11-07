@@ -71,22 +71,28 @@ for (const provider of ["google", "kakao"] as const) {
   });
 }
 
-test("email login keeps the destination and disables other options while sending", async ({ page }) => {
+test("password login keeps the local destination without sending mail", async ({ page }) => {
   let finish!: () => void;
-  const pending = new Promise<void>((resolve) => { finish = resolve; });
-  await page.route("**/auth/v1/otp**", async (route) => {
-    expect(route.request().postDataJSON().email).toBe("buyer@example.com");
-    expect(new URL(route.request().url()).searchParams.get("redirect_to")).toBe("http://127.0.0.1:45432/login?next=%2Fcheckout");
+  const pending = new Promise<void>(resolve => { finish = resolve; });
+  let mailRequests = 0;
+  await page.route("**/auth/v1/otp**", route => { mailRequests++; return route.fulfill({json:{}}); });
+  await page.route("**/auth/v1/token**", async route => {
+    expect(new URL(route.request().url()).searchParams.get("grant_type")).toBe("password");
+    expect(route.request().postDataJSON()).toMatchObject({email:"buyer@example.com",password:"correct password"});
     await pending;
-    await route.fulfill({ json: {} });
+    const expires = Math.floor(Date.now()/1000)+3600;
+    const access_token = `${Buffer.from(JSON.stringify({alg:"HS256",typ:"JWT"})).toString("base64url")}.${Buffer.from(JSON.stringify({sub:"00000000-0000-0000-0000-000000000001",exp:expires})).toString("base64url")}.test`;
+    await route.fulfill({json:{access_token,refresh_token:"test-refresh",token_type:"bearer",expires_in:3600,user:{id:"00000000-0000-0000-0000-000000000001",aud:"authenticated",role:"authenticated",email:"buyer@example.com",app_metadata:{},user_metadata:{}}}});
   });
-  await page.goto("/login?next=%2Fcheckout");
-  await page.getByRole("textbox", { name: "이메일", exact: true }).fill("buyer@example.com");
-  await page.getByRole("button", { name: "로그인 링크 받기" }).click();
-  await expect(page.getByRole("button", { name: "카카오로 로그인", exact: true })).toBeDisabled();
-  await expect(page.getByRole("button", { name: "메일 전송 중" })).toBeDisabled();
+  await page.goto("/login?next=%2Forders%3Ftab%3Dsell");
+  await page.getByRole("textbox",{name:"이메일",exact:true}).fill("buyer@example.com");
+  await page.getByLabel("비밀번호",{exact:true}).fill("correct password");
+  await page.getByRole("button",{name:"로그인",exact:true}).click();
+  await expect(page.getByRole("button",{name:"카카오로 로그인",exact:true})).toBeDisabled();
+  await expect(page.getByRole("button",{name:"처리 중",exact:true})).toBeDisabled();
   finish();
-  await expect(page.getByRole("heading", { name: "로그인 메일 발송" })).toBeVisible();
+  await expect(page).toHaveURL("http://127.0.0.1:45432/orders?tab=sell");
+  expect(mailRequests).toBe(0);
 });
 
 for (const suffix of ["#error=access_denied&error_description=private-provider-message", "?error=access_denied&error_description=private-provider-message"]) {
@@ -105,7 +111,7 @@ test("authenticated users return to their original page", async ({ page }) => {
   await expect(page).toHaveURL("/orders?tab=sell");
 });
 
-for (const next of ["https://example.com", "//example.com", "/\\example.com", "javascript:alert(1)", "/login", "/\n/example.com"]) {
+for (const next of ["https://example.com", "//example.com", "/\\example.com", "javascript:alert(1)", "/login", "/login/password", "/\n/example.com"]) {
   test(`unsafe or looping destination returns home (${JSON.stringify(next)})`, async ({ page }) => {
     await login(page);
     await page.goto(`/login?next=${encodeURIComponent(next)}`);
@@ -113,13 +119,16 @@ for (const next of ["https://example.com", "//example.com", "/\\example.com", "j
   });
 }
 
-test("an email failure allows retry with every login option", async ({ page }) => {
+test("a password failure allows retry without disclosing upstream details", async ({ page }) => {
   await page.goto("/login");
-  await page.route("**/auth/v1/otp**", (route) => route.fulfill({ status: 400, json: { msg: "Email disabled" } }));
-  await page.getByRole("textbox", { name: "이메일", exact: true }).fill("buyer@example.com");
-  await page.getByRole("button", { name: "로그인 링크 받기" }).click();
-  await expect(page.getByRole("alert", { name: "로그인 오류" })).toHaveText("메일 전송 실패 · 다시 시도");
-  await expect(page.getByRole("button", { name: "Google로 로그인", exact: true })).toBeEnabled();
+  await page.route("**/auth/v1/token**", route => route.fulfill({status:400,json:{error_code:"invalid_credentials",msg:"private-details"}}));
+  await page.getByRole("textbox",{name:"이메일",exact:true}).fill("buyer@example.com");
+  await page.getByLabel("비밀번호",{exact:true}).fill("wrong password");
+  await page.getByRole("button",{name:"로그인",exact:true}).click();
+  await expect(page.getByRole("alert",{name:"이메일 로그인 오류"})).toHaveText("로그인 실패 · 이메일·비밀번호 확인");
+  await expect(page.getByRole("button",{name:"Google로 로그인",exact:true})).toBeEnabled();
+  await expect(page.getByRole("button",{name:"로그인",exact:true})).toBeEnabled();
+  await expect(page.locator("body")).not.toContainText("private-details");
 });
 
 for (const provider of ["google", "kakao"] as const) {

@@ -1,5 +1,5 @@
 ---
-description: "출시 운영자가 직접 할 거래 계약·SMTP·정책·백업·권한·모니터링·실계정 리허설의 순서, 화면 경로와 개발에 넘길 결과."
+description: "출시 운영자의 거래 계약·가입/비밀번호 재설정 SMTP·복귀 URL·정책·백업·권한·모니터링·실계정 리허설 절차."
 ---
 
 # 운영자가 출시 설정을 마치는 순서
@@ -21,13 +21,15 @@ description: "출시 운영자가 직접 할 거래 계약·SMTP·정책·백업
 
 ## 2. 로그인과 이메일 전달
 
+일반 이메일 로그인은 비밀번호 방식이다. 메일 전달 검증은 최초 가입 확인·기존 계정 비밀번호 설정·재설정을 대상으로 수행한다. 로컬 3000·3001의 복귀 URL 등록과 메일 템플릿 점검은 [로그인 설정](SOCIAL-LOGIN.md#공통-설정)을 따른다.
+
 문의 메일함 수신 성공과 회원 로그인 메일 발송 성공은 별개다. Supabase 기본 SMTP는 일반 공개용 발송 수단이 아니며 공식 안내상 프로젝트 팀 주소 제한·낮은 발송 한도가 있다. 공개 이메일 로그인을 제공하려면 자체 SMTP와 실제 외부 주소 전달을 확인한다. [Supabase SMTP 안내](https://supabase.com/docs/guides/auth/auth-smtp) 참고.
 
 1. Zoho Mail에 로그인해 **Settings → Mail Accounts → 해당 도메인 계정 → Server Configuration Details**에서 실제 SMTP 사용 가능 여부·호스트·포트·사용자명을 확인한다. 요금제/데이터센터에 따라 호스트가 다르므로 임의의 `smtp.zoho.com`을 복사하지 않는다. SMTP 접근이 제공되지 않는 요금제라면 허용된 발송 제공자를 먼저 선택한다. [Zoho SMTP 안내](https://www.zoho.com/mail/help/zoho-smtp.html) 참고.
 2. 다중 인증이 켜져 있으면 공식 계정 보안 화면에서 이 연동 전용 앱 비밀번호를 발급한다. 일반 로그인 비밀번호·다른 서비스 키를 재사용하거나 파일로 저장하지 않는다. 정확한 설정은 본인 계정 콘솔을 따른다.
 3. Supabase Dashboard에서 프로젝트 `bagxwxvpzxepsdsrdvoi`를 열고 **Authentication → Email → SMTP Settings**에서 Custom SMTP를 활성화한다. 계정에 표시된 호스트·포트·인증 사용자명·앱 비밀번호, 허용된 발신 주소, 발신자명 `오시마켓`을 입력한다. 메뉴가 달라지면 SMTP 설정을 찾는다. 비밀 값은 Supabase 설정에만 입력한다.
-4. **Authentication → URL Configuration**의 Site URL·Redirect URLs를 [소셜 로그인 문서](SOCIAL-LOGIN.md#공통-설정)와 대조한다. **Email Templates**에서 Magic Link의 제목·발신자·복귀 링크가 맞는지 확인한다. 링크를 자동 방문하는 메일 보안 검사와 만료·중복 클릭도 실제로 확인한다.
-5. Supabase 프로젝트 구성원이 아닌, 본인이 관리하는 외부 메일 주소로 `https://oshi.market/login?next=%2Fme`에서 요청한다. 받은편지함·스팸함·도착 시간·MY 복귀·재로그인을 확인한다. URL 전체·인증 토큰·메일 본문을 로그로 복사하지 않는다. 메일 서비스의 발송 결과와 Supabase Auth 오류를 대조한다.
+4. **Authentication → URL Configuration**의 Site URL·Redirect URLs를 [소셜 로그인 문서](SOCIAL-LOGIN.md#공통-설정)와 대조한다. **Email Templates**에서 Confirm signup·Reset password의 제목·발신자·복귀 링크가 맞는지 확인한다. 링크를 자동 방문하는 메일 보안 검사와 만료·중복 클릭도 실제로 확인한다.
+5. Supabase 프로젝트 구성원이 아닌, 본인이 관리하는 외부 메일 주소로 `https://oshi.market/login?next=%2Fme`에서 신규 가입과 비밀번호 재설정을 요청한다. 받은편지함·스팸함·도착 시간·확인/설정 후 MY 복귀와 메일 없는 비밀번호 재로그인을 확인한다. URL 전체·인증 토큰·메일 본문을 로그로 복사하지 않는다. 메일 서비스의 발송 결과와 Supabase Auth 오류를 대조한다.
 6. **Authentication → Rate Limits**에서 공급자 발송 한도·가입 규모에 맞는 제한을 정한다. CAPTCHA를 쓰려면 제공자 설정뿐 아니라 클라이언트 토큰 전달 구현도 필요하다. UI 없이 콘솔 옵션만 켜서 로그인을 막지 않는다.
 7. 카카오는 앱 관리자/테스트 사용자 외의 실제 일반 계정으로 신규 가입·취소·로그아웃/재로그인·기존 계정 유지·주문 화면 복귀를 확인한다. 콜백·동의항목의 정확한 값은 [카카오 설정](SOCIAL-LOGIN.md#카카오)을 따른다. 구글은 현재 비활성이다. 카카오·이메일로 공개 조건을 충족하면 구글 추가를 기다릴 필요는 없다.
 

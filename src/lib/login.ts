@@ -2,6 +2,6 @@
 export function getLoginNext(value: string | null): string {
   if (!value?.startsWith("/") || value.startsWith("//") || /[\\\x00-\x20]/.test(value)) return "/";
   const url = new URL(value, "https://oshi.market");
-  if (url.origin !== "https://oshi.market" || url.pathname === "/login") return "/";
+  if (url.origin !== "https://oshi.market" || (url.pathname === "/login" || url.pathname.startsWith("/login/"))) return "/";
   return `${url.pathname}${url.search}${url.hash}`;
 }
