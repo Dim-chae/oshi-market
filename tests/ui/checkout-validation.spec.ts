@@ -36,7 +36,7 @@ async function chooseAddress(page: Page) {
 }
 test("invalid recipient details stay on checkout, show field errors and never place an order", async ({ page }, info) => {
   let calls = 0;
-  await page.route("**/rest/v1/rpc/place_order", r => { calls++; return r.fulfill({ json: "order-id" }); });
+  await page.route("**/rest/v1/rpc/place_cart_order", r => { calls++; return r.fulfill({ json: ["order-id"] }); });
   await open(page);
   await page.getByLabel("받는 사람", { exact: true }).fill("123");
   await page.getByLabel("연락처", { exact: true }).fill("대충");
@@ -51,9 +51,9 @@ test("invalid recipient details stay on checkout, show field errors and never pl
 });
 test("searched address and normalized phone reach RPC; server rejection preserves values and permits retry", async ({ page }, info) => {
   const requests: Record<string, unknown>[] = [];
-  await page.route("**/rest/v1/rpc/place_order", r => {
+  await page.route("**/rest/v1/rpc/place_cart_order", r => {
     requests.push(r.request().postDataJSON());
-    return r.fulfill(requests.length === 1 ? { status: 400, json: { message: "invalid recipient phone" } } : { json: "order-id" });
+    return r.fulfill(requests.length === 1 ? { status: 400, json: { code: "P0001", message: "invalid recipient phone" } } : { json: ["order-id"] });
   });
   await open(page);
   await page.getByLabel("받는 사람", { exact: true }).fill("Anne-Marie");
@@ -65,14 +65,14 @@ test("searched address and normalized phone reach RPC; server rejection preserve
   await submit(page).click();
   await expect(page.getByRole("alert").filter({ hasText: "연락처 형식 확인" })).toBeVisible();
   await expect(page.getByLabel("연락처", { exact: true })).toHaveValue("010-1234-5678");
-  expect(requests[0]).toMatchObject({ p_name: "Anne-Marie", p_phone: "01012345678", p_address: "서울 중구 세종대로 110 101동 202호" });
+  expect((requests[0].p_groups as Record<string, unknown>[])[0]).toMatchObject({ p_name: "Anne-Marie", p_phone: "01012345678", p_address: "서울 중구 세종대로 110 101동 202호" });
   await submit(page).click();
   await expect(page).toHaveURL(/checkout\/done/);
   expect(requests).toHaveLength(2);
 });
 test("half shipping validates pickup without requiring a home address", async ({ page }) => {
   let body: Record<string, unknown> | undefined;
-  await page.route("**/rest/v1/rpc/place_order", r => { body = r.request().postDataJSON(); return r.fulfill({ json: "order-id" }); });
+  await page.route("**/rest/v1/rpc/place_cart_order", r => { body = r.request().postDataJSON(); return r.fulfill({ json: ["order-id"] }); });
   await open(page, true);
   await page.getByLabel("받는 사람", { exact: true }).fill("홍길동");
   await page.getByLabel("연락처", { exact: true }).fill("02-123-4567");
@@ -84,7 +84,7 @@ test("half shipping validates pickup without requiring a home address", async ({
   await page.getByLabel("받을 점포", { exact: true }).fill("테스트역점");
   await submit(page).click();
   await expect(page).toHaveURL(/checkout\/done/);
-  expect(body).toMatchObject({ p_address: "", p_pickup_chain: "gs", p_pickup_store: "테스트역점" });
+  expect((body!.p_groups as Record<string, unknown>[])[0]).toMatchObject({ p_address: "", p_pickup_chain: "gs", p_pickup_store: "테스트역점" });
 });
 test("address SDK load failure is recoverable without losing contact input", async ({ page }) => {
   await open(page);

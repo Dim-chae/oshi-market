@@ -12,14 +12,22 @@ import { useCartSummary } from "@/components/useCartSummary";
 import { EmptyCart } from "./EmptyCart";
 
 export default function CartPage() {
-  const { remove, setShip } = useCart();
+  const { remove, removeMany, setShip } = useCart();
   // 수수료는 결제 방법 고를 때 보여준다
-  const { cart, loading } = useCartSummary({ payment: "direct" });
+  const { cart, loading, error, retry, unavailableIds } = useCartSummary({ payment: "direct" });
 
   return (
     <>
       <TopBar title="장바구니" />
-      {loading ? (
+      {unavailableIds.length > 0 && <Card>
+        <p className="text-sm">판매가 끝난 매물 {unavailableIds.length}개</p>
+        <button type="button" onClick={() => removeMany(unavailableIds)} className="mt-2 min-h-11 text-sm underline">판매 종료 매물 삭제</button>
+      </Card>}
+      {error ? (
+        <Card><p role="alert" className="text-sm text-point">{error}</p>
+          <button type="button" onClick={retry} className="mt-2 min-h-11 text-sm underline">다시 조회</button>
+        </Card>
+      ) : loading ? (
         <p className="py-10 text-center text-sm text-sub">불러오는 중</p>
       ) : cart.groups.length === 0 ? (
         <EmptyCart />

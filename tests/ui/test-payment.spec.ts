@@ -64,3 +64,17 @@ test('enabled checkout creates one atomic session instead of legacy orders',asyn
  expect(calls[0]).toMatchObject({action:'begin',groups:[{p_listing_ids:['payment-listing'],p_name:'홍길동',p_phone:'01012345678'}]});
  expect(calls[0]).not.toHaveProperty('amount');
 });
+for(const terminal of ['confirmed','cancelled']){
+ test(`terminal ${terminal} cleans only its checkout request and confirmed cart items`,async({page})=>{
+  await login(page);
+  await page.addInitScript(({id})=>{
+   localStorage.setItem('oshi-cart',JSON.stringify(['paid-item','later-item']));
+   sessionStorage.setItem('oshi-payment-session',id);
+   sessionStorage.setItem('oshi-cart-order-request',JSON.stringify({id:'00000000-0000-0000-0000-000000000001',fingerprint:JSON.stringify(['00000000-0000-0000-0000-000000000001',{payment:'safe',pg:true,groups:[{p_seller_id:'seller',p_listing_ids:['paid-item']}]}])}));
+  },{id});
+  await page.route('**/api/payments',r=>r.fulfill({json:{id,state:terminal,amount:12360,clientKey:'test_ck_fixture'}}));
+  await page.goto(`/checkout/payment?session=${id}`);
+  await expect.poll(()=>page.evaluate(()=>sessionStorage.getItem('oshi-cart-order-request'))).toBeNull();
+  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('oshi-cart')!))).toEqual(terminal==='confirmed'?['later-item']:['paid-item','later-item']);
+ });
+}

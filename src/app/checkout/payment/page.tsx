@@ -5,11 +5,15 @@ import Link from 'next/link';
 import {TopBar} from '@/components/TopBar';
 import {Card} from '@/components/Card';
 import {paymentRequest} from '@/lib/payments/browser';
+import {useCart} from '@/components/CartProvider';
+import {supabase} from '@/lib/supabase';
+import {CHECKOUT_REQUEST_KEY, readCheckoutRequest} from '@/lib/checkout-request';
 import {won} from '@/lib/format';
 
 type Session = Awaited<ReturnType<typeof paymentRequest>>;
 declare global { interface Window { TossPayments?: (key:string)=>{payment:(input:{customerKey:string})=>{requestPayment:(input:Record<string,unknown>)=>Promise<void>}} } }
 export default function PaymentPage() {
+  const {removeMany}=useCart();
   const [session,setSession]=useState<Session>();
   const [error,setError]=useState('');
   const [busy,setBusy]=useState(false);
@@ -18,18 +22,27 @@ export default function PaymentPage() {
     setBusy(true);setError('');
     try {
       const params=new URLSearchParams(window.location.search);
-      const id=params.get('session') ?? sessionStorage.getItem('oshi-payment-session');
+      let id=params.get('session');
+      if (!id) try { id=sessionStorage.getItem('oshi-payment-session'); } catch {}
       if (!id) throw new Error('결제 세션 없음');
       const key=params.get('paymentKey');
       const result=await paymentRequest({action:action==='read' && key?'confirm':action,id,paymentKey:key,amount:Number(params.get('amount'))});
       setSession(result);
       if (result.state==='confirmed' || result.state==='cancelled') {
-        sessionStorage.removeItem("oshi-payment-request");
+        try {
+          if (sessionStorage.getItem('oshi-payment-session') === result.id) {
+            const {data}=await supabase.auth.getSession();
+            const pending=data.session ? readCheckoutRequest(data.session.user.id,sessionStorage) : null;
+            if (result.state==='confirmed' && pending?.payload.pg) removeMany(pending.payload.groups.flatMap(group=>group.p_listing_ids));
+            sessionStorage.removeItem(CHECKOUT_REQUEST_KEY);
+            sessionStorage.removeItem('oshi-payment-request');
+          }
+        } catch {}
         history.replaceState(null,'',`/checkout/payment?session=${result.id}`);
       }
     } catch(e) {setError(e instanceof Error?e.message:'결제 연결 실패');}
     finally {setBusy(false);}
-  },[]);
+  },[removeMany]);
   useEffect(()=>{
     let mounted=true;
     void Promise.resolve().then(()=>{if(mounted)void update();});

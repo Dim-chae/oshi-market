@@ -324,7 +324,9 @@ export async function getCartLines(ids: string[]) {
       .from("listings")
       .select("*, products(*), sellers(*, seller_verifications(seller_id))")
       .in("id", ids)
-      .eq("status", "active"),
+      .eq("status", "active")
+      .is("removed_at", null)
+      .gt("quantity", 0),
   );
   return rows.map(toLine);
 }
