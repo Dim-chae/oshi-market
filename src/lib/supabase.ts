@@ -1,5 +1,8 @@
 import { createClient, processLock } from "@supabase/supabase-js";
+import { capturePasswordRecovery } from "./password-recovery";
 import { browserSupabaseUrl, isDevPreview } from "./dev-supabase";
+
+capturePasswordRecovery();
 
 export const supabase = createClient(
   browserSupabaseUrl(process.env.NEXT_PUBLIC_SUPABASE_URL!),

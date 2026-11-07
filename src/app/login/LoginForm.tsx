@@ -4,7 +4,10 @@ import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Card } from "@/components/Card";
 import { useAuth } from "@/components/useAuth";
+import { navigateAuth } from "@/lib/auth-navigation";
 import { supabase } from "@/lib/supabase";
+import { passwordRecoveryPending } from "@/lib/password-recovery";
+import { authRedirectOrigin } from "@/lib/auth-redirect";
 import { getLoginNext } from "@/lib/login";
 import { loadLoginMethods, type LoginMethods } from "@/lib/login-methods";
 import { browserSupabaseUrl } from "@/lib/dev-supabase";
@@ -51,7 +54,7 @@ export function LoginForm() {
 
   // 세션이 잡히면 현재 사이트의 원래 목적지로
   useEffect(() => {
-    if (user) router.replace(next);
+    if (user) navigateAuth(router, passwordRecoveryPending() ? "/login/password" : next, true);
   }, [user, next, router]);
 
   async function signIn(provider: "google" | "kakao") {
@@ -62,7 +65,7 @@ export function LoginForm() {
       const { error } = await supabase.auth.signInWithOAuth({
         provider,
         options: {
-          redirectTo: `${location.origin}/login?next=${encodeURIComponent(next)}`,
+          redirectTo: `${authRedirectOrigin()}/login?next=${encodeURIComponent(next)}`,
           ...(provider === "kakao" ? { queryParams: { scope: "profile_nickname profile_image" } } : {}),
         },
       });

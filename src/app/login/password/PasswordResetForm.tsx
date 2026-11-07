@@ -5,8 +5,11 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Card } from "@/components/Card";
 import { useAuth } from "@/components/useAuth";
+import { navigateAuth } from "@/lib/auth-navigation";
 import { supabase } from "@/lib/supabase";
+import { setPasswordRecoveryPending } from "@/lib/password-recovery";
 import { getLoginNext } from "@/lib/login";
+import { RecoveryLinkForm } from "./RecoveryLinkForm";
 
 export function PasswordResetForm() {
   const user = useAuth();
@@ -26,9 +29,10 @@ export function PasswordResetForm() {
     try {
       const { error } = await supabase.auth.updateUser({ password });
       if (error) { setError("비밀번호 저장 실패 · 조건 확인 또는 재설정 메일 재요청"); return; }
+      setPasswordRecoveryPending(false);
       setPassword("");
       setConfirmation("");
-      router.replace(getLoginNext(params.get("next")));
+      navigateAuth(router, getLoginNext(params.get("next")), true);
     } catch {
       setError("인증 연결 실패 · 다시 시도");
     } finally {
@@ -39,8 +43,9 @@ export function PasswordResetForm() {
   return <Card className="md:mx-auto md:max-w-sm">
     <h1 className="mb-3 text-[15px] font-bold">비밀번호 설정</h1>
     {user === undefined ? <p role="status" className="text-sm">인증 확인 중</p> : !user ? <>
-      <p role="alert" className="text-sm text-point">재설정 링크 만료 또는 인증 필요</p>
-      <Link href="/login" className="mt-3 inline-flex min-h-11 items-center text-sm underline">로그인으로 이동</Link>
+      {params.get("sent") === "1" ? <p role="status" className="text-sm">비밀번호 재설정 메일 발송</p> : <p role="alert" className="text-sm text-point">재설정 링크 만료 또는 인증 필요</p>}
+      <RecoveryLinkForm />
+      <Link href={`/login?next=${encodeURIComponent(getLoginNext(params.get("next")))}`} className="mt-3 inline-flex min-h-11 items-center text-sm underline">로그인으로 이동</Link>
     </> : <form onSubmit={submit}>
       <p id="reset-password-hint" className="mb-3 text-xs text-sub">비밀번호 8자 이상</p>
       <fieldset disabled={busy} className="space-y-3 disabled:opacity-50">

@@ -1,7 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { navigateAuth } from "@/lib/auth-navigation";
 import { supabase } from "@/lib/supabase";
+import { authRedirectOrigin } from "@/lib/auth-redirect";
 
 type Mode = "login" | "signup" | "reset";
 
@@ -10,6 +13,7 @@ export function EmailPasswordForm({ next, disabled, onBusyChange }: {
   disabled: boolean;
   onBusyChange: (busy: boolean) => void;
 }) {
+  const router = useRouter();
   const [mode, setMode] = useState<Mode>("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -48,7 +52,7 @@ export function EmailPasswordForm({ next, disabled, onBusyChange }: {
       } else if (mode === "signup") {
         const { data, error } = await supabase.auth.signUp({
           email: email.trim(), password,
-          options: { emailRedirectTo: `${location.origin}/login?next=${encodeURIComponent(next)}` },
+          options: { emailRedirectTo: `${authRedirectOrigin()}/login?next=${encodeURIComponent(next)}` },
         });
         if (error) {
           setError("회원가입 실패 · 이메일·비밀번호 조건 확인");
@@ -59,13 +63,13 @@ export function EmailPasswordForm({ next, disabled, onBusyChange }: {
         if (!data.session) setMessage("가입 확인 메일 발송 · 이메일 인증 후 로그인");
       } else {
         const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-          redirectTo: `${location.origin}/login/password?next=${encodeURIComponent(next)}`,
+          redirectTo: `${authRedirectOrigin()}/login/password?next=${encodeURIComponent(next)}`,
         });
         if (error) {
           setError("재설정 메일 전송 실패 · 다시 시도");
           return;
         }
-        setMessage("비밀번호 재설정 메일 발송 · 기존 이메일 계정도 설정 가능");
+        navigateAuth(router, `/login/password?next=${encodeURIComponent(next)}&sent=1`);
       }
     } catch {
       setError("인증 연결 실패 · 다시 시도");

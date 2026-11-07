@@ -1,5 +1,5 @@
 ---
-description: "오시마켓의 품목 탐색·인증·거래·사진·운영 권한, 개발 미리보기와 출시 준비 계약."
+description: "오시마켓의 품목 탐색·인증·거래·사진·운영 권한, 개발 미리보기·비밀번호 복구와 출시 준비 계약."
 ---
 
 # 오시마켓 기획·개발 문서
@@ -244,7 +244,7 @@ description: "오시마켓의 품목 탐색·인증·거래·사진·운영 권�
 - Next.js 16 (app router) + Tailwind v4 + Supabase (DB·Auth·Storage), Cloudflare Workers 배포 (`@opennextjs/cloudflare`, `wrangler.jsonc`)
   - Vercel 무료 플랜은 상업적 이용 불가라 2026-11-01 옮김. Next 15는 지원 종료라 같이 16으로 올림
 - 개발 미리보기: Mew의 localhost 전용 경로에서 공개 사진·Auth·REST·Storage는 개발 서버의 고정 Supabase 경유 경로를 사용한다. 개발 HTML이 Turbopack 등록 식별자·HMR 접두어를 보정하고 인증은 미리보기에서만 프로세스 잠금을 사용한다. 업로드 후 DB에는 원래 공개 URL을 저장한다. 운영에서는 개발 경유·초기화 코드를 사용하지 않는다. [확인 절차](DEV-PREVIEW.md)·[ADR-024](ADR-024-development-preview.md) 참고.
-- 로그인: 이메일·비밀번호 로그인·회원가입·비밀번호 설정/재설정 + 구글·카카오 OAuth 버튼. 일반 이메일 로그인은 `signInWithPassword`로 메일·외부 복귀 없이 현재 사이트 안에서 처리한다. 최초 가입 확인은 Supabase 이메일 확인 설정을 따르며, 기존 매직링크 계정은 재설정 메일로 비밀번호를 설정한다. `/login/password`는 인증된 세션에서 비밀번호 저장 후 같은 사이트의 원래 목적지로 복귀한다. 비밀번호는 Supabase Auth로만 전송하며 앱 DB·로그·브라우저 저장소에 별도로 저장하지 않는다.
+- 로그인: 이메일·비밀번호 로그인·회원가입·비밀번호 설정/재설정 + 구글·카카오 OAuth 버튼. 일반 이메일 로그인은 `signInWithPassword`로 메일·외부 복귀 없이 현재 사이트 안에서 처리한다. 최초 가입 확인은 Supabase 이메일 확인 설정을 따르며, 기존 매직링크 계정은 재설정 메일로 비밀번호를 설정한다. `/login/password`는 인증된 세션에서 비밀번호 저장 후 같은 사이트의 원래 목적지로 복귀한다. 재설정 메일 발송 후 이 화면으로 이동하고, 설정된 Supabase의 기본 recovery 링크를 붙여넣어 외부 복귀 없이 현재 화면에서 인증할 수 있다. 직접 링크 인증은 원본 토큰을 검증하며 링크의 `redirect_to`는 따르지 않는다. 메일 링크가 홈으로 돌아와도 복구 인증이면 비밀번호 화면을 연다. Mew에서는 가입·재설정·OAuth 복귀 origin을 가상 localhost 주소로 지정한다. 허용 URL·템플릿 설정 및 링크 직접 인증 절차는 [로그인 안내](SOCIAL-LOGIN.md), 배경은 [ADR-025](ADR-025-password-recovery-preview.md)를 따른다. 비밀번호는 Supabase Auth로만 전송하며 앱 DB·로그·브라우저 저장소에 별도로 저장하지 않는다.
 - 인증 세션: 기존 브라우저 세션을 사용하고 가입 시 `sellers` 행 자동 생성(짧은 한글 단어 조합의 기본 닉네임). 로그인 후 같은 사이트의 원래 경로로 복귀하며 취소·실패 시 재시도 표시. 카카오 공급자 활성화·카카오 인증 화면 연결 확인(2026-11-02), 구글 공급자는 미활성화. 실제 계정 로그인 검증은 별도이며 [설정 절차](SOCIAL-LOGIN.md)와 [소셜 로그인 결정](ADR-004-social-login.md)·[비밀번호 로그인 결정](ADR-022-password-login.md) 참고. 수동 계정 연결·본인인증은 미구현
 - 신규 가입 기본 닉네임은 수식어 100개×명사 200개의 서로 다른 20,000개 조합이다. 비공개 `signup_nickname_pool`에서 임의 위치부터 순환 탐색해 사용하지 않는 이름을 먼저 발급하고, 모든 조합이 사용 중일 때만 2부터 빈 숫자 접미사를 찾는다. 가입 발급은 트랜잭션 잠금으로 직렬화한다. 닉네임 전체의 유일성 정책을 새로 강제하지 않으며 기존 회원의 자동·직접 설정 이름과 프로필 수정은 유지한다. [046 마이그레이션](../supabase/046_nickname_capacity.sql)은 [045](../supabase/045_friendly_nicknames.sql)의 가입 함수를 교체하며 인증 제한 044에 의존하지 않는다. 운영 적용 상태는 [작업 기록](WORKLOG.md) 참고.
 - 카카오 로그인은 `profile_nickname profile_image`만 요청하고 `account_email`은 제외한다. Supabase의 이메일 없는 가입 허용을 유지하며 Google·이메일 로그인 범위는 유지한다. `KOE205` 진단과 범위 검증은 [소셜 로그인 안내](SOCIAL-LOGIN.md#koe205와-이메일-권한-없음) 참고.
