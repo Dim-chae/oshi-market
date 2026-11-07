@@ -1,5 +1,6 @@
 "use client";
 
+import { displayPhotoUrl } from "@/lib/dev-supabase";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -428,7 +429,7 @@ export function SellForm({
             <div key={p.preview} className="relative size-[76px] shrink-0">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={p.preview}
+                src={displayPhotoUrl(p.preview)}
                 alt=""
                 className="size-full rounded object-cover"
               />

@@ -7,6 +7,7 @@ import { useAuth } from "@/components/useAuth";
 import { supabase } from "@/lib/supabase";
 import { getLoginNext } from "@/lib/login";
 import { loadLoginMethods, type LoginMethods } from "@/lib/login-methods";
+import { browserSupabaseUrl } from "@/lib/dev-supabase";
 import { EmailPasswordForm } from "./EmailPasswordForm";
 
 // 비밀번호·소셜 인증 후 같은 브라우저 세션으로 로그인
@@ -25,7 +26,7 @@ export function LoginForm() {
     let active = true;
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 8000);
-    void loadLoginMethods(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, controller.signal)
+    void loadLoginMethods(browserSupabaseUrl(process.env.NEXT_PUBLIC_SUPABASE_URL!), process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, controller.signal)
       .then(value => { if (active) { setMethods(value); setSettingsError(false); } })
       .catch(() => { if (active) setSettingsError(true); })
       .finally(() => clearTimeout(timeout));

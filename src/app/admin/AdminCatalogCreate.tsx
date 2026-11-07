@@ -1,5 +1,6 @@
 "use client";
 
+import { displayPhotoUrl } from "@/lib/dev-supabase";
 import { useEffect, useRef, useState } from "react";
 import { uploadListingPhotos } from "@/lib/photos";
 import { supabase } from "@/lib/supabase";
@@ -95,7 +96,7 @@ export function AdminCatalogCreate({ userId, genres, onDone, product, seed, init
         }} className="mt-2 block w-full min-w-0 text-sm" /></label>
         {(preview || product?.photo) && <div className="flex aspect-square w-32 items-center justify-center bg-chip">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={preview || product?.photo} alt="대표사진 미리보기" className="size-full object-contain" />
+          <img src={displayPhotoUrl(preview || product?.photo)} alt="대표사진 미리보기" className="size-full object-contain" />
         </div>}
         {(!product || file) && <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={permission} onChange={(e) => setPermission(e.target.checked)} />대표사진 사용 권한 확인</label>}
         <button disabled={busy || !name.trim() || !genres[genre] || !(file || product?.photo) || ((!!file || !product) && !permission)} className="min-h-11 w-full rounded bg-accent px-4 text-sm font-bold text-white disabled:opacity-40">{busy ? "저장 중…" : product?"변경 저장":"검토 목록에 추가"}</button>

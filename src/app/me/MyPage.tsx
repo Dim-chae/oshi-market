@@ -1,5 +1,6 @@
 "use client";
 
+import { displayPhotoUrl } from "@/lib/dev-supabase";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
 
 import { useEffect, useState } from "react";
@@ -128,7 +129,7 @@ function Avatar({ url, className }: { url?: string; className: string }) {
   return url ? (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={url}
+      src={displayPhotoUrl(url)}
       alt=""
       className={`shrink-0 rounded-full object-cover ${className}`}
     />

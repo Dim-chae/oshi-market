@@ -1,5 +1,6 @@
 "use client";
 
+import { displayPhotoUrl } from "@/lib/dev-supabase";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { won } from "@/lib/format";
@@ -73,7 +74,7 @@ function ClaimReview({ claim, onDone }: { claim: Claim; onDone: () => Promise<vo
     <div className="mt-3 flex flex-wrap gap-2">
       {claim.photos.map((photo, index) => <a key={photo} href={photo} target="_blank" rel="noreferrer" className="size-20 overflow-hidden rounded">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={photo} alt={`클레임 사진 ${index + 1}`} className="size-full object-cover" />
+        <img src={displayPhotoUrl(photo)} alt={`클레임 사진 ${index + 1}`} className="size-full object-cover" />
       </a>)}
     </div>
     <label className="mt-4 block text-sm font-bold" htmlFor={`note-${claim.order_id}`}>처리 사유</label>

@@ -15,7 +15,7 @@ function setup({ failAt, encodeFailure = false, contextFailure = false, cleanupF
   };
   const exports = {};
   runInNewContext(source, {
-    exports, require: () => ({ supabase: { storage: { from: () => storage } } }),
+    exports, require: name => name === "./dev-supabase" ? { canonicalPhotoUrl: url => url } : ({ supabase: { storage: { from: () => storage } } }),
     crypto: { randomUUID: () => String(calls.decoded + 1) },
     createImageBitmap: async () => { calls.decoded++; return { width: 4000, height: 2000, close() { calls.closed++; } }; },
     document: { createElement: () => ({ getContext: () => contextFailure ? null : { drawImage() {} }, toBlob(callback) { calls.sizes.push([this.width, this.height]); callback(encodeFailure ? null : new Blob(['jpeg'])); } }) },

@@ -1,5 +1,6 @@
 "use client";
 
+import { displayPhotoUrl } from "@/lib/dev-supabase";
 import { refreshRefund } from "@/lib/payments/refund-browser";
 
 import { useCallback, useEffect, useState } from "react";
@@ -235,7 +236,7 @@ export function ClaimSection({
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={src}
+              src={displayPhotoUrl(src)}
               alt="클레임 사진"
               className="size-full object-cover"
             />

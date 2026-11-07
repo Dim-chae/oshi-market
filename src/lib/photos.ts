@@ -1,4 +1,5 @@
 import { supabase } from "./supabase";
+import { canonicalPhotoUrl } from "./dev-supabase";
 
 const MAX_SIDE = 1280;
 const MAX_BYTES = 10 * 1024 * 1024;
@@ -53,7 +54,7 @@ export async function uploadListingPhotos(
       const { error } = await storage.upload(path, await shrink(file), { contentType: "image/jpeg" });
       if (error) throw error;
       uploaded.push(path);
-      urls.push(storage.getPublicUrl(path).data.publicUrl);
+      urls.push(canonicalPhotoUrl(storage.getPublicUrl(path).data.publicUrl));
     }
     return urls;
   } catch (error) {

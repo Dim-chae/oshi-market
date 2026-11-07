@@ -1,3 +1,4 @@
+import { displayPhotoUrl } from "@/lib/dev-supabase";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -70,7 +71,7 @@ export default async function ListingPage({
             {seller.avatarUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
-                src={seller.avatarUrl}
+                src={displayPhotoUrl(seller.avatarUrl)}
                 alt=""
                 className="size-11 shrink-0 rounded-full object-cover"
               />

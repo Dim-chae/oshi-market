@@ -1,5 +1,6 @@
 "use client";
 
+import { displayPhotoUrl } from "@/lib/dev-supabase";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -94,7 +95,7 @@ export function SellerProfileEditor({ userId, onSaved }: { userId: string; onSav
             <div className="flex items-center justify-center gap-4 py-2">
               {profile.avatar_url ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={profile.avatar_url} alt="프로필 사진" className="size-20 shrink-0 rounded-full object-cover" />
+                <img src={displayPhotoUrl(profile.avatar_url)} alt="프로필 사진" className="size-20 shrink-0 rounded-full object-cover" />
               ) : <span className="size-20 shrink-0 rounded-full bg-chip" aria-label="프로필 사진 없음" />}
               <div className="flex flex-col items-start gap-1">
                 <label className="relative inline-flex min-h-11 cursor-pointer items-center rounded border border-line px-4 text-sm font-bold focus-within:outline-2 focus-within:outline-offset-2">

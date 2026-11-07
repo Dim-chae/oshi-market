@@ -3,6 +3,7 @@ import { Noto_Sans_KR } from "next/font/google";
 import { CartProvider } from "@/components/CartProvider";
 import { DesktopHeader } from "@/components/DesktopHeader";
 import { SiteFooter } from "@/components/SiteFooter";
+import { devPreviewBootstrap } from "@/lib/dev-preview-bootstrap";
 import "./globals.css";
 
 const noto = Noto_Sans_KR({
@@ -23,6 +24,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ko">
+      {process.env.NODE_ENV === "development" && (
+        <head><script dangerouslySetInnerHTML={{ __html: devPreviewBootstrap }} /></head>
+      )}
       <body className={`${noto.variable} font-sans antialiased md:bg-card`}>
         <CartProvider>
           <DesktopHeader />

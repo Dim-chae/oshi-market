@@ -1,3 +1,4 @@
+import { displayPhotoUrl } from "@/lib/dev-supabase";
 import type { GoodsType } from "@/lib/types";
 
 // 사진이 없을 때 굿즈 종류별 그림
@@ -69,7 +70,7 @@ export function Thumb({
 }) {
   if (src) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={src} alt={alt} className={`${fit === "contain" ? "object-contain" : "object-cover"} ${className}`} />;
+    return <img src={displayPhotoUrl(src)} alt={alt} className={`${fit === "contain" ? "object-contain" : "object-cover"} ${className}`} />;
   }
   return (
     <div
