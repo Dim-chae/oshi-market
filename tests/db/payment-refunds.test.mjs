@@ -52,6 +52,34 @@ const rid="current_setting('test.refund')::uuid";
 const queue=(kind,who=buyer)=>`${identity(who)} select set_config('test.refund',request_pg_refund(${id},'${kind}')::text,true);`;
 const claim=`reset role; select pg_refund_operation(${rid},'claim');`;
 const finish=`reset role; select pg_refund_operation(${rid},'finish','pg-transaction');`;
+test('full approved trade preserves pricing and inventory through shipment and creates one contract-blocked settlement',()=>{
+ tx(`${begin}
+ reset role;select set_config('test.order',(select id::text from orders where test_payment_session_id=${sid}),true);
+ select test_assert((select status='payment_pending' and items_total=10000 and shipping_fee=3800 and buyer_fee=414 and total=14214 from orders where id=${id}),'server-priced reservation');
+ select test_assert(not exists(select 1 from settlement_queue where order_id=${id}),'no premature settlement');
+ ${identity(owner)} ${rejected(`select ship_order(${id},'택배','123')`)}
+ ${operation('confirm',"'pg-key'")} ${operation('confirmed')} ${operation('confirmed')}
+ ${identity(other)} ${rejected(`select complete_order(${id})`)}
+ ${identity(owner)} select respond_order(${id},true);
+ ${identity(buyer)} ${rejected(`select complete_order(${id})`)}
+ ${identity(owner)} select ship_order(${id},'택배','123');
+ ${identity(buyer)} select complete_order(${id}); ${rejected(`select complete_order(${id})`)}
+ reset role;
+ select test_assert((select status='completed' and total=14214 and pg_refunded=0 from orders where id=${id}),'completed with original financial snapshot');
+ select test_assert((select quantity=4 from listings where id='${listing}'),'stock consumed exactly once');
+ select test_assert((select count(*)=1 from settlement_queue where order_id=${id} and state='blocked_contract'),'one blocked settlement, no fictional payout');
+ ${identity(buyer)} ${rejected(`select * from settlement_queue`)}
+ ${identity(owner)} ${rejected(`update settlement_queue set state='held' where order_id=${id}`)}`);
+});
+test('external balance discrepancy holds a completed trade settlement without changing inventory',()=>{
+ tx(`${approved} ${identity(owner)} select respond_order(${id},true);select ship_order(${id},'택배','123');
+ ${identity(buyer)} select complete_order(${id});
+ reset role;select test_assert(hold_pg_payment(${sid},1000),'provider mismatch accepted for review');
+ select test_assert((select state='held' from settlement_queue where order_id=${id}),'settlement held');
+ select test_assert((select state='review' from test_payment_sessions where id=${sid}),'payment under review');
+ select test_assert((select status='completed' and pg_refunded=0 from orders where id=${id}),'no fabricated refund');
+ select test_assert((select quantity=4 from listings where id='${listing}'),'no fabricated restock');`);
+});
 test('buyer order cancellation queues and serializes refund; state and inventory change only after PG confirmation',()=>{
  tx(`${approved} ${queue('buyer_cancel')}
  select test_assert((select status='paid' and pg_refund_pending from orders where id=${id}),'not prematurely cancelled');

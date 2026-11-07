@@ -1,15 +1,11 @@
-import type {PaymentSnapshot} from './toss-test-client';
+import type {PaymentProvider} from './provider';
 export type RefundOperation = {
  id:string; sessionId:string; paymentKey:string; paymentAmount:number;
  amount:number; state:'queued'|'processing'|'done'; operationKey:string; balanceBefore:number;
 };
 type RefundStore=(action:'read'|'claim'|'finish',transactionKey?:string)=>Promise<RefundOperation>;
-type Provider={
- lookup(input:{paymentKey:string;orderId:string;amount:number}):Promise<PaymentSnapshot>;
- cancel(snapshot:PaymentSnapshot,input:{amount:number;reason:string;operationKey:string}):Promise<PaymentSnapshot>;
-};
 
-export async function reconcileRefund(store:RefundStore,provider:Provider) {
+export async function reconcileRefund(store:RefundStore,provider:Pick<PaymentProvider,'lookup'|'cancel'>) {
  let operation=await store('read');
  if(operation.state==='done') return operation;
  operation=await store('claim');

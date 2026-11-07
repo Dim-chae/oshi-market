@@ -1,16 +1,10 @@
-import type { PaymentSnapshot } from './toss-test-client';
+import type { PaymentProvider } from './provider';
 export type PaymentSession = {
  id:string; state:'ready'|'confirming'|'confirmed'|'refunding'|'review'|'cancelling'|'cancelled';
  amount:number; paymentKey:string|null; confirmKey:string; cancelKey:string; expiresAt:string;
 };
-type Expected = {paymentKey:string;orderId:string;amount:number};
-type Provider = {
- confirm(input:Expected,key:string):Promise<PaymentSnapshot>;
- lookup(input:Expected):Promise<PaymentSnapshot>;
- cancel(snapshot:PaymentSnapshot,input:{amount:number;reason:string;operationKey:string}):Promise<PaymentSnapshot>;
-};
 export type PaymentStore = (action:string,key?:string)=>Promise<PaymentSession>;
-export async function operatePayment(store:PaymentStore,provider:Provider,action:'read'|'confirm'|'cancel',key?:string,amount?:number) {
+export async function operatePayment(store:PaymentStore,provider:PaymentProvider,action:'read'|'confirm'|'cancel',key?:string,amount?:number) {
  let s=await store('read');
  if(s.state==='ready' && Date.parse(s.expiresAt)<=Date.now()) s=await store('cancel');
  if(s.state==='cancelled')return s;

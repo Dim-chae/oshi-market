@@ -1,8 +1,5 @@
 // The application entry point is server.ts. This transport accepts test keys only.
-export type PaymentStatus = "READY" | "IN_PROGRESS" | "WAITING_FOR_DEPOSIT" | "DONE" | "CANCELED" | "PARTIAL_CANCELED" | "ABORTED" | "EXPIRED";
-export type PaymentExpectation = { paymentKey: string; orderId: string; amount: number };
-export type RefundEvidence = { operationKey: string; amount: number; transactionKey: string };
-export type PaymentSnapshot = PaymentExpectation & { status: PaymentStatus; balanceAmount: number; refunds?: RefundEvidence[] };
+import type { PaymentProvider, PaymentStatus, PaymentExpectation, RefundEvidence, PaymentSnapshot } from "./provider";
 export type PaymentFailure = "configuration" | "invalid_input" | "unknown_outcome" | "unavailable" | "invalid_response";
 
 export class PaymentError extends Error {
@@ -49,7 +46,7 @@ export function createTossTestClient(config: {
   secretKey: string | undefined;
   request?: typeof fetch;
   timeoutMs?: number;
-}) {
+}): PaymentProvider {
   const { mode, clientKey, secretKey } = config;
   const client = /^test_(g?ck)_[A-Za-z0-9_-]+$/.exec(clientKey ?? "");
   const secret = /^test_(g?sk)_[A-Za-z0-9_-]+$/.exec(secretKey ?? "");
