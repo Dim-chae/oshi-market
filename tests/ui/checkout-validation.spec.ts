@@ -29,7 +29,7 @@ async function open(page: Page, half = false) {
   await page.goto("/checkout");
   await expect(page.getByText("테스트 배송 상품")).toBeVisible();
 }
-const submit = (page: Page) => page.getByRole("button", { name: /결제하기 \(테스트\)/ });
+const submit = (page: Page) => page.getByRole("button", { name: /주문하기 \(테스트\)/ });
 async function chooseAddress(page: Page) {
   await page.getByRole("button", { name: "주소 검색", exact: true }).click();
   await page.getByRole("button", { name: "테스트 검색 결과 선택" }).click();

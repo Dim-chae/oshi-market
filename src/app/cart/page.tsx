@@ -56,7 +56,7 @@ export default function CartPage() {
               href="/checkout"
               className="flex h-12 items-center rounded bg-accent px-6 font-bold text-white hover:bg-accent-dark"
             >
-              결제하기
+              주문하기
             </Link>
           </div>
         )}

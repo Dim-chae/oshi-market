@@ -37,9 +37,8 @@ test('uncertain payment retains retry, and cancellation only displays completion
  await expect(page.getByText(/결제 취소 완료/)).toBeVisible();
  await page.screenshot({path:info.outputPath('test-payment-cancelled.png'),fullPage:true});
 });
-test('enabled checkout creates one atomic session instead of legacy orders',async({page})=>{
- test.skip(process.env.NEXT_PUBLIC_TEST_PAYMENTS_ENABLED!=='true','separate enabled-mode run');
- await login(page);const calls:Record<string,unknown>[]=[];let legacy=0;
+test('new checkout uses direct orders even when the old PG flag is enabled',async({page})=>{
+ await login(page);const calls:Record<string,unknown>[]=[];let legacy=0;let direct:Record<string,unknown>|undefined;
  await page.addInitScript(()=>{
   localStorage.setItem('oshi-cart',JSON.stringify(['payment-listing']));
   localStorage.setItem('oshi-ship',JSON.stringify({'payment-seller':'half'}));
@@ -54,15 +53,20 @@ test('enabled checkout creates one atomic session instead of legacy orders',asyn
  await page.route('**/api/payments',r=>{
   calls.push(r.request().postDataJSON());return r.fulfill({json:{id,state:'ready',amount:12360,clientKey:'test_ck_fixture'}});
  });
+ await page.route('**/rest/v1/rpc/place_cart_order',r=>{direct=r.request().postDataJSON();return r.fulfill({json:['direct-order']});});
  await page.goto('/checkout');
  await page.getByLabel('받는 사람',{exact:true}).fill('홍길동');
  await page.getByLabel('연락처',{exact:true}).fill('01012345678');
  await page.getByLabel('받을 점포',{exact:true}).fill('테스트역점');
- await page.getByRole('button',{name:/결제하기 \(테스트\)/}).click();
- await expect(page).toHaveURL(`/checkout/payment?session=${id}`);
+ await expect(page.getByRole('button',{name:/안전결제/})).toHaveCount(0);
+ await expect(page.getByText('안전결제 수수료',{exact:true})).toHaveCount(0);
+ await expect(page.getByText('테스트 주문 · 실제 송금 금지',{exact:true})).toBeVisible();
+ await page.getByRole('button',{name:/12,000원 주문하기 \(테스트\)/}).click();
+ await expect(page).toHaveURL('/checkout/done');
  expect(legacy).toBe(0);
- expect(calls[0]).toMatchObject({action:'begin',groups:[{p_listing_ids:['payment-listing'],p_name:'홍길동',p_phone:'01012345678'}]});
- expect(calls[0]).not.toHaveProperty('amount');
+ expect(calls).toHaveLength(0);
+ expect(direct).toMatchObject({p_payment_method:'direct',p_groups:[{p_listing_ids:['payment-listing'],p_name:'홍길동',p_phone:'01012345678'}]});
+ expect(direct).not.toHaveProperty('amount');
 });
 for(const terminal of ['confirmed','cancelled']){
  test(`terminal ${terminal} cleans only its checkout request and confirmed cart items`,async({page})=>{

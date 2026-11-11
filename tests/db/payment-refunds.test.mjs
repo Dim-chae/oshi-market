@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { setTimeout } from 'node:timers/promises';
+import {directCheckoutInspectSql} from '../../scripts/direct-checkout-setup.mjs';
 
 const container = `oshi-pg-refunds-${process.pid}`;
 const buyer = '00000000-0000-0000-0000-000000000002';
@@ -38,6 +39,7 @@ before(async () => {
   sql("create role service_role bypassrls;");
   sql(file('../../supabase/047_test_payment_sessions.sql'));
   sql(file('../../supabase/048_payment_refunds.sql'));
+  sql(file('../../supabase/057_atomic_cart_orders.sql'));
 });
 after(()=>{try{execFileSync('docker',['rm','-f',container],{stdio:'pipe'});}catch{}});
 
@@ -52,6 +54,34 @@ const rid="current_setting('test.refund')::uuid";
 const queue=(kind,who=buyer)=>`${identity(who)} select set_config('test.refund',request_pg_refund(${id},'${kind}')::text,true);`;
 const claim=`reset role; select pg_refund_operation(${rid},'claim');`;
 const finish=`reset role; select pg_refund_operation(${rid},'finish','pg-transaction');`;
+const directGuard=file('../../supabase/058_direct_checkout_only.sql').replace(/^begin;\s*/i,'').replace(/commit;\s*$/i,'');
+test('direct-only guard rejects safe single orders, atomic orders and PG sessions without reserving stock',()=>{
+ tx(`${directGuard}${identity(buyer)}
+ ${rejected(`select place_order('${seller}',array['${listing}']::uuid[],'normal','safe','홍길동','01012345678','서울 중구 세종대로 110',null,null)`)}
+ ${rejected(`select place_cart_order('${request}','${groups}'::jsonb,'safe')`)}
+ ${rejected(`select begin_test_payment('${request}','${groups}'::jsonb)`)}
+ reset role;select test_assert((select quantity=5 from listings where id='${listing}'),'safe failures do not reserve stock');
+ select test_assert((select count(*)=0 from test_payment_sessions),'no new PG session');
+ select test_assert((select count(*)=0 from cart_order_requests),'no new request marker');`);
+});
+test('direct-only guard permits direct orders and remains closed to authenticated trigger calls',()=>{
+ tx(`${directGuard}${create()}reset role;
+ select test_assert((select payment_method='direct' and buyer_fee=0 from orders where id=${id}),'direct order without fee');
+ select test_assert(not has_function_privilege('authenticated','public.guard_direct_checkout_only()','EXECUTE'),'trigger not callable');`);
+});
+test('direct-only readiness checks the actual installed function, trigger definitions and permissions',()=>{
+ tx(`${directGuard}select test_assert((select prerequisites and function_exists and trigger_count=2 and secure from (${directCheckoutInspectSql}) readiness),'guard ready');
+ alter table orders disable trigger direct_checkout_only;
+ select test_assert((select not secure from (${directCheckoutInspectSql}) readiness),'disabled guard rejected');`);
+});
+test('existing approved PG orders retain cancellation and provider-confirmed refund after direct-only cutover',()=>{
+ tx(`${approved}${directGuard}${queue('buyer_cancel')}${claim}${finish}reset role;
+ select test_assert((select status='cancelled' from orders where id=${id}),'legacy refund preserved');`);
+});
+test('existing PG sessions recover their original request after direct-only cutover without creating a new session',()=>{
+ tx(`${begin}reset role;${directGuard}${identity(buyer)}
+ select test_assert(begin_test_payment('${request}','${groups}'::jsonb)=${sid},'same session recovered');`);
+});
 test('full approved trade preserves pricing and inventory through shipment and creates one contract-blocked settlement',()=>{
  tx(`${begin}
  reset role;select set_config('test.order',(select id::text from orders where test_payment_session_id=${sid}),true);

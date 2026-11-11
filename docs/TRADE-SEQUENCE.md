@@ -4,7 +4,7 @@ description: "웹 거래 완성의 개발 순서와 주문 예약·결제 승인
 
 # 주문부터 판매자 지급까지 검증하기
 
-현재 우선순위는 웹에서 실제 사용자의 거래를 끝까지 처리하는 것이다. Android/iOS 패키징은 이후다. 선택 근거는 [ADR-023](ADR-023-trade-completion-priority.md), 현재 구현은 [PAYMENTS](PAYMENTS.md), 제공자 선택 근거는 [PG 비교](PG-COMPARISON.md)에서 관리한다.
+초기 공개는 [ADR-027](ADR-027-direct-trade-beta.md)의 계좌 직거래 베타를 우선한다. PG 승인·플랫폼 정산·판매자 지급은 초기 범위에서 제외하며 아래 PG 단계는 기존 주문 보존과 후속 도입의 검증 기준이다. 베타의 개발·운영 순서는 [출시 준비](LAUNCH.md)가 원본이다. Android/iOS 패키징은 이후다. 현재 PG 구현은 [PAYMENTS](PAYMENTS.md), 후속 제공자 선택 근거는 [PG 비교](PG-COMPARISON.md)에서 관리한다.
 
 ‘거래 완료’는 결제창이 닫히거나 주문이 `completed`가 되는 것만으로 판정하지 않는다. 외부 결제·환불·실제 판매자 지급의 결과와 내부 이력이 일치해야 한다. 계약·정책·인증·외부 결과가 없는 상태를 성공으로 채우지 않는다.
 

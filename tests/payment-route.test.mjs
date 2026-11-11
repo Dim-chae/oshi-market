@@ -27,12 +27,16 @@ test('cross-site and missing bearer requests never read or mutate payment data',
 test('server verifies user rather than trusting bearer presence or submitted buyer',async()=>{
  const f=await fixture({authenticated:false});assert.equal((await f.invoke({action:'read',id:'00000000-0000-0000-0000-000000000246'})).status,401);assert.deepEqual(f.calls,[]);
 });
-test('begin uses user RLS then verified user scope for service RPC; response excludes private keys',async()=>{
+test('new safe payments are rejected before database or provider operations',async()=>{
  const f=await fixture();const response=await f.invoke({action:'begin',buyer:'attacker',requestId:'request',groups:[]});
- assert.equal(response.status,200);assert.equal(f.calls[0].name,'check_withdrawal_access');assert.equal(f.calls[1].name,'begin_test_payment');
- assert.equal(f.calls[2].args.p_buyer,'verified-buyer');
- const text=await response.text();assert.ok(!text.includes('PRIVATE'));assert.ok(!text.includes('fixture-only-service-key'));
+ assert.equal(response.status,410);assert.deepEqual(f.calls,[]);
  assert.equal(response.headers.get('cache-control'),'no-store');
+});
+test('existing payment sessions retain verified buyer access without exposing private keys',async()=>{
+ const f=await fixture();const response=await f.invoke({action:'read',id:'00000000-0000-0000-0000-000000000246'});
+ assert.equal(response.status,200);assert.equal(f.calls[0].name,'check_withdrawal_access');
+ assert.equal(f.calls[1].args.p_buyer,'verified-buyer');
+ const text=await response.text();assert.ok(!text.includes('PRIVATE'));assert.ok(!text.includes('fixture-only-service-key'));
 });
 test('unknown operations and malformed session ids cannot reach financial RPCs',async()=>{
  const f=await fixture();assert.equal((await f.invoke({action:'confirmed',id:'00000000-0000-0000-0000-000000000246'})).status,409);
@@ -42,7 +46,7 @@ test('oversized multibyte payment body never reaches financial RPCs',async()=>{
  const f=await fixture();
  const response=await f.invoke({action:'begin',groups:[],note:'가'.repeat(22000)},{'Content-Length':'1'});
  assert.equal(response.status,409);
- assert.deepEqual(f.calls.map(call=>call.name),['check_withdrawal_access']);
+ assert.deepEqual(f.calls,[]);
 });
 test('scheduler rejects absent, short or wrong secrets before contacting DB or PG',async()=>{
  let calls=0;

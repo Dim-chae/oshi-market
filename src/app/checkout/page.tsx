@@ -13,21 +13,9 @@ import { won } from "@/lib/format";
 import { useCartSummary } from "@/components/useCartSummary";
 import Link from "next/link";
 import { useAuth } from "@/components/useAuth";
-import { BUYER_FEE_RATE, type PaymentMethod } from "@/lib/pricing";
 import { STORE_LABEL, type StoreChain } from "@/lib/types";
 
 import { useCartOrder } from "@/components/useCartOrder";
-
-const PAYMENTS: { value: PaymentMethod; label: string }[] = [
-  {
-    value: "safe",
-    label: `안전결제 (수수료 ${Math.round(BUYER_FEE_RATE * 100)}%)`,
-  },
-  {
-    value: "direct",
-    label: "판매자에게 직접 계좌이체 (수수료 없음)",
-  },
-];
 
 // 지난번에 받은 편의점·점포를 다음 주문 기본값으로
 const PICKUP_KEY = "oshi-pickup";
@@ -41,7 +29,6 @@ export default function CheckoutPage() {
   // 반값택배면 판매자별로 받을 편의점·점포
   const [pickup, setPickup] = useState<Record<string, string>>({});
   const [chain, setChain] = useState<Record<string, StoreChain>>({});
-  const [payment, setPayment] = useState<PaymentMethod>("safe");
   const [recipient, setRecipient] = useState({
     name: "",
     phone: "",
@@ -52,7 +39,7 @@ export default function CheckoutPage() {
   const user = useAuth();
   const order = useCartOrder(user?.id);
   const busy = order.busy;
-  const { cart, loading, error: cartError, retry, unavailableIds } = useCartSummary({ payment });
+  const { cart, loading, error: cartError, retry, unavailableIds } = useCartSummary({ payment: "direct" });
   const [saved, setSaved] = useState<SavedPickup>({ stores: {} });
   useEffect(() => {
     try {
@@ -195,36 +182,14 @@ export default function CheckoutPage() {
 
       <Card>
         <h2 className="mb-3 font-bold text-[15px]">결제 방법</h2>
-        <div className="flex flex-col gap-2">
-          {PAYMENTS.map((p) => (
-            <button
-              key={p.value}
-              type="button"
-              onClick={() => setPayment(p.value)}
-              className={`rounded border px-3 py-3 text-left text-sm ${
-                p.value === payment
-                  ? "border-2 border-accent bg-accent-soft font-bold"
-                  : "border-line"
-              }`}
-            >
-              {p.label}
-            </button>
-          ))}
-        </div>
-        {payment === "direct" && (
-          <div className="mt-3 rounded bg-warn-soft p-3 text-xs leading-relaxed text-warn">
-            <b>안전거래 보호 대상이 아닙니다.</b> 미발송·상품 불일치 시 환불을
-            지원하지 않습니다.
-          </div>
-        )}
+        <p className="text-sm">판매자에게 직접 계좌이체 · 수수료 없음</p>
+        <p className="mt-3 text-xs text-warn">안전결제·대금 보관·자동 환불 미지원</p>
+        <p className="mt-2 text-xs text-point">테스트 주문 · 실제 송금 금지</p>
       </Card>
 
       <Card className="flex flex-col gap-1.5">
         <PriceRow label="상품·배송비" value={cart.subtotal} />
-        {payment === "safe" && (
-          <PriceRow label="안전결제 수수료" value={cart.buyerFee} />
-        )}
-        <PriceRow label="결제 금액" value={cart.total} strong />
+        <PriceRow label="주문 금액" value={cart.total} strong />
       </Card>
 
       </fieldset>
@@ -262,7 +227,7 @@ export default function CheckoutPage() {
                 p_pickup_chain: g.shipMethod === "half" ? chainOf(g) : null,
                 p_pickup_store: g.shipMethod === "half" ? storeOf(g).trim() : null,
               }));
-              const success = await order.submit({ payment, groups, pg: payment === "safe" && process.env.NEXT_PUBLIC_TEST_PAYMENTS_ENABLED === "true" });
+              const success = await order.submit({ payment: "direct", groups, pg: false });
               if (success) {
                 const half = cart.groups.find((g) => g.shipMethod === "half");
                 if (half) try {
@@ -272,9 +237,7 @@ export default function CheckoutPage() {
             }}
             className="h-12 w-full rounded bg-accent font-bold text-white hover:bg-accent-dark disabled:opacity-40"
           >
-            {payment === "safe"
-              ? `${won(cart.total)} 결제하기 (테스트)`
-              : `${won(cart.total)} 주문하기 (테스트)`}
+            {`${won(cart.total)} 주문하기 (테스트)`}
           </button>
         )}
       </div>

@@ -9,7 +9,7 @@ const subscribe = () => () => {};
 const clientReady = () => true;
 const serverReady = () => false;
 
-export function useCartSummary({ payment }: { payment?: PaymentMethod } = {}) {
+export function useCartSummary({ payment = "direct" }: { payment?: PaymentMethod } = {}) {
   const { ids, ship } = useCart();
   const ready = useSyncExternalStore(subscribe, clientReady, serverReady);
   const [revision, setRevision] = useState(0);

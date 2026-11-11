@@ -17,12 +17,12 @@ test('cart lookup failure keeps storage and recovers without a false empty state
  await page.route('**/rest/v1/listings?*',r=>{calls++;return calls===1?r.fulfill({status:400,json:{message:'read failed'}}):r.fulfill({json:[listing('one')]});});
  await page.goto('/cart');
  await expect(page.getByRole('alert').filter({hasText:'장바구니 조회 실패'})).toHaveText('장바구니 조회 실패');
- await expect(page.getByRole('link',{name:'결제하기',exact:true})).toHaveCount(0);
+ await expect(page.getByRole('link',{name:'주문하기',exact:true})).toHaveCount(0);
  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('oshi-cart')!))).toEqual(['one']);
  await page.screenshot({path:info.outputPath('cart-retry.png'),fullPage:true});
  await page.getByRole('button',{name:'다시 조회',exact:true}).click();
  await expect(page.getByText('매물 one',{exact:true})).toBeVisible();
- await expect(page.getByRole('link',{name:'결제하기',exact:true})).toBeVisible();
+ await expect(page.getByRole('link',{name:'주문하기',exact:true})).toBeVisible();
 });
 test('removing a cart line hides stale totals until the new lookup finishes',async({page})=>{
  await seed(page,['one','two']);let release:()=>void=()=>{};
@@ -35,7 +35,7 @@ test('removing a cart line hides stale totals until the new lookup finishes',asy
  await page.goto('/cart');await expect(page.getByText('매물 one',{exact:true})).toBeVisible();
  await page.getByRole('button',{name:'빼기',exact:true}).first().click();
  await expect(page.getByText('매물 one',{exact:true})).toHaveCount(0);
- await expect(page.getByRole('link',{name:'결제하기',exact:true})).toHaveCount(0);
+ await expect(page.getByRole('link',{name:'주문하기',exact:true})).toHaveCount(0);
  release();await expect(page.getByText('매물 two',{exact:true})).toBeVisible();
  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('oshi-cart')!))).toEqual(['two']);
 });
@@ -45,7 +45,7 @@ test('sold cart entries are removable and never shown as available checkout item
  await page.getByRole('button',{name:'판매 종료 매물 삭제'}).click();
  await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem('oshi-cart')!))).toEqual([]);
  await page.goto('/checkout');await expect(page.getByText('주문 가능한 매물 없음',{exact:true})).toBeVisible();
- await expect(page.getByRole('button',{name:/주문하기 \(테스트\)|결제하기 \(테스트\)/})).toHaveCount(0);
+ await expect(page.getByRole('button',{name:/주문하기 \(테스트\)|주문하기 \(테스트\)/})).toHaveCount(0);
 });
 test('corrupt browser cart and pickup shapes do not crash checkout',async({page})=>{
  await login(page);await page.addInitScript(()=>{
@@ -62,7 +62,6 @@ test('checkout loading failure is retryable and never submits an empty or stale 
  failed=false;await page.getByRole('button',{name:'다시 조회'}).click();await expect(page.getByLabel('받는 사람',{exact:true})).toBeVisible();
 });
 test('two sellers submit as one request; a lost response recovers after reload without active stock',async({page},info)=>{
- test.skip(process.env.NEXT_PUBLIC_TEST_PAYMENTS_ENABLED==='true','legacy simulation flow');
  await seed(page,['one','two']);let reserved=false,legacy=0;
  const requests:Record<string,unknown>[]=[];
  await page.route('**/rest/v1/listings?*',r=>r.fulfill({json:reserved?[]:[listing('one'),listing('two')]}));
@@ -72,7 +71,7 @@ test('two sellers submit as one request; a lost response recovers after reload w
   return requests.length===1?r.fulfill({status:400,json:{code:'FETCH_ERROR',message:'response lost'}}):r.fulfill({json:['order-one','order-two']});
  });
  await page.goto('/checkout');await fill(page);
- await page.getByRole('button',{name:/결제하기 \(테스트\)/}).click();
+ await page.getByRole('button',{name:/주문하기 \(테스트\)/}).click();
  await expect(page.getByRole('button',{name:'같은 주문 다시 확인'})).toBeVisible();
  await expect(page.getByLabel('받는 사람',{exact:true})).toHaveCount(0);
  await page.reload();await expect(page.getByRole('button',{name:'같은 주문 다시 확인'})).toBeVisible();
