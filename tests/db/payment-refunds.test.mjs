@@ -4,6 +4,7 @@ import { execFileSync, spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { setTimeout } from 'node:timers/promises';
 import {directCheckoutInspectSql} from '../../scripts/direct-checkout-setup.mjs';
+import {claimRefundInspectSql} from '../../scripts/claim-refund-setup.mjs';
 
 const container = `oshi-pg-refunds-${process.pid}`;
 const buyer = '00000000-0000-0000-0000-000000000002';
@@ -55,6 +56,52 @@ const queue=(kind,who=buyer)=>`${identity(who)} select set_config('test.refund',
 const claim=`reset role; select pg_refund_operation(${rid},'claim');`;
 const finish=`reset role; select pg_refund_operation(${rid},'finish','pg-transaction');`;
 const directGuard=file('../../supabase/058_direct_checkout_only.sql').replace(/^begin;\s*/i,'').replace(/commit;\s*$/i,'');
+const receiptGuard=file('../../supabase/059_direct_claim_refund_receipt.sql').replace(/^begin;\s*/i,'').replace(/commit;\s*$/i,'');
+const directClaim=`${create()}${accept}${report}${confirm}${identity(owner)}select ship_order(${id},'택배','123');
+ ${identity(buyer)}select file_claim(${id},'grade','상태 불일치',array['https://example.test/item-photo']);`;
+const partialAgreement=`${identity(owner)}select respond_claim(${id},'refund',3000);${identity(buyer)}select answer_refund(${id},true);`;
+test('direct refund readiness detects old and new function bodies and permissions',()=>{
+ tx(`${directGuard}select test_assert((select prerequisites and previous_ready and column_count=0 and function_count=0 from (${claimRefundInspectSql}) readiness),'previous wrappers verified');
+ ${receiptGuard}select test_assert((select secure and column_count=3 and function_count=2 from (${claimRefundInspectSql}) readiness),'receipt wrappers verified');`);
+});
+test('direct partial refund agreement and seller report do not complete the order before buyer receipt',()=>{
+ tx(`${directGuard}${receiptGuard}${directClaim}${partialAgreement}reset role;
+ select test_assert((select status='claimed' and completed_at is null from orders where id=${id}),'agreement is not refund');
+ select test_assert((select status='refund_pending' and resolved_at is null from claims where order_id=${id}),'await seller transfer');
+ ${identity(owner)}select report_direct_claim_refund(${id});reset role;
+ select test_assert((select status='claimed' from orders where id=${id}),'seller report is not receipt');
+ ${identity(buyer)}select confirm_direct_claim_refund(${id});reset role;
+ select test_assert((select status='completed' from orders where id=${id}),'buyer confirms receipt');
+ select test_assert((select status='resolved' and refund_reported_at is not null and refund_received_at is not null from claims where order_id=${id}),'receipt recorded');`);
+});
+test('direct return inventory stays reserved until refund receipt and is restored only once',()=>{
+ tx(`${directGuard}${receiptGuard}${directClaim}${identity(owner)}select respond_claim(${id},'return',null);
+ ${identity(buyer)}select ship_return(${id},'택배 123456');${identity(owner)}select confirm_return(${id});reset role;
+ select test_assert((select quantity=4 from listings where id='${listing}'),'return receipt has not restored inventory');
+ select test_assert((select refund_amount=13800 and direct_refund_kind='return' and status='refund_pending' from claims where order_id=${id}),'full agreed refund');
+ ${identity(owner)}select report_direct_claim_refund(${id});${identity(buyer)}select confirm_direct_claim_refund(${id});
+ ${rejected(`select confirm_direct_claim_refund(${id})`)}reset role;
+ select test_assert((select status='returned' from orders where id=${id}),'returned only after refund');
+ select test_assert((select quantity=5 and status='hidden' from listings where id='${listing}'),'stock restored once and hidden');`);
+});
+test('refund receipt cannot be advanced by wrong actor, anonymous caller, skipped stages or withdrawal',()=>{
+ tx(`${directGuard}${receiptGuard}${directClaim}${partialAgreement}
+ ${rejected(`select report_direct_claim_refund(${id})`)}
+ ${rejected(`select confirm_direct_claim_refund(${id})`)}
+ ${rejected(`select withdraw_claim(${id})`)}
+ ${identity(other)}${rejected(`select report_direct_claim_refund(${id})`)}${rejected(`select confirm_direct_claim_refund(${id})`)}
+ reset role;set local role anon;${rejected(`select report_direct_claim_refund(${id})`)}
+ ${identity(owner)}select report_direct_claim_refund(${id});
+ ${rejected(`select confirm_direct_claim_refund(${id})`)}${rejected(`select report_direct_claim_refund(${id})`)}
+ ${identity(buyer)}select confirm_direct_claim_refund(${id});`);
+});
+test('receipt migration preserves PG partial refund evidence and forbids direct refund RPCs on PG orders',()=>{
+ tx(`${approved}${directGuard}${receiptGuard}${identity(owner)}select respond_order(${id},true);select ship_order(${id},'택배','123');
+ ${identity(buyer)}select file_claim(${id},'grade','하자 확인',array['https://example.test/photo']);
+ ${identity(owner)}select respond_claim(${id},'refund',3000);${rejected(`select report_direct_claim_refund(${id})`)}
+ ${identity(buyer)}select answer_refund(${id},true);reset role;
+ select test_assert((select status='claimed' and pg_refund_pending from orders where id=${id}),'PG still awaits provider evidence');`);
+});
 test('direct-only guard rejects safe single orders, atomic orders and PG sessions without reserving stock',()=>{
  tx(`${directGuard}${identity(buyer)}
  ${rejected(`select place_order('${seller}',array['${listing}']::uuid[],'normal','safe','홍길동','01012345678','서울 중구 세종대로 110',null,null)`)}

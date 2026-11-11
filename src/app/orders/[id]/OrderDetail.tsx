@@ -327,6 +327,7 @@ export function OrderDetail({ id }: { id: string }) {
         <ReviewBox orderId={order.id} />
       )}
 
+      {!order.pg_refund_pending && <Link href={`/orders/${id}/claim`} className="mx-4 inline-flex min-h-11 items-center text-sm underline">클레임 상세</Link>}
       {!order.pg_refund_pending && <ClaimSection
         order={order}
         isSeller={isSeller}

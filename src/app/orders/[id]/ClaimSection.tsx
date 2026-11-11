@@ -9,6 +9,7 @@ import { won } from "@/lib/format";
 import { uploadListingPhotos } from "@/lib/photos";
 import { supabase } from "@/lib/supabase";
 import type { Order } from "@/lib/types";
+import Link from "next/link";
 
 type Claim = {
   reason: "grade" | "missing" | "damaged" | "other";
@@ -21,9 +22,14 @@ type Claim = {
     | "returning"
     | "disputed"
     | "resolved"
-    | "withdrawn";
+    | "withdrawn"
+    | "refund_pending"
+    | "refund_reported";
   refund_amount: number | null;
   return_tracking: string | null;
+  direct_refund_kind: "partial" | "return" | null;
+  refund_reported_at: string | null;
+  refund_received_at: string | null;
 };
 
 const REASONS: { value: Claim["reason"]; label: string }[] = [
@@ -41,6 +47,8 @@ const STATUS_LABEL: Record<Claim["status"], string> = {
   disputed: "운영자 확인 중",
   resolved: "처리 완료",
   withdrawn: "클레임 취소",
+  refund_pending: "환불 송금 대기",
+  refund_reported: "환불 수령 확인 대기",
 };
 
 const MAX_PHOTOS = 4;
@@ -52,7 +60,7 @@ export function ClaimSection({
   userId,
   onChanged,
 }: {
-  order: Order;
+  order: Pick<Order, "id" | "status" | "test_payment_session_id" | "payment_method">;
   isSeller: boolean;
   userId: string;
   onChanged: () => void;
@@ -66,14 +74,18 @@ export function ClaimSection({
   const [tracking, setTracking] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [loadError, setLoadError] = useState(false);
 
   const load = useCallback(async () => {
-    const { data } = await supabase
-      .from("claims")
-      .select("reason, detail, photos, status, refund_amount, return_tracking")
-      .eq("order_id", order.id)
-      .maybeSingle<Claim>();
-    setClaim(data);
+    try {
+      const { data, error } = await supabase
+        .from("claims")
+        .select("reason, detail, photos, status, refund_amount, return_tracking, direct_refund_kind, refund_reported_at, refund_received_at")
+        .eq("order_id", order.id)
+        .maybeSingle<Claim>();
+      if (error) { setLoadError(true); return; }
+      setClaim(data); setLoadError(false);
+    } catch { setLoadError(true); }
   }, [order.id]);
 
   useEffect(() => {
@@ -115,7 +127,11 @@ export function ClaimSection({
     });
   }
 
-  if (claim === undefined) return null;
+  if (loadError) return <Card>
+    <p role="alert" className="text-sm text-point">클레임 조회 실패</p>
+    <button type="button" onClick={() => void load()} className="min-h-11 text-sm underline">클레임 다시 조회</button>
+  </Card>;
+  if (claim === undefined) return <p role="status" className="py-4 text-center text-sm text-sub">클레임 조회 중</p>;
 
   // 아직 신고 없음: 배송 중일 때 구매자에게만 신고 버튼
   if (!claim || claim.status === "withdrawn") {
@@ -149,6 +165,8 @@ export function ClaimSection({
           ))}
         </div>
         <textarea
+          aria-label="클레임 내용"
+          maxLength={2000}
           value={detail}
           onChange={(e) => setDetail(e.target.value)}
           rows={3}
@@ -244,7 +262,7 @@ export function ClaimSection({
         ))}
       </div>
       {claim.refund_amount !== null && (
-        <p className="mt-2 text-sm">부분환불 {won(claim.refund_amount)}</p>
+        <p className="mt-2 text-sm">{claim.direct_refund_kind === "return" ? "환불" : "부분환불"} {won(claim.refund_amount)}</p>
       )}
       {claim.return_tracking && (
         <p className="mt-1 text-sm">반송 {claim.return_tracking}</p>
@@ -310,7 +328,7 @@ export function ClaimSection({
             onClick={() => run("answer_refund", { p_accept: true })}
             className="h-11 flex-1 rounded bg-accent text-sm font-bold text-white"
           >
-            수락 (거래 종료)
+            {order.payment_method === "direct" ? "환불 합의" : "수락 (거래 종료)"}
           </button>
           <button
             disabled={busy}
@@ -346,11 +364,22 @@ export function ClaimSection({
           onClick={() => run("confirm_return", {})}
           className="mt-3 h-11 w-full rounded bg-accent text-sm font-bold text-white"
         >
-          반품 받음 (전액 환불)
+          {order.payment_method === "direct" ? "반품 받음" : "반품 받음 (전액 환불)"}
         </button>
       )}
 
-      {open && !isSeller && claim.status !== "returning" && (
+      {open && ["refund_pending", "refund_reported"].includes(claim.status) && <div className="mt-3 border-t border-line pt-3">
+        {isSeller && claim.status === "refund_pending" && <button type="button" disabled={busy}
+          onClick={() => { if (confirm("환불 송금 알림을 보낼까요?")) void run("report_direct_claim_refund", {}); }}
+          className="h-11 w-full rounded bg-accent text-sm font-bold text-white disabled:opacity-40">환불 송금 알림</button>}
+        {!isSeller && claim.status === "refund_reported" && <button type="button" disabled={busy}
+          onClick={() => { if (confirm("환불금 수령을 확인할까요?")) void run("confirm_direct_claim_refund", {}); }}
+          className="h-11 w-full rounded bg-accent text-sm font-bold text-white disabled:opacity-40">환불금 수령 확인</button>}
+        {claim.refund_reported_at && <p className="mt-2 text-xs text-sub">송금 알림 {new Date(claim.refund_reported_at).toLocaleString("ko-KR")}</p>}
+        <Link href="/support" className="mt-2 inline-flex min-h-11 items-center text-sm underline">환불 미수령·분쟁 문의</Link>
+      </div>}
+      {claim.refund_received_at && <p className="mt-2 text-xs text-sub">환불 수령 확인 {new Date(claim.refund_received_at).toLocaleString("ko-KR")}</p>}
+      {open && !isSeller && ["open", "refund_offered", "return_requested", "disputed"].includes(claim.status) && (
         <button
           disabled={busy}
           onClick={() => run("withdraw_claim", {})}
@@ -359,7 +388,7 @@ export function ClaimSection({
           클레임 취소
         </button>
       )}
-      {error && <p className="mt-2 text-center text-xs text-point">{error}</p>}
+      {error && <p role="alert" className="mt-2 text-center text-xs text-point">{error}</p>}
     </Card>
   );
 }
