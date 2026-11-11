@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {setTimeout} from 'node:timers/promises';
 import {withdrawalInspectSql} from '../../scripts/withdrawal-setup.mjs';
+import {cartAccessInspectSql} from '../../scripts/cart-order-access-setup.mjs';
 const box=`oshi-withdrawal-${process.pid}`;
 const actor='00000000-0000-0000-0000-000000000001',buyer='00000000-0000-0000-0000-000000000002',owner='00000000-0000-0000-0000-000000000003',member='00000000-0000-0000-0000-000000000004';
 const as=id=>`reset role; select set_config('request.jwt.claim.sub','${id}',true); set local role authenticated;`;
@@ -14,6 +15,7 @@ const file=p=>readFileSync(new URL(p,import.meta.url),'utf8');
 const sql=q=>execFileSync('docker',['exec','-i',box,'psql','-h','127.0.0.1','-U','postgres','-v','ON_ERROR_STOP=1','-At'],{input:q,encoding:'utf8',stdio:['pipe','pipe','pipe']});
 const tx=q=>sql(`begin; ${q} rollback;`);
 const request=id=>`${as(id)} select set_config('test.request',request_withdrawal('사유')::text,true);`;
+const migration=path=>file(path).replace(/^begin;\s*/i,'').replace(/commit;\s*$/i,'');
 before(async()=>{
  execFileSync('docker',['run','--rm','-d','--network','none','--name',box,'-e','POSTGRES_HOST_AUTH_METHOD=trust','postgres:17-alpine'],{stdio:'pipe'});
  for(let n=0;n<60;n++){try{sql('select 1');break;}catch(e){if(n===59)throw e;await setTimeout(250);}}
@@ -39,6 +41,23 @@ before(async()=>{
  sql(`select test_assert(prerequisites and object_count=2 and secure and media_guard,'deployment inspection') from (${withdrawalInspectSql}) s;`);
 });
 after(()=>{try{execFileSync('docker',['rm','-f',box],{stdio:'pipe'});}catch{}});
+test('new cart request schema reproduces withdrawal readiness failure and 060 restores the full gate',()=>{
+ tx(`${migration('../../supabase/057_atomic_cart_orders.sql')}
+ select test_assert((select not secure from (${withdrawalInspectSql}) state),'057 missing restrictive policy is detected');
+ select test_assert((select table_exists and policy_count=0 and trigger_count=0 from (${cartAccessInspectSql}) state),'targeted missing guards');
+ ${migration('../../supabase/060_cart_order_withdrawal_access.sql')}
+ select test_assert((select secure from (${cartAccessInspectSql}) state),'cart guards verified');
+ select test_assert((select secure from (${withdrawalInspectSql}) state),'full withdrawal gate restored');
+ alter table cart_order_requests disable trigger withdrawal_write_guard;
+ select test_assert((select not secure from (${cartAccessInspectSql}) state),'disabled cart write guard rejected');`);
+});
+test('withdrawn account context cannot insert into cart request history even through a privileged caller',()=>{
+ tx(`${migration('../../supabase/057_atomic_cart_orders.sql')}${migration('../../supabase/060_cart_order_withdrawal_access.sql')}
+ ${request(member)}${op('begin')}
+ select set_config('request.jwt.claim.sub','${member}',true);
+ select test_rejected('insert into cart_order_requests(buyer_id,request_id,request_hash) values(''${member}'',gen_random_uuid(),''test'')');
+ select test_assert((select count(*)=0 from cart_order_requests),'blocked before history write');`);
+});
 test('approval is privileged, blocks self-approval and rechecks newly active transactions',()=>{
  tx(`${request(member)} select test_rejected('select withdrawal_operation(${rid},''${actor}'',''begin'')');
  ${service} update orders set buyer_id='${member}',status='paid',direct_payment_status='awaiting_payment';
