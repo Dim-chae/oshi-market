@@ -88,11 +88,14 @@ export function OrderDetail({ id }: { id: string }) {
   }
 
   if (user === undefined) return null;
+  if (user === null) return <Card>
+    <Link href={`/login?next=${encodeURIComponent(`/orders/${id}`)}`} className="inline-flex min-h-11 items-center text-sm underline">로그인 필요</Link>
+  </Card>;
   if (order === undefined) return error ? <Card>
     <p role="alert" className="text-sm text-point">{error}</p>
     <button type="button" className="min-h-11 text-sm underline" onClick={() => { setError(""); void load(); }}>다시 조회</button>
-  </Card> : null;
-  if (user === null || order === null) {
+  </Card> : <Card><p role="status" className="text-sm">주문 확인 중</p></Card>;
+  if (order === null) {
     return (
       <p className="py-16 text-center text-sm text-sub">
         주문을 찾을 수 없습니다

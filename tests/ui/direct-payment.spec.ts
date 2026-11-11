@@ -33,11 +33,23 @@ async function open(page: Page, options: { state?: string | null; seller?: boole
 const report = (page: Page) => page.getByRole("button", { name: "입금 알림 (테스트)", exact: true });
 const confirm = (page: Page) => page.getByRole("button", { name: "확인", exact: true });
 
+test("signed out order visitors get a login destination instead of a blank page", async ({ page }) => {
+  let reads = 0;
+  await page.route("**/rest/v1/orders?*", route => { reads++; return route.fulfill({ json: null }); });
+  await page.goto(`/orders/${id}`);
+  await expect(page.getByRole("link", { name: "로그인 필요", exact: true })).toHaveAttribute("href", `/login?next=${encodeURIComponent(`/orders/${id}`)}`);
+  expect(reads).toBe(0);
+});
+
 test("buyer sees payment wait and test warning, never shipment permission", async ({ page }, info) => {
   await open(page);
   await expect(page.getByRole("heading", { name: "입금 대기", exact: true })).toBeVisible();
   await expect(page.getByText("테스트 주문 · 실제 송금 금지")).toBeVisible();
   await expect(page.getByText("테스트 은행 123456789 (테스트 판매자)")).toBeVisible();
+  const lookup = page.getByRole("link", { name: "더치트에서 조회 ›", exact: true });
+  await expect(lookup).toHaveAttribute("href", "https://thecheat.co.kr");
+  await expect(lookup).toHaveAttribute("target", "_blank");
+  await expect(lookup).toHaveAttribute("rel", "noreferrer");
   await expect(report(page)).toBeVisible();
   await expect(page.getByRole("button", { name: "입금 확인 (테스트)" })).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "송장 입력" })).toHaveCount(0);
