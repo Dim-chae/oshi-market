@@ -1,5 +1,5 @@
 ---
-description: "Oshi Market local development, automated tests, launch readiness, availability checks, and Cloudflare Workers deployment using repository secrets."
+description: "Oshi Market development, tests, bank transfer beta preparation, availability checks, and Cloudflare deployment with incremental database readiness checks."
 ---
 
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
@@ -87,7 +87,8 @@ Before the first deployment:
 
 1. Apply [037_admin_claims.sql](supabase/037_admin_claims.sql) through Supabase SQL
    Editor after the existing migrations. This adds the admin-only claim queue,
-   decisions, and audit history. The workflow does not apply database migrations.
+   decisions, and audit history. The workflow prepares only its explicitly listed
+   incremental migrations; it does not provision the complete baseline schema.
 2. Open **Settings → Secrets and variables → Actions → Variables**. Under
    **Repository variables**, set `NEXT_PUBLIC_SUPABASE_URL` and
    `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to the public project values used locally.
@@ -127,6 +128,19 @@ automatically approve pending requests. See [withdrawal operations](docs/WITHDRA
 for deletion, private retention, retries, access guards and remaining retention decisions.
 
 ## Launch readiness and availability
+
+The initial beta is being prepared for bank transfers directly to sellers.
+New safe payment checkout is disabled in the UI, API, and database by migration 058. Migration 059 separates
+refund agreement, seller transfer notice, and buyer receipt confirmation. Existing
+payment sessions and their refund handling are preserved. Actual transfers stay
+prohibited until seller verification, policies, dispute operations, and checks with
+real accounts meet the [beta launch conditions](docs/LAUNCH.md#계좌-직거래-베타-전환-순서).
+
+The workflow prepares migration 060 before the global withdrawal readiness check
+when the existing 057 cart request table lacks its withdrawal policy and write
+guard. It checks again after preparing 057, then prepares 058 and 059 before app
+deployment. Partial or unexpected definitions stop deployment. This workflow does
+not enable migration 044 or live trading.
 
 See the [current launch assessment](docs/LAUNCH.md) for open release blockers and the
 [operator setup steps](docs/LAUNCH-SETUP.md) for contracts, login SMTP, policy inputs,

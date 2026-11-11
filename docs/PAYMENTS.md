@@ -69,7 +69,7 @@ description: "계좌 직거래 베타에서 신규 PG 생성 차단·기존 테�
 
 | 설정 | 역할 |
 | --- | --- |
-| `NEXT_PUBLIC_TEST_PAYMENTS_ENABLED=true` | 빌드 시 안전결제를 PG 테스트 세션으로 연결. 기본 비활성 |
+| `NEXT_PUBLIC_TEST_PAYMENTS_ENABLED` | 이전 신규 PG 진입 설정. 현재 신규 주문에는 사용하지 않으며 설정만으로 안전결제 재개 불가 |
 | `PAYMENTS_MODE=test`, `TOSS_CLIENT_KEY`, `TOSS_SECRET_KEY` | 기존 테스트 키 전용 전송 설정 |
 | `SUPABASE_SERVICE_ROLE_KEY` | 서버만 사용하는 결제 근거 기록 권한. 브라우저·문서·평문 파일에 저장 금지 |
 | `TOSS_WEBHOOK_SECURITY_KEY` | 웹훅 원문 HMAC 검증용 64자 Hex 보안 키. 서버 비밀 값 |
@@ -93,7 +93,7 @@ description: "계좌 직거래 베타에서 신규 PG 생성 차단·기존 테�
 
 ## 배포 설정과 활성화
 
-GitHub Repository Secrets에 `TOSS_CLIENT_KEY`, `TOSS_SECRET_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `PAYMENTS_RECONCILE_SECRET`, `TOSS_WEBHOOK_SECURITY_KEY`를 등록한다. GitHub Variable `NEXT_PUBLIC_TEST_PAYMENTS_ENABLED`는 실제 테스트 상점 검증 후에만 `true`로 켠다. 비밀 값은 채팅·문서·파일에 넣지 않는다.
+GitHub Repository Secrets에 `TOSS_CLIENT_KEY`, `TOSS_SECRET_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `PAYMENTS_RECONCILE_SECRET`, `TOSS_WEBHOOK_SECURITY_KEY`를 등록한다. 이 키는 기존 PG 주문 처리와 후속 제공자 검증을 위한 것이며 계좌 직거래 베타에 신규 PG를 열지 않는다. 후속 재개는 별도 결정·DB/API/UI 변경과 실제 테스트 상점 검증이 필요하다. 비밀 값은 채팅·문서·파일에 넣지 않는다.
 
 `npm run deploy`의 사전 검사는 활성화 시 필요한 설정과 테스트 키 형식을 검사한다. 배포 성공 후에는 프로젝트에 설치된 Wrangler의 `secret bulk`에 표준입력으로 서버 비밀 값과 `PAYMENTS_MODE=test`를 전달한다. 대상은 기존 `oshi-market` Worker다. 키는 명령 인수·평문 파일·출력에 넣지 않는다. UI 비활성·키 미등록 배포는 비밀 값 등록을 실행하지 않는다. 키를 모두 준비하면 UI를 끈 상태에서도 서버 키부터 등록해 실제 테스트 상점 검증을 진행할 수 있다. Workers 비밀 값 등록 실패는 배포 작업 실패로 남으며 실제 동작 확인 전 활성화 완료로 안내하지 않는다.
 
