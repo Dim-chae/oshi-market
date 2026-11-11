@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { recentTradesInspectSql, recentTradesMigrationSql, recentTradesPending } from '../../scripts/recent-trades-setup.mjs';
 import { setTimeout } from 'node:timers/promises';
 const container = `oshi-trades-${process.pid}`;
-const sql = input => execFileSync('docker', ['exec', '-i', container, 'psql', '-U', 'postgres', '-v', 'ON_ERROR_STOP=1', '-At'], {input, encoding:'utf8', stdio:['pipe','pipe','pipe']});
+const sql = input => execFileSync('docker', ['exec', '-i', container, 'psql', '-h', '127.0.0.1', '-U', 'postgres', '-v', 'ON_ERROR_STOP=1', '-At'], {input, encoding:'utf8', stdio:['pipe','pipe','pipe']});
 const tx = input => sql(`begin; ${input} rollback;`);
 const file = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const oid = n => `00000000-0000-0000-0000-${String(n).padStart(12,'0')}`;
