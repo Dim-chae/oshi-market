@@ -1,5 +1,7 @@
 "use client";
 
+import { VerificationEntry } from "@/components/VerificationEntry";
+
 import { displayPhotoUrl } from "@/lib/dev-supabase";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -124,6 +126,7 @@ export function SellerProfileEditor({ userId, onSaved }: { userId: string; onSav
           {error && <p role="alert" className="mt-3 text-sm text-point">{error}</p>}
         </form>
       )}
+      <div className="px-4 pb-4 md:px-0"><VerificationEntry /></div>
       <Link href="/me/withdraw" className="mx-4 mt-auto self-start py-5 text-xs text-sub underline underline-offset-2 md:mx-0">회원 탈퇴</Link>
     </section>
   );

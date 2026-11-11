@@ -18,7 +18,7 @@ export function TradeAccessGate({ purpose, next, children }: {
   if (tradeAllowed(eligibility, purpose)) return children;
   return <Card>
     <h2 className="mb-3 text-base font-bold">{eligibility?.identityVerified ? "본인 명의 계좌 검증 필요" : "본인인증 필요"}</h2>
-    <p className="mb-4 text-sm leading-6">{purpose === "buy" ? "첫 구매 전 본인인증 · 구매·판매 공통 사용" : "판매 전 본인인증·본인 명의 계좌 검증"}</p>
-    <Link href={`/me/verification?next=${encodeURIComponent(next)}`} className="flex min-h-12 items-center justify-center rounded bg-accent px-4 text-sm font-bold text-white">인증 상태 확인</Link>
+    <p className="mb-4 text-sm leading-6">{!eligibility?.identityVerified ? "구매, 판매를 하려면 본인인증이 필요합니다." : "판매 전 본인 명의 계좌 검증 필요"}</p>
+    <Link href={`/me/verification?next=${encodeURIComponent(next)}`} className="flex min-h-12 items-center justify-center rounded bg-accent px-4 text-sm font-bold text-white">{eligibility?.identityVerified ? "인증 상태 확인" : "본인인증"}</Link>
   </Card>;
 }

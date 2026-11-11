@@ -11,6 +11,7 @@ import { Thumb } from "@/components/Thumb";
 import { useAuth } from "@/components/useAuth";
 import { listingName, won } from "@/lib/format";
 import { SellerProfileEditor } from "./SellerProfileEditor";
+import { VerificationEntry } from "@/components/VerificationEntry";
 import { WishList } from "./WishList";
 import { supabase } from "@/lib/supabase";
 import {
@@ -590,6 +591,7 @@ export function MyPage() {
             ›
           </span>
         </button>
+        <div className="mt-5"><VerificationEntry /></div>
       </div>
 
       <div className={group}>
@@ -604,7 +606,6 @@ export function MyPage() {
           }
         />
         <Row label="구매내역" href="/orders" />
-        <Row label="본인·계좌 인증" href="/me/verification" />
         <Row label="위시리스트" onClick={() => go("wish")} />
         <Row
           label="내 매물"
