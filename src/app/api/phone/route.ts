@@ -11,7 +11,7 @@ export async function POST(request: Request) {
     const token = /^Bearer (.+)$/.exec(request.headers.get('authorization') ?? '')?.[1];
     if (!token) return reply('로그인 필요', 401);
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-    const client = createClient(url, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, { auth: { persistSession: false } });
+    const client = createClient(url, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, { global: { headers: { Authorization: `Bearer ${token}` } }, auth: { persistSession: false } });
     const { data: { user }, error } = await client.auth.getUser(token);
     if (error || !user) return reply('로그인 필요', 401);
     const { action, phone, code } = JSON.parse(await readBoundedText(request, 2048));
