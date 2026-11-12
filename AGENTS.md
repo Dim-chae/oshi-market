@@ -84,7 +84,7 @@ CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... npm run deploy
 - `/sell` 판매 등록 (탭바 없는 전체 화면)
 - `/cart`, `/checkout`, `/orders`(`?tab=sell`이면 판매내역), `/orders/[id]`(수락·송장·구매확정·클레임·후기)
 - `/me` MY (`?v=profile|shipping|bank|listings|wish`), `/me/notifications`(알림 설정), `/me/withdraw`(탈퇴 신청), `/notifications`, `/admin`(상품·장르 요청, 클레임, 판매글 관리)
-- 데이터 함수는 `src/lib/data.ts` (`getMarketplaceListings`는 홈·검색·장르의 개별 매물, `getItemCatalog`는 별도 카탈로그 집계, `getFeed`는 판매자·빈 장바구니 목록, `getFranchises`는 서버 메모리 5분 캐시). 기존 상품·자유 매물 비교 주소를 보존한다. [ADR-030](docs/ADR-030-marketplace-catalog-beta.md) 참고. 2026-11-12 분리 변경은 로컬 구현 상태이며 운영 적용 여부는 WORKLOG에서 확인한다.
+- 데이터 함수는 `src/lib/data.ts` (`getMarketplaceListings`는 홈·검색·장르의 개별 매물, `getItemCatalog`는 별도 카탈로그 집계, `getFeed`는 판매자·빈 장바구니 목록, `getFranchises`는 서버 메모리 5분 캐시). 기존 상품·자유 매물 비교 주소를 보존한다. [ADR-030](docs/ADR-030-marketplace-catalog-beta.md) 참고. 2026-11-12 분리 변경은 원격 검사·운영 배포·모바일/PC 확인을 완료했다. 실제 적용 근거는 WORKLOG에서 확인한다.
 - md(768px) 이상: `DesktopHeader` + max-w-5xl 본문, 하단 `TabBar` 숨김
 
 ## 7. 꼭 지킬 규칙
