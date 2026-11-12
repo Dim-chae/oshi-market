@@ -92,15 +92,14 @@ test('ordinary genre filters work for uncatalogued listings and retain price ord
   await page.goto('/browse?f=카탈로그검증&c=캐릭터 A&type=plush&sort=price-asc');
   await expect(page.locator('a[data-listing-id]')).toHaveCount(1);
   await expect(page.locator('a[data-listing-id]')).toHaveAttribute('href','/listings/identity-0');
-  await page.getByRole('navigation',{name:'캐릭터',exact:true}).getByRole('link',{name:'전체 캐릭터',exact:true}).click();
+  await page.getByLabel('캐릭터',{exact:true}).selectOption('');
   await expect.poll(() => new URL(page.url()).searchParams.get('c')).toBeNull();
   await expect(page.locator('a[data-listing-id]')).toHaveCount(8);
   await expect(page.getByLabel('매물 정렬')).toHaveValue('price-asc');
-  await expect(page.getByRole('navigation',{name:'굿즈 종류'}).getByRole('link',{name:'인형',exact:true})).toHaveAttribute('aria-current','page');
+  await expect(page.getByLabel('굿즈 종류')).toHaveValue('plush');
   const cards=page.locator('a[data-listing-id]');
   await expect(cards.first()).toHaveAttribute('data-listing-id','identity-0');
   await page.getByLabel('매물 정렬').selectOption('price-desc');
-  await page.getByRole('button',{name:'정렬 적용',exact:true}).click();
   await expect(page).toHaveURL(/sort=price-desc/);
   await expect(cards.first()).toHaveAttribute('data-listing-id','ready-1');
   await page.reload();await expect(page.getByLabel('매물 정렬')).toHaveValue('price-desc');

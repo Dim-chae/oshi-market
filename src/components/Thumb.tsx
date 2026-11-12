@@ -55,6 +55,10 @@ const ICON: Record<GoodsType | "default", React.ReactNode> = {
   default: <rect x="11" y="11" width="26" height="26" rx="7" />,
 };
 
+export function GoodsIcon({ type, className = "w-1/2" }: { type?: GoodsType; className?: string }) {
+  return <svg viewBox="0 0 48 48" fill="currentColor" className={className} aria-hidden="true">{ICON[type ?? "default"]}</svg>;
+}
+
 export function Thumb({
   src,
   type,
@@ -76,9 +80,7 @@ export function Thumb({
     <div
       className={`flex items-center justify-center bg-[#ececec] text-[#d6d6d6] ${className}`}
     >
-      <svg viewBox="0 0 48 48" fill="currentColor" className="w-1/2">
-        {ICON[type ?? "default"]}
-      </svg>
+      <GoodsIcon type={type} />
     </div>
   );
 }

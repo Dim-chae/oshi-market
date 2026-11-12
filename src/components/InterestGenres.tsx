@@ -55,7 +55,7 @@ export function InterestGenres({
   return (
     <>
       {/* 전체 · 관심 장르 칩 한 줄. 선택은 추천 목록에만 적용 */}
-      <div className="flex gap-1.5 overflow-x-auto">
+      <div className="flex flex-wrap gap-1.5">
         {["", ...mine].map((name) => (
           <button
             key={name || "all"}

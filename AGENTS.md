@@ -1,5 +1,5 @@
 ---
-description: "오시마켓 개발 인수인계: 개별 매물 장터·카탈로그 베타, 실행·배포, DB 변경, 화면·문구 규칙, 신고 운영과 출시 준비 작업."
+description: "오시마켓 개발 인수인계: 공통 탐색·즉시 필터·개별 매물 장터·카탈로그 베타, 실행·배포, DB 변경, 화면·문구 규칙, 신고 운영과 출시 준비 작업."
 ---
 
 <!-- BEGIN:nextjs-agent-rules -->
@@ -77,7 +77,8 @@ CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... npm run deploy
 
 ## 6. 화면 (src/app)
 
-- `/` 홈: 개별 추천 매물 10개·모든 장르 최근 등록 매물 60개. 장르 칩은 추천만 필터 (`HomeFeed`, `ListingCard`)
+- 공통 탐색: 카테고리와 동급 매물/카탈로그 탭. 장르를 고른 뒤 캐릭터 선택, 페이지 데이터에서 즉시 필터. [탐색 화면](docs/DISCOVERY.md)·[ADR-031](docs/ADR-031-discovery-navigation.md) 참고. 운영 적용은 WORKLOG에서 확인한다.
+- `/` 홈: 공통 탐색·안내 배너·주요 굿즈 종류 바로가기 뒤에 개별 추천 매물 10개·모든 장르 최근 등록 매물 60개. 장르 칩은 추천만 필터 (`HomeFeed`, `ListingCard`)
 - `/search` 첫 화면은 최근 검색어·장르 탐색·카탈로그 베타 진입. 검색어 입력 후 개별 매물 결과·정렬 표시 (단어 순서 무관, 장르·캐릭터 이름이면 `/browse`로)
 - `/browse`(매물 분류 필터), `/catalog`(승인 상품 전용 카탈로그 베타), `/products/[id]`(가격 비교·위시·"N명이 찾는 중"), `/group`(같은 이름 자유 매물)
 - `/listings/[id]`(넓은 화면 2단), `/listings/[id]/edit`, `/sellers/[id]`(소개·공개 장르·평점·후기, 본인 프로필 설정은 `/me?v=profile`)
