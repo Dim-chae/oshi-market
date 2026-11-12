@@ -7,18 +7,18 @@ async function eligible(page:Page){
 }
 test('home recommendations follow interests while newest listings keep every genre',async({page},info)=>{
  await page.addInitScript(()=>localStorage.setItem('oshi-interests',JSON.stringify(['치이카와'])));
- await page.goto('/');const rec=page.getByRole('region',{name:'추천 상품',exact:true}),recent=page.getByRole('region',{name:'최근 매물 등록 상품',exact:true});
- await expect(rec.getByRole('link').first()).toContainText('관심 장르 매물');
+ await page.goto('/');const rec=page.getByRole('region',{name:'추천 매물',exact:true}),recent=page.getByRole('region',{name:'최근 등록 매물',exact:true});
+ await expect(rec.locator('a[data-listing-id]').first()).toContainText('관심 장르 매물');
  await expect(recent.getByRole('link').first()).toContainText('다른 장르 새 매물');
  await rec.getByRole('button',{name:'치이카와',exact:true}).click();
- await expect(rec.getByRole('link')).toHaveCount(1);await expect(recent.getByRole('link').first()).toContainText('다른 장르 새 매물');
+ await expect(rec.locator('a[data-listing-id]')).toHaveCount(1);await expect(recent.getByRole('link').first()).toContainText('다른 장르 새 매물');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.screenshot({path:info.outputPath('home-sections.png'),fullPage:true});
 });
 test('authenticated wishlist signals rank an older matching product ahead of interests',async({page})=>{
  await login(page);await page.addInitScript(()=>localStorage.setItem('oshi-interests',JSON.stringify(['치이카와'])));
  await page.route('**/rest/v1/wishes?*',r=>r.fulfill({json:[{product_id:'home-product',franchise:'보컬로이드',keyword:'위시 상품'}]}));
- await page.goto('/');await expect(page.getByRole('region',{name:'추천 상품',exact:true}).getByRole('link').first()).toHaveAttribute('href','/products/home-product');
- await expect(page.getByRole('region',{name:'최근 매물 등록 상품',exact:true}).getByRole('link').first()).toContainText('다른 장르 새 매물');
+ await page.goto('/');await expect(page.getByRole('region',{name:'추천 매물',exact:true}).locator('a[data-listing-id]').first()).toHaveAttribute('href','/listings/home-wish');
+ await expect(page.getByRole('region',{name:'최근 등록 매물',exact:true}).getByRole('link').first()).toContainText('다른 장르 새 매물');
 });
 test('MY opens notification settings and profile has a small withdrawal link',async({page})=>{
  await login(page);await page.goto('/me');await expect(page.getByRole('link',{name:'알림 설정',exact:true})).toHaveAttribute('href','/me/notifications');

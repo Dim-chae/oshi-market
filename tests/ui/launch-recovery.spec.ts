@@ -11,15 +11,15 @@ test('unknown pages provide Korean search and home recovery', async ({ page }, i
 });
 
 test('server lookup failure offers recovery without leaking the exception', async ({ page }, info) => {
-  await page.request.post('http://127.0.0.1:45433/fixture/fail-next-catalog');
+  await page.request.post('http://127.0.0.1:45433/fixture/fail-next-marketplace');
   await page.goto('/');
   await expect(page.getByRole('heading', { name: '화면 조회 실패', exact: true })).toBeVisible();
   await expect(page.getByRole('main', { name: '오류 복구' }).getByRole('link', { name: '문의·신고', exact: true })).toHaveAttribute('href', '/support');
-  await expect(page.getByRole('main', { name: '오류 복구' })).not.toContainText('fixture catalog failure');
+  await expect(page.getByRole('main', { name: '오류 복구' })).not.toContainText('fixture marketplace failure');
   await page.screenshot({ path: info.outputPath('recovery.png') });
   await page.getByRole('button', { name: '다시 조회', exact: true }).click();
   await expect(page.getByRole('heading', { name: '화면 조회 실패', exact: true })).toHaveCount(0);
-  await expect(page.locator('[data-catalog-key]').first()).toBeVisible();
+  await expect(page.locator('[data-listing-id]').first()).toBeVisible();
 });
 
 for (const tab of ['buy', 'sell']) {

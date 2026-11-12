@@ -19,10 +19,11 @@ const catalogRows = [
  ['unprepared','카탈로그검증',null,'test-p2',8000],
  ['free-1','카탈로그검증','같은 이름 자유 매물',null,7000],['free-2','카탈로그검증','같은 이름 자유 매물',null,6000],
 ].map(([id,franchise_name,title,product_id,price,created_at='2026-10-20T00:00:00Z'])=>({id,franchise_name,title,product_id,price,created_at,seller_id:id,character:null,goods_type:'plush',status:'active',quantity:1,photos:[],set_franchises:[],set_characters:[],body_grade:'A',box_grade:'none',sealed:true,ship_methods:['normal'],ship_fees:{},is_set:false,sellers:{id,nickname:`판매자 ${id}`,ship_fees:{normal:3800},store_chains:[]}}));
-catalogRows.push(...Array.from({length:5},(_,index)=>({ ...catalogRows[0],id:`grid-listing-${index}`,product_id:`grid-${index}`,franchise_name:'카탈로그격자',character:index===3?'하치와레':'우사기',goods_type:index===4?'figure':'mascot',price:(5-index)*10000,created_at:'2026-10-15T00:00:00Z'})));
+catalogRows.push(...Array.from({length:5},(_,index)=>({ ...catalogRows[0],id:`grid-listing-${index}`,title:null,product_id:`grid-${index}`,franchise_name:'카탈로그격자',character:index===3?'하치와레':'우사기',goods_type:index===4?'figure':'mascot',price:(5-index)*10000,created_at:'2026-10-15T00:00:00Z'})));
 catalogRows.push(...['캐릭터 A','캐릭터 B'].map((character,index)=>({...catalogRows[0],id:`identity-${index}`,title:'분류 비교 품목',franchise_name:'카탈로그검증',character,price:3000+index,created_at:'2020-01-01T00:00:00Z'})));
 catalogRows.push({...catalogRows[0],id:'character-set',is_set:true,title:'세트 비교 품목',franchise_name:'카탈로그격자',set_franchises:['카탈로그격자'],set_characters:['우사기','하치와레'],created_at:'2020-01-01T00:00:00Z'});
 let failNextCatalog = false;
+let failNextMarketplace = false;
 let failNextTrade = false;
 const searchFailures = new Set();
 createServer(async (request, response) => {
@@ -34,7 +35,10 @@ createServer(async (request, response) => {
   const url = new URL(request.url, 'http://127.0.0.1:45433');
   if (url.pathname === '/fixture/fail-next-trade') { failNextTrade = true; response.end('{}'); return; }
   if (url.pathname === '/fixture/fail-next-catalog') { failNextCatalog = true; response.end('{}'); return; }
+  if (url.pathname === '/fixture/fail-next-marketplace') { failNextMarketplace = true; response.end('{}'); return; }
   const table = url.pathname.split('/').pop();
+  const marketplace = table === 'listings' && url.searchParams.get('select')?.includes('products(name,aliases,');
+  if (marketplace && failNextMarketplace) { failNextMarketplace=false; response.statusCode=400; response.end(JSON.stringify({message:'fixture marketplace failure'})); return; }
   if (table === 'listings' && url.searchParams.get('select') === '*' && failNextCatalog) {
     failNextCatalog = false; response.statusCode = 400; response.end(JSON.stringify({message:'fixture catalog failure'})); return;
   }
@@ -167,6 +171,7 @@ createServer(async (request, response) => {
     if (url.searchParams.has('character')) data = data.filter(row => `eq.${row.character}` === url.searchParams.get('character'));
     if (url.searchParams.has('or')) data = data.filter(row => row.character === null || row.character === '');
   }
+  if (marketplace) data = catalogRows.map(row => ({...row, products: catalogProducts.find(product => product.id === row.product_id) ?? null}));
   if (Array.isArray(data) && request.method === 'GET' && url.searchParams.has('offset')) {
     const start = Number(url.searchParams.get('offset')); const limit = Number(url.searchParams.get('limit') ?? 500);
     data = data.slice(start, start + limit);

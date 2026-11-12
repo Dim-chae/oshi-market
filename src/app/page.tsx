@@ -3,13 +3,13 @@ import { TabBar } from "@/components/TabBar";
 import { Bell } from "@/components/Bell";
 import { CartIcon } from "@/components/CartIcon";
 import { HomeFeed } from "@/components/HomeFeed";
-import { getItemCatalog, getFranchises } from "@/lib/data";
+import { getMarketplaceListings, getFranchises } from "@/lib/data";
 import { BrandLogo } from "@/components/BrandLogo";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const [franchises, items] = await Promise.all([getFranchises(), getItemCatalog()]);
+  const [franchises, items] = await Promise.all([getFranchises(), getMarketplaceListings()]);
 
   return (
     <>

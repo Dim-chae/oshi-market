@@ -5,7 +5,7 @@ test('item cards show only one truncated title and a closely spaced price', asyn
     contentType: 'image/svg+xml',
     body: '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600"><rect width="600" height="600" fill="#ececec"/></svg>',
   }));
-  await page.goto('/browse?f=카탈로그검증');
+  await page.goto('/catalog?f=카탈로그검증');
   const cards = page.getByRole('region', { name: '상품별 시세', exact: true }).locator('a[data-catalog-key]');
   await expect(cards.first()).toBeVisible();
   await page.evaluate(() => document.fonts.ready);

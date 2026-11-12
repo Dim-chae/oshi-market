@@ -1,13 +1,13 @@
 import {test,expect} from '@playwright/test';
 
 test('genre catalog uses image grids with prices and preserves filters across ordering and history',async({page},info)=>{
- await page.goto('/browse?f=카탈로그격자');
+ await page.goto('/catalog?f=카탈로그격자');
  const catalog=page.getByRole('region',{name:'상품별 시세',exact:true});
  await expect(catalog.getByRole('link')).toHaveCount(5);
  await expect(catalog.getByRole('link').first()).toContainText('50,000원~');
  await expect(catalog.getByRole('link').first().locator('img')).toHaveCSS('object-fit','contain');
- await page.getByRole('navigation',{name:'캐릭터',exact:true}).getByRole('link',{name:'우사기 1',exact:true}).click();
- await expect(page.getByRole('navigation',{name:'캐릭터',exact:true}).getByRole('link',{name:'우사기 1',exact:true})).toHaveAttribute('aria-current','page');
+ await page.getByRole('navigation',{name:'캐릭터',exact:true}).getByRole('link',{name:'우사기 4',exact:true}).click();
+ await expect(page.getByRole('navigation',{name:'캐릭터',exact:true}).getByRole('link',{name:'우사기 4',exact:true})).toHaveAttribute('aria-current','page');
  const kinds=page.getByRole('navigation',{name:'굿즈 종류'});
  await kinds.getByRole('link',{name:'마스코트',exact:true}).click();
  await expect(catalog.getByRole('link')).toHaveCount(3);
@@ -24,11 +24,11 @@ test('genre catalog uses image grids with prices and preserves filters across or
 });
 
 test('empty goods filter recovers all products and invalid parameters fall back to the full catalog',async({page})=>{
- await page.goto('/browse?f=카탈로그격자&type=badge');
- await expect(page.getByText('조건에 맞는 상품·매물 없음')).toBeVisible();
+ await page.goto('/catalog?f=카탈로그격자&type=badge');
+ await expect(page.getByText('조건에 맞는 상품 없음')).toBeVisible();
  await page.getByRole('link',{name:'전체 상품 보기',exact:true}).click();
  await expect(page.getByRole('region',{name:'상품별 시세',exact:true}).getByRole('link')).toHaveCount(5);
- await page.goto('/browse?f=카탈로그격자&type=oops&sort=price-asc&sort=price-desc');
+ await page.goto('/catalog?f=카탈로그격자&type=oops&sort=price-asc&sort=price-desc');
  await expect(page.getByLabel('상품 정렬')).toHaveValue('offers');
  await expect(page.getByRole('navigation',{name:'굿즈 종류'}).getByRole('link',{name:'전체',exact:true})).toHaveAttribute('aria-current','page');
 });

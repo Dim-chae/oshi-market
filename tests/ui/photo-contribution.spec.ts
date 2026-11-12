@@ -25,6 +25,7 @@ test('first completion explains actual photo use, saves participation, and MY ch
  await expect(prompt.getByRole('img',{name:'등록한 매물 사진',exact:true})).toBeVisible();
  await expect(prompt).toContainText('이번 매물과 앞으로 등록할 사진');
  await expect(prompt).toContainText('판매 종료 후에도 표시');
+ await expect(prompt).toContainText('오시마켓 카탈로그의 상품 대표 이미지');
  await page.screenshot({path:info.outputPath('photo-contribution-first.png'),fullPage:true});
  await prompt.getByRole('button',{name:'사진 제공에 참여',exact:true}).click();
  await expect(page.getByRole('status')).toHaveText('사진 제공 참여 중');expect(preference.allowed).toBe(true);

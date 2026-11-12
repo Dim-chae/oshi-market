@@ -1,5 +1,5 @@
 ---
-description: "오시마켓 개발 인수인계: 실행·배포, DB 변경, 화면·문구 규칙, 신고 운영과 출시 준비 작업."
+description: "오시마켓 개발 인수인계: 개별 매물 장터·카탈로그 베타, 실행·배포, DB 변경, 화면·문구 규칙, 신고 운영과 출시 준비 작업."
 ---
 
 <!-- BEGIN:nextjs-agent-rules -->
@@ -12,7 +12,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
-# 오시마켓 — 에이전트 인수인계 (2026-11-11 기준)
+# 오시마켓 — 에이전트 인수인계 (2026-11-12 기준)
 
 이 저장소에서 일하는 AI 에이전트(Codex 등)를 위한 인수인계 문서다.
 기획·결정 사항의 원본은 `docs/SPEC.md`. 작업 전에 SPEC.md를 먼저 읽고, 결정이 바뀌면 SPEC.md도 같이 고친다. `CLAUDE.md`에도 같은 규칙이 있다.
@@ -33,7 +33,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## 3. 실행 · 배포
 
-- 사용자 지침(2026-11-11): 구현만 요청한 경우에는 자동 배포하지 않는다. 사용자가 배포를 명시적으로 요청하면 검사·main 통합 후 기존 자동 배포 경로로 운영 배포와 실제 화면 확인까지 진행한다. 이를 위한 main push를 포함하며 배포 여부를 다시 묻지 않는다. Mew의 배포 끄기 설정은 명시적 배포 요청을 거부하는 근거로 사용하지 않는다.
+- 사용자 지침(2026-11-12): 별도로 배포하지 말라는 요청이 없으면 구현·검사 후 기존 자동 배포 경로로 운영 배포와 실제 화면 확인까지 진행한다. 이를 위한 main 커밋·push를 포함하며 배포 여부를 다시 묻지 않는다. 현재 요청에 명시된 실행 제한이나 배포 금지는 따른다. 명시적 배포 요청과 실행 설정이 충돌하면 실제 지침을 확인하고 충돌 내용을 구체적으로 알린다.
 
 ```bash
 npm install
@@ -67,7 +67,7 @@ CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... npm run deploy
 - `notification_preferences`: 위시 매물 알림·미확인 배지 설정. 거래·운영 알림은 유지
 - `withdrawal_requests`: 탈퇴 신청·취소 이력. 계정 자동 삭제 아님. 진행 거래·마지막 운영자 제한. 운영자는 접수 목록 조회
 - `genre_requests`: 장르 요청·검토 이력. 본인·운영자만 조회, `request_genre`·`review_genre_request`로만 등록·승인·기존 장르 연결·거절
-- `products`(카탈로그): `status` approved/pending, `aliases`, `photo`, `created_by`. 위시리스트의 사용자 요청과 운영자 "카탈로그 추가"는 pending·사진 필수, 운영자가 승인/합치기/거절. 판매 등록에서는 별도 상품 요청 없이 자유 매물 등록, 운영자가 나중에 정확한 상품으로 연결. 탐색은 대표사진 유무와 관계없이 승인 품목별로 집계 ([ADR-016](docs/ADR-016-item-first-catalog.md))
+- `products`(카탈로그): `status` approved/pending, `aliases`, `photo`, `created_by`. 위시리스트의 사용자 요청과 운영자 "카탈로그 추가"는 pending·사진 필수, 운영자가 승인/합치기/거절. 판매 등록에서는 별도 상품 요청 없이 자유 매물 등록, 운영자가 나중에 정확한 상품으로 연결. 별도 `/catalog` 베타에서 승인 상품을 집계하고 일반 장터는 개별 매물로 표시 ([ADR-030](docs/ADR-030-marketplace-catalog-beta.md))
 - 카탈로그 049: 상품코드·원문명·옵션·출처, 운영자 `save_catalog_product`·`catalog_candidates`·`link_catalog_listings`, 공개 `search_catalog`. 동일 상품 일괄 연결은 명시적 선택·변경 감지·단일 트랜잭션이며 기존 판매글 이력·알림 유지. 운영 절차는 [카탈로그 운영](docs/CATALOG.md) 참고
 - `listings`(매물): product_id 또는 title, franchise_name, character, goods_type(10종), body_grade/box_grade/sealed, photos[], ship_methods(normal/half), ship_fees, quantity, is_set·set_*, status(active/reserved/sold/hidden)
 - `sellers`(사용자 = 판매자 겸 구매자, 가입 시 자동 생성, 닉네임은 빈 단어 조합 우선, 20,000개 전체 소진 시 숫자 접미사): ship_fees, store_chains, free_shipping_over, bundle_*, interests, avatar_url, bio, profile_genres(공개 장르, interests와 별도)
@@ -77,14 +77,14 @@ CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... npm run deploy
 
 ## 6. 화면 (src/app)
 
-- `/` 홈: 품목별 추천 10개·모든 장르 최근 매물 등록 60품목. 장르 칩은 추천만 필터 (`HomeFeed`, `ItemCard`)
-- `/search` 첫 화면은 최근 검색어·장르 탐색만. 검색어 입력 후 품목별 결과·정렬 표시 (단어 순서 무관, 장르·캐릭터 이름이면 `/browse`로)
-- `/browse`, `/products/[id]`(가격 비교·위시·"N명이 찾는 중"), `/group`(같은 이름 자유 매물)
+- `/` 홈: 개별 추천 매물 10개·모든 장르 최근 등록 매물 60개. 장르 칩은 추천만 필터 (`HomeFeed`, `ListingCard`)
+- `/search` 첫 화면은 최근 검색어·장르 탐색·카탈로그 베타 진입. 검색어 입력 후 개별 매물 결과·정렬 표시 (단어 순서 무관, 장르·캐릭터 이름이면 `/browse`로)
+- `/browse`(매물 분류 필터), `/catalog`(승인 상품 전용 카탈로그 베타), `/products/[id]`(가격 비교·위시·"N명이 찾는 중"), `/group`(같은 이름 자유 매물)
 - `/listings/[id]`(넓은 화면 2단), `/listings/[id]/edit`, `/sellers/[id]`(소개·공개 장르·평점·후기, 본인 프로필 설정은 `/me?v=profile`)
 - `/sell` 판매 등록 (탭바 없는 전체 화면)
 - `/cart`, `/checkout`, `/orders`(`?tab=sell`이면 판매내역), `/orders/[id]`(수락·송장·구매확정·클레임·후기)
 - `/me` MY (`?v=profile|shipping|bank|listings|wish`), `/me/notifications`(알림 설정), `/me/withdraw`(탈퇴 신청), `/notifications`, `/admin`(상품·장르 요청, 클레임, 판매글 관리)
-- 데이터 함수는 `src/lib/data.ts` (`getItemCatalog`는 홈·검색·장르 품목 집계, `getFeed`는 판매자·빈 장바구니 목록, `getFranchises`는 서버 메모리 5분 캐시). 대표사진 없는 승인 상품도 묶으며 미연결 매물은 장르·제목·캐릭터·종류가 같은 비교 페이지로 모은다. [ADR-016](docs/ADR-016-item-first-catalog.md) 참고.
+- 데이터 함수는 `src/lib/data.ts` (`getMarketplaceListings`는 홈·검색·장르의 개별 매물, `getItemCatalog`는 별도 카탈로그 집계, `getFeed`는 판매자·빈 장바구니 목록, `getFranchises`는 서버 메모리 5분 캐시). 기존 상품·자유 매물 비교 주소를 보존한다. [ADR-030](docs/ADR-030-marketplace-catalog-beta.md) 참고. 2026-11-12 분리 변경은 로컬 구현 상태이며 운영 적용 여부는 WORKLOG에서 확인한다.
 - md(768px) 이상: `DesktopHeader` + max-w-5xl 본문, 하단 `TabBar` 숨김
 
 ## 7. 꼭 지킬 규칙

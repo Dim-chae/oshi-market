@@ -30,7 +30,7 @@ export function PhotoContributionCompletion({listing,title}:{listing:Listing;tit
     <div className="my-5 grid grid-cols-[minmax(0,1fr)_24px_minmax(0,1fr)] gap-3">
      <figure className="min-w-0"><figcaption className="mb-2 text-xs text-ink/70">등록한 사진</figcaption><Thumb src={listing.photos[0]} type={listing.goodsType} alt="등록한 매물 사진" className="aspect-square w-full rounded"/><p className="mt-2 text-xs text-ink/70">올린 사진 중 일부</p></figure>
      <svg aria-hidden="true" className="mt-20 text-ink/70" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
-     <figure className="min-w-0"><figcaption className="mb-2 text-xs text-ink/70">상품 목록 적용 예시</figcaption><Thumb src={listing.photos[0]} type={listing.goodsType} alt="상품 대표사진 적용 예시" className="aspect-square w-full rounded"/><p className="mt-2 truncate text-[13px]">{title}</p><p className="mt-1 text-sm font-bold">{won(listing.price)}~</p></figure>
+     <figure className="min-w-0"><figcaption className="mb-2 text-xs text-ink/70">카탈로그 적용 예시</figcaption><Thumb src={listing.photos[0]} type={listing.goodsType} alt="상품 대표사진 적용 예시" className="aspect-square w-full rounded"/><p className="mt-2 truncate text-[13px]">{title}</p><p className="mt-1 text-sm font-bold">{won(listing.price)}~</p></figure>
     </div>
     <PhotoContributionTerms/>
     <fieldset disabled={settings.busy} className="mt-5 flex gap-2" aria-label="사진 제공 선택">

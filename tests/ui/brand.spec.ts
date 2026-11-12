@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test("brand mark and browser icons share the collectible-card identity", async ({ page, request }, testInfo) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "추천 상품", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "추천 매물", exact: true })).toBeVisible();
   const header = page.locator("header:visible");
   await expect(header.getByText("오시마켓", { exact: true })).toBeVisible();
   const mark = header.locator('img[src="/icon.svg"]');
@@ -28,7 +28,7 @@ test("brand mark and browser icons share the collectible-card identity", async (
   if (testInfo.project.name === "desktop") {
     await header.getByRole("link", { name: "오시마켓", exact: true }).click();
     await expect(page).toHaveURL("/");
-    await expect(page.getByRole("heading", { name: "추천 상품", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "추천 매물", exact: true })).toBeVisible();
   }
   await page.screenshot({ path: testInfo.outputPath("brand.png") });
 });

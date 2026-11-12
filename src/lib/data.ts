@@ -560,7 +560,7 @@ export async function getListingsByTitle(franchise: string, title: string, ident
     .map(toLine).sort((a, b) => a.listing.price - b.listing.price || a.listing.id.localeCompare(b.listing.id));
 }
 
-export type FeedItem = { listing: Listing; name: string };
+export type FeedItem = { listing: Listing; name: string; searchTerms?: string[] };
 
 type FeedRow = ListingRow & { products: { name: string } | null };
 const toFeed = (r: FeedRow): FeedItem => ({ listing: toListing(r), name: r.products?.name ?? r.title ?? "" });
@@ -571,7 +571,20 @@ export async function searchListings(query: string, order: SearchOrder): Promise
   })).map(toFeed);
 }
 
-// 홈·판매자 격자용: 판매 중 매물 최신순
+// 장터는 카탈로그 연결 여부와 관계없이 공개 매물을 개별 표시한다.
+export async function getMarketplaceListings(): Promise<FeedItem[]> {
+  type MarketRow = ListingRow & { products: Pick<ProductRow, "name" | "aliases" | "original_name" | "catalog_code" | "series" | "variant" | "status"> | null };
+  const rows = await readAllPages<MarketRow>((from, to) => supabase.from("listings")
+    .select("*, products(name, aliases, original_name, catalog_code, series, variant, status)")
+    .eq("status", "active").gt("quantity", 0).is("removed_at", null).order("id").range(from, to));
+  return rows.map((row) => ({
+    listing: toListing(row),
+    name: row.title?.trim() || (row.products?.status === "approved" ? row.products.name : ""),
+    searchTerms: row.products?.status === "approved" ? [row.products.name, ...(row.products.aliases ?? []), row.products.original_name ?? "", row.products.catalog_code ?? "", row.products.series ?? "", row.products.variant ?? ""] : [],
+  })).filter(item => item.name.trim());
+}
+
+// 판매자·빈 장바구니 격자용: 판매 중 매물 최신순
 export async function getFeed({ limit = 60, sellerId }: { limit?: number; sellerId?: string } = {}): Promise<FeedItem[]> {
   return check<FeedRow[]>(await supabase.from("listings").select("*, products(name)")
     .eq("status", "active").eq(sellerId ? "seller_id" : "status", sellerId ?? "active")
