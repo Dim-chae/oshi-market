@@ -1,5 +1,5 @@
 ---
-description: "Oshi Market development, tests, bank transfer beta preparation, availability checks, and Cloudflare deployment with incremental database readiness checks."
+description: "Oshi Market development, tests, bank transfer beta preparation, phone verification, trader suspensions, availability checks, and Cloudflare deployment with incremental database readiness checks."
 ---
 
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
@@ -127,13 +127,25 @@ through stdin to the existing Worker independently of payment activation. It doe
 automatically approve pending requests. See [withdrawal operations](docs/WITHDRAWAL.md)
 for deletion, private retention, retries, access guards and remaining retention decisions.
 
+## Phone verification and trader report deployment
+
+The workflow prepares migrations 061–063 after checks pass. Repository Secrets
+`PHONE_HASH_SECRET` (at least 32 random characters) and `SUPABASE_SERVICE_ROLE_KEY`
+are required by the deployment checks and synced to the existing Worker through stdin.
+Keep the hash secret stable; changing it affects phone-number uniqueness.
+
+Configure SOLAPI credentials and the registered sender in Worker Secrets before issuing
+production SMS codes. Local console codes never grant production trading access.
+See [phone operations](docs/IDENTITY-VERIFICATION.md) for setup and
+[reporting operations](docs/REPORTING.md) for account and bank restrictions, review, and release.
+
 ## Launch readiness and availability
 
 The initial beta is being prepared for bank transfers directly to sellers.
 New safe payment checkout is disabled in the UI, API, and database by migration 058. Migration 059 separates
 refund agreement, seller transfer notice, and buyer receipt confirmation. Existing
 payment sessions and their refund handling are preserved. Actual transfers stay
-prohibited until seller verification, policies, dispute operations, and checks with
+prohibited until phone verification, policies, dispute operations, and checks with
 real accounts meet the [beta launch conditions](docs/LAUNCH.md#계좌-직거래-베타-전환-순서).
 
 The workflow prepares migration 060 before the global withdrawal readiness check

@@ -1,5 +1,5 @@
 ---
-description: "오시마켓 개발 인수인계: 공통 탐색·즉시 필터·개별 매물 장터·카탈로그 베타, 실행·배포, DB 변경, 화면·문구 규칙, 신고 운영과 출시 준비 작업."
+description: "오시마켓 문자인증·직접 이체 베타·거래 신고 정지 개발 인수인계: 공통 탐색·즉시 필터·개별 매물 장터·카탈로그 베타, 실행·배포, DB 변경, 화면·문구 규칙, 신고 운영과 출시 준비 작업."
 ---
 
 <!-- BEGIN:nextjs-agent-rules -->
@@ -39,7 +39,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 npm install
 npm run dev          # http://localhost:3000
 npx tsc --noEmit     # 커밋 전 필수
-npm run lint         # 기존 경고 9개(react-hooks set-state-in-effect 등)는 알고 둔 것. 에러 0이면 통과
+npm run lint         # 기존 경고 17개(react-hooks set-state-in-effect 등)는 알고 둔 것. 에러 0이면 통과
 CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... npm run deploy
 ```
 
@@ -57,6 +57,7 @@ CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... npm run deploy
 - 055(사진 제공 참여 설정) 운영 DB 적용·권한 확인·앱 배포 완료(2026-11-04). 첫 신규 매물 저장 후 계정별 한 번 안내하고 MY에서 변경하며 판매 폼에는 상태를 상시 표시하지 않는다. 계약·운영 범위는 [사진 제공 설정](docs/PHOTO-CONTRIBUTION.md), 근거는 WORKLOG 참고. 별도 054 최근 거래가는 이번 적용에 포함하지 않았다.
 - 056(알림 옵션)·057(장바구니 묶음 주문·응답 유실 복구)은 관리 토큰 교체 후 운영 DB 적용·권한 재검증·앱 배포 완료(2026-11-11). 로그인·비밀번호 복구·조회 오류 처리 등 기존 미배포 변경도 함께 반영했다. 근거는 [WORKLOG](docs/WORKLOG.md), 출시 공백은 [LAUNCH](docs/LAUNCH.md) 참고. 인증 제한 044·실결제 활성화·계좌 직거래 베타 전환은 포함하지 않는다.
 - 058(신규 안전결제 생성 차단)·059(직접 이체 클레임 환불 수령 확인)·060(057 요청 이력의 탈퇴 차단 정책/트리거 보완)도 운영 DB·앱 반영 완료(2026-11-11). 기존 057 테이블 때문에 060을 탈퇴 전체 검사 전에 준비하며 검사를 완화하지 않는다. 신규 주문은 직접 이체 테스트만 지원한다. 실제 송금 허용·본인/계좌 인증 연동·베타 전체 공개는 별도 완료 조건이 남아 있다. [WORKLOG](docs/WORKLOG.md)·[CLAIMS](docs/CLAIMS.md) 참고.
+- 061(휴대폰 문자 인증)·062(실제 입금자명·이름 불일치 사유)·063(거래 신고 즉시 계정·계좌 신규 거래 제한) 운영 DB 적용·앱 배포·공개 화면/익명 권한 확인 완료(2026-11-12). SMS 공급자 키·발신번호는 미등록이며 실제 송금 금지를 유지한다. 첫 주문·판매 등록·계좌 등록은 SMS 인증을 요구하고 테스트 인증은 운영 자격을 주지 않는다. 044는 계속 미적용이다. [인증 운영](docs/IDENTITY-VERIFICATION.md)·[신고 운영](docs/REPORTING.md)·[WORKLOG](docs/WORKLOG.md) 참고.
 - 권한은 RLS. 상태 바꾸기(주문·클레임·후기·상품 승인·운영자 판매글 관리)는 전부 `security definer` 함수로만
 
 ## 5. 데이터 모델
@@ -110,7 +111,7 @@ CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... npm run deploy
 
 2026-11-11부터 [ADR-027](docs/ADR-027-direct-trade-beta.md)의 계좌 직거래 베타를 우선한다. 전체 순서·담당·공개 조건은 [LAUNCH](docs/LAUNCH.md#계좌-직거래-베타-전환-순서)가 원본이다. 신규 안전결제 제거가 실제 송금 허용을 뜻하지 않는다.
 
-1. 구매자·판매자 모두 가입 후 첫 거래 전 본인인증. MY·프로필 설정에서 사전 인증 진입을 제공한다. 실제 업체 선택·계약·서버 연동과 재인증은 미완료이며 기존 044의 판매자 계좌 검증 범위는 별도 확정 전이다. 044를 그대로 적용하지 않는다. [인증 운영](docs/IDENTITY-VERIFICATION.md)·[ADR-029](docs/ADR-029-pretrade-verification-entry.md) 참고
+1. 베타는 [ADR-032](docs/ADR-032-phone-beta.md)의 휴대폰 문자 소지 인증을 우선한다. 첫 주문·판매 등록·계좌 등록에 요구하며 MY에서 사전 인증할 수 있다. SOLAPI 가입·발신번호 등록·충전·서버 키 설정과 실제 수신·거래 리허설이 남아 있다. PASS 등 실명 본인인증·계좌 명의 검증은 후속 범위이며 044를 그대로 적용하지 않는다. [인증 운영](docs/IDENTITY-VERIFICATION.md) 참고
 2. 입금 후 취소·미발송/미입금 다툼·반품 조건/비용·환불 계좌 합의, 비공개 증빙·양쪽 소명·운영자 이력·재검토. 현재 클레임 범위는 [CLAIMS](docs/CLAIMS.md) 참고
 3. 최종 정책·필수/선택 가입 동의·연령·연락처·위탁/이전·보존/파기 확정과 서버 기록. 형식적 동의나 임의의 법정 기간을 먼저 적용하지 않는다
 4. 실제 이메일·카카오 가입/복구와 주문·분쟁의 외부 알림 전달·재시도 확인. 문의 메일함은 검증됐지만 로그인 SMTP·거래 발송과 별개다
