@@ -60,8 +60,8 @@ test('new checkout uses direct orders even when the old PG flag is enabled',asyn
  await page.getByLabel('받을 점포',{exact:true}).fill('테스트역점');
  await expect(page.getByRole('button',{name:/안전결제/})).toHaveCount(0);
  await expect(page.getByText('안전결제 수수료',{exact:true})).toHaveCount(0);
- await expect(page.getByText('테스트 주문 · 실제 송금 금지',{exact:true})).toBeVisible();
- await page.getByRole('button',{name:/12,000원 주문하기 \(테스트\)/}).click();
+ await expect(page.getByText('오시마켓은 거래 당사자가 아니며, 직접 계좌이체 거래는 안전거래 보호가 없어요',{exact:true})).toBeVisible();
+ await page.getByRole('button',{name:/12,000원 주문하기/}).click();
  await expect(page).toHaveURL('/checkout/done');
  expect(legacy).toBe(0);
  expect(calls).toHaveLength(0);

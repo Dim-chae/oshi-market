@@ -11,6 +11,7 @@ import { Card } from "@/components/Card";
 import { PriceRow } from "@/components/PriceRow";
 import { useAuth } from "@/components/useAuth";
 import { won } from "@/lib/format";
+import { TraderReport } from "@/components/TraderReport";
 import { DirectPaymentPanel, type OrderBank, type PaymentAction } from "./DirectPaymentPanel";
 import { canShipOrder, orderStatusLabel } from "@/lib/order-state";
 import { ClaimSection } from "./ClaimSection";
@@ -27,6 +28,9 @@ const STEP_LABEL = ["주문", "수락", "발송", "구매확정"];
 
 export function OrderDetail({ id }: { id: string }) {
   const user = useAuth();
+  const [depositorReasonDetail, setDepositorReasonDetail] = useState("");
+  const [depositorReason, setDepositorReason] = useState("");
+  const [depositorName, setDepositorName] = useState("");
   const [order, setOrder] = useState<Order | null | undefined>(undefined);
   const [bank, setBank] = useState<OrderBank | null>(null);
   const [bankError, setBankError] = useState(false);
@@ -149,11 +153,15 @@ export function OrderDetail({ id }: { id: string }) {
       run: () => run("answer_ship_change", { p_accept: false, p_address: "" }),
     },
     report: {
-      title: "입금 알림을 보낼까요? (테스트)",
-      run: () => run("report_direct_payment", {}),
+      title: "입금 알림을 보낼까요?",
+      run: () => run("report_direct_payment", {
+        p_depositor_name: depositorName.trim(),
+        p_depositor_reason: depositorReason || null,
+        p_depositor_reason_detail: depositorReasonDetail.trim() || null,
+      }),
     },
     confirm: {
-      title: "입금을 확인할까요? (테스트)",
+      title: "입금을 확인할까요?",
       run: () => run("confirm_direct_payment", {}),
     },
     cancel: {
@@ -212,7 +220,13 @@ export function OrderDetail({ id }: { id: string }) {
       </Card>
 
       {error && <p role="alert" className="px-4 py-3 text-sm text-point">{error}</p>}
+      <TraderReport orderId={order.id} sellerId={isSeller ? undefined : order.seller_id} targetUserId={isSeller ? order.buyer_id : order.sellers.user_id} />
       <DirectPaymentPanel order={order} isSeller={isSeller} bank={bank} bankError={bankError}
+        depositorName={depositorName}
+        onDepositorName={name => { setDepositorName(name); setDepositorReason(""); setDepositorReasonDetail(""); }}
+        depositorReason={depositorReason}
+        onDepositorReason={reason => { setDepositorReason(reason); setDepositorReasonDetail(""); }}
+        depositorReasonDetail={depositorReasonDetail} onDepositorReasonDetail={setDepositorReasonDetail}
         busy={busy} onAction={setConfirming} onReload={() => void load()} />
 
       {isSeller && changing && (
@@ -390,7 +404,7 @@ export function OrderDetail({ id }: { id: string }) {
           <p className="text-xs text-sub">
             {order.payment_method === "safe"
               ? "안전결제 (테스트)"
-              : "직접 계좌이체 (테스트)"}
+              : "직접 계좌이체"}
           </p>
         </div>
       </Card>

@@ -610,6 +610,7 @@ export async function getSellerProfile(id: string) {
   }[];
   return {
     seller: toSeller(row),
+    trustAvailable: !completed.error && !reviews.error,
     active,
     completed: Number(completed.data ?? 0),
     reviews: list,

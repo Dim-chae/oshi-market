@@ -12,10 +12,10 @@ test("footer policies are accessible without login on mobile and desktop", async
   await footer.scrollIntoViewIfNeeded();
   await expect(footer.getByText("테스트 서비스 · 실제 결제·송금 금지")).toBeVisible();
   const business = footer.getByRole("definition");
-  await expect(business).toHaveText(["오시마켓", "김채원", "669-17-02538", "전북특별자치도 전주시 덕진구 동부대로 737, 2층 201-가10호 (우아동3가)"]);
+  await expect(business).toHaveText([process.env.SITE_SUPPORT_EMAIL || "문의·신고 안내", "오시마켓", "김채원", "669-17-02538", "전북특별자치도 전주시 덕진구 동부대로 737, 2층 201-가10호 (우아동3가)"]);
   await expect(footer).not.toContainText("011115");
   const terms=footer.locator('dt'),values=footer.locator('dd');
-  for(let i=0;i<4;i++){
+  for(let i=0;i<5;i++){
     const label=await terms.nth(i).boundingBox(),value=await values.nth(i).boundingBox();
     expect(value!.x-label!.x-label!.width).toBeGreaterThanOrEqual(16);
     expect(value!.y).toBe(label!.y);
@@ -60,7 +60,7 @@ test("privacy explains deletion limits and support respects configured contact",
   await page.goto("/support");
   const email = process.env.SITE_SUPPORT_EMAIL;
   if (email) {
-    await expect(page.getByRole("link", { name: email, exact: true })).toHaveAttribute("href", `mailto:${encodeURIComponent(email)}`);
+    await expect(page.getByRole("main").getByRole("link", { name: email, exact: true })).toHaveAttribute("href", `mailto:${encodeURIComponent(email)}`);
     await expect(page.getByText("문의 채널 준비 중 · 현재 이메일 접수 불가", { exact: true })).toHaveCount(0);
   } else {
     await expect(page.getByText("문의 채널 준비 중 · 현재 이메일 접수 불가", { exact: true })).toBeVisible();

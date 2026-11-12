@@ -45,7 +45,7 @@ test('sold cart entries are removable and never shown as available checkout item
  await page.getByRole('button',{name:'판매 종료 매물 삭제'}).click();
  await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem('oshi-cart')!))).toEqual([]);
  await page.goto('/checkout');await expect(page.getByText('주문 가능한 매물 없음',{exact:true})).toBeVisible();
- await expect(page.getByRole('button',{name:/주문하기 \(테스트\)|주문하기 \(테스트\)/})).toHaveCount(0);
+ await expect(page.getByRole('button',{name:/주문하기|주문하기/})).toHaveCount(0);
 });
 test('corrupt browser cart and pickup shapes do not crash checkout',async({page})=>{
  await login(page);await page.addInitScript(()=>{
@@ -71,7 +71,7 @@ test('two sellers submit as one request; a lost response recovers after reload w
   return requests.length===1?r.fulfill({status:400,json:{code:'FETCH_ERROR',message:'response lost'}}):r.fulfill({json:['order-one','order-two']});
  });
  await page.goto('/checkout');await fill(page);
- await page.getByRole('button',{name:/주문하기 \(테스트\)/}).click();
+ await page.getByRole('button',{name:/주문하기/}).click();
  await expect(page.getByRole('button',{name:'같은 주문 다시 확인'})).toBeVisible();
  await expect(page.getByLabel('받는 사람',{exact:true})).toHaveCount(0);
  await page.reload();await expect(page.getByRole('button',{name:'같은 주문 다시 확인'})).toBeVisible();

@@ -1,3 +1,4 @@
+import { TraderReport } from "@/components/TraderReport";
 import { displayPhotoUrl } from "@/lib/dev-supabase";
 import { SellerProfileEditLink } from "@/components/SellerProfileEditLink";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
@@ -60,6 +61,7 @@ export default async function SellerPage({
         )}
       </section>
 
+      <TraderReport sellerId={seller.id} targetUserId={seller.userId ?? null} />
       <section className="mt-2 grow bg-card px-4 pt-4 pb-8 md:mt-0 md:px-0">
         <h2 className="mb-3 text-base font-bold">
           판매 중 <span className="font-normal text-sub">{items.length}</span>

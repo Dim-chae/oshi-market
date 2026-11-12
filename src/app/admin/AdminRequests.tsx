@@ -10,6 +10,7 @@ import { supabase } from "@/lib/supabase";
 import { GOODS_TYPE_LABEL, type GoodsType, type Product } from "@/lib/types";
 import { AdminClaims } from "./AdminClaims";
 import { AdminWithdrawals } from "./AdminWithdrawals";
+import { AdminTraderReports } from "./AdminTraderReports";
 import { AdminReports } from "./AdminReports";
 import { AdminListings } from "./AdminListings";
 import { AdminGenres } from "./AdminGenres";
@@ -24,7 +25,7 @@ export function AdminRequests() {
   const [admin, setAdmin] = useState<boolean | null>(null);
   const [all, setAll] = useState<Product[]>([]);
   const [genres, setGenres] = useState<Record<string, string>>({});
-  const [tab, setTab] = useState<"products" | "genres" | "claims" | "listings" | "withdrawals" | "catalog" | "reports">("products");
+  const [tab, setTab] = useState<"products" | "genres" | "claims" | "listings" | "withdrawals" | "catalog" | "reports" | "trader-reports">("products");
   const [authError, setAuthError] = useState(false);
   const [adminUser, setAdminUser] = useState<string | null>(null);
 
@@ -83,7 +84,9 @@ export function AdminRequests() {
         <button aria-current={tab === "listings" ? "page" : undefined} onClick={() => setTab("listings")} className={`min-h-11 text-sm ${tab === "listings" ? "border-b-2 border-ink font-bold" : ""}`}>판매글 관리</button>
         <button aria-current={tab === "withdrawals" ? "page" : undefined} onClick={() => setTab("withdrawals")} className={`min-h-11 text-sm ${tab === "withdrawals" ? "border-b-2 border-ink font-bold" : ""}`}>탈퇴 신청</button>
         <button aria-current={tab === "reports" ? "page" : undefined} onClick={() => setTab("reports")} className={`min-h-11 text-sm ${tab === "reports" ? "border-b-2 border-ink font-bold" : ""}`}>판매글 신고</button>
+        <button aria-current={tab === "trader-reports" ? "page" : undefined} onClick={() => setTab("trader-reports")} className="min-h-11 text-sm">거래 신고·정지</button>
       </nav>
+      {tab === "trader-reports" && <AdminTraderReports />}
       {tab === "withdrawals" && <AdminWithdrawals />}
       {tab === "reports" && <AdminReports />}
       {tab === "catalog" && <AdminCatalogWorkbench userId={user.id} genres={genres} products={all} onDone={load} onReview={()=>setTab("products")} />}

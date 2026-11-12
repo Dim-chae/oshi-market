@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { DirectTradeNotice } from "@/components/DirectTradeNotice";
 import { ShippingAddress } from "@/components/ShippingAddress";
 import { nameError, phoneError, addressError, pickupError, normalizePhone } from "@/lib/shipping-validation";
-import { TradeAccessGate } from "@/components/TradeAccessGate";
+import { PhoneAccessGate } from "@/components/PhoneAccessGate";
 import { Card } from "@/components/Card";
 import { useCart } from "@/components/CartProvider";
 import { PriceRow } from "@/components/PriceRow";
@@ -74,7 +75,7 @@ export default function CheckoutPage() {
   return (
     <>
       <TopBar title="주문하기" backHref="/cart" />
-      <TradeAccessGate purpose="buy" next="/checkout">
+      <PhoneAccessGate next="/checkout">
       {order.pending ? <Card>
         <h2 className="mb-3 font-bold">주문 결과 확인</h2>
         {(order.error || error) && <p role="alert" className="mb-3 text-sm text-point">{order.error || error}</p>}
@@ -184,7 +185,7 @@ export default function CheckoutPage() {
         <h2 className="mb-3 font-bold text-[15px]">결제 방법</h2>
         <p className="text-sm">판매자에게 직접 계좌이체 · 수수료 없음</p>
         <p className="mt-3 text-xs text-warn">안전결제·대금 보관·자동 환불 미지원</p>
-        <p className="mt-2 text-xs text-point">테스트 주문 · 실제 송금 금지</p>
+        <DirectTradeNotice />
       </Card>
 
       <Card className="flex flex-col gap-1.5">
@@ -237,12 +238,12 @@ export default function CheckoutPage() {
             }}
             className="h-12 w-full rounded bg-accent font-bold text-white hover:bg-accent-dark disabled:opacity-40"
           >
-            {`${won(cart.total)} 주문하기 (테스트)`}
+            {`${won(cart.total)} 주문하기`}
           </button>
         )}
       </div>
       </>}
-      </TradeAccessGate>
+      </PhoneAccessGate>
     </>
   );
 }

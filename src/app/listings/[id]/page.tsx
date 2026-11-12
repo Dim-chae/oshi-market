@@ -7,7 +7,7 @@ import { GradeChips } from "@/components/GradeChips";
 import { ListingPhotos } from "@/components/ListingPhotos";
 import { TopBar } from "@/components/TopBar";
 import { ListingActions } from "./ListingActions";
-import { getListingDetail, getSellerActiveCount } from "@/lib/data";
+import { getListingDetail, getSellerProfile } from "@/lib/data";
 import { groupHref } from "@/lib/item-catalog";
 import { listingName, won } from "@/lib/format";
 import { ListingShipping } from "@/components/ListingShipping";
@@ -21,7 +21,8 @@ export default async function ListingPage({
   const detail = await getListingDetail(id);
   if (!detail) notFound();
   const { listing, product, seller } = detail;
-  const sellingCount = await getSellerActiveCount(seller.id);
+  const profile = await getSellerProfile(seller.id);
+  const sellingCount = profile?.active ?? 0;
   const title = listingName(listing, product);
 
   return (
@@ -80,6 +81,7 @@ export default async function ListingPage({
             )}
             <div className="flex flex-col gap-0.5">
               <span className="font-bold text-[15px]">{seller.nickname}<VerifiedBadge verified={seller.verified} /></span>
+              <span className="text-xs text-sub">{profile?.trustAvailable ? <>★ {profile.rating?.toFixed(1) ?? "—"} · 후기 {profile.reviews.length} · 거래 {profile.completed}</> : "거래 정보 조회 불가"}</span>
               <span className="text-xs text-sub">판매 중 {sellingCount}</span>
             </div>
             <span aria-hidden="true" className="ml-auto text-sub">

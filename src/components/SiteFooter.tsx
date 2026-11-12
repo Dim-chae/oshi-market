@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { supportEmail } from "@/lib/support-contact";
 
 const POLICY_LINKS = [
   { href: "/terms", label: "이용약관" },
@@ -8,6 +9,7 @@ const POLICY_LINKS = [
 ] as const;
 
 export function SiteFooter() {
+  const email = supportEmail();
   return <footer className="border-t border-line bg-card">
     <div className="mx-auto max-w-[480px] px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-5 md:max-w-5xl md:px-6 md:py-8">
       <nav aria-label="서비스 정책" className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-ink">
@@ -19,6 +21,7 @@ export function SiteFooter() {
       <div className="mt-5 space-y-4 text-xs leading-6 text-ink/70">
         <p className="font-bold text-ink">오시마켓 · 덕후 굿즈 중고거래</p>
         <dl aria-label="사업자 정보" className="grid grid-cols-[88px_minmax(0,1fr)] gap-x-4 gap-y-2 break-keep">
+          <dt>연락처</dt><dd><>{email ? <a href={`mailto:${encodeURIComponent(email)}`}>{email}</a> : <Link href="/support">문의·신고 안내</Link>}</></dd>
           <dt>상호</dt><dd>오시마켓</dd>
           <dt>대표자</dt><dd>김채원</dd>
           <dt>사업자등록번호</dt><dd>669-17-02538</dd>

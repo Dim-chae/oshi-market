@@ -1,4 +1,6 @@
 "use client";
+import { PhoneAccessGate } from "@/components/PhoneAccessGate";
+import { DirectTradeNotice } from "@/components/DirectTradeNotice";
 
 import { displayPhotoUrl } from "@/lib/dev-supabase";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
@@ -239,6 +241,7 @@ export function MyPage() {
       .from("seller_bank")
       .upsert({ seller_id: seller.id, ...bank });
     if (!error) setBankSaved(true);
+    else setError("계좌 저장 실패 · 인증 상태 확인");
   }
 
   async function setStatus(id: string, status: Listing["status"]) {
@@ -414,7 +417,7 @@ export function MyPage() {
     return (
       <div className="flex grow flex-col bg-card">
         <SubHeader title="정산 계좌" />
-        <form onSubmit={saveBank} className="px-4 py-2 md:px-0">
+        <PhoneAccessGate next="/me?v=bank"><DirectTradeNotice />{error && <p role="alert">{error}</p>}<form onSubmit={saveBank} className="px-4 py-2 md:px-0">
           <input
             value={bank.bank}
             onChange={(e) => editBank({ bank: e.target.value })}
@@ -440,7 +443,7 @@ export function MyPage() {
               !bank.bank.trim() || !bank.account.trim() || !bank.holder.trim()
             }
           />
-        </form>
+        </form></PhoneAccessGate>
       </div>
     );
 

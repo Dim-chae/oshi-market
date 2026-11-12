@@ -1,4 +1,4 @@
-import { TradeAccessGate } from "@/components/TradeAccessGate";
+import { PhoneAccessGate } from "@/components/PhoneAccessGate";
 import { TopBar } from "@/components/TopBar";
 import { getAllProducts, getFranchises, getNameOptions } from "@/lib/data";
 import { SellForm } from "./SellForm";
@@ -16,7 +16,7 @@ export default async function SellPage({searchParams}: {searchParams:Promise<{pr
   return (
     <>
       <TopBar title="판매 등록" backHref="/" />
-      <TradeAccessGate purpose="sell" next={catalogProduct?`/sell?product=${encodeURIComponent(catalogProduct.id)}`:"/sell"}>
+      <PhoneAccessGate next={catalogProduct?`/sell?product=${encodeURIComponent(catalogProduct.id)}`:"/sell"}>
       <SellForm
         key={catalogProduct?.id ?? "new"}
         catalogProduct={catalogProduct}
@@ -24,7 +24,7 @@ export default async function SellPage({searchParams}: {searchParams:Promise<{pr
         franchises={franchises}
         suggestions={suggestions}
       />
-      </TradeAccessGate>
+      </PhoneAccessGate>
     </>
   );
 }
