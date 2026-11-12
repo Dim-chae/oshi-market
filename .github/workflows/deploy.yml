@@ -32,7 +32,13 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run test:db
-      - run: npx playwright install --with-deps chromium
+      - name: Prepare Chromium
+        run: |
+          if command -v google-chrome >/dev/null 2>&1; then
+            echo "PLAYWRIGHT_CHROMIUM_EXECUTABLE=$(command -v google-chrome)" >> "$GITHUB_ENV"
+          else
+            npx playwright install --with-deps chromium
+          fi
       - run: npm run test:ui
 
   deploy:
