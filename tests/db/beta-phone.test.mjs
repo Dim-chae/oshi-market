@@ -36,6 +36,9 @@ before(async () => {
   sql('create role service_role bypassrls;');
   sql(file('../../supabase/061_beta_phone_verification.sql'));
   sql(file('../../supabase/062_beta_depositor_name.sql'));
+  sql(`create table withdrawn_test(id uuid primary key);
+  create function public.withdrawal_access_allowed() returns boolean language sql stable as $$ select not exists(select 1 from withdrawn_test where id=auth.uid()) $$;`);
+  sql(file('../../supabase/064_phone_withdrawal_access.sql'));
 });
 after(()=>{try{execFileSync('docker',['rm','-f',container],{stdio:'pipe'});}catch{}});
 
@@ -98,4 +101,11 @@ test('different names require a known reason and do not block confirmation',()=>
  tx(`insert into phone_verifications values('${buyer}','${hash}',now(),false);
  ${create()} ${accept} ${identity(buyer)} select report_direct_payment(${id},'홍길동','family');
  select test_assert((select depositor_reason is null from orders where id=${id}),'matching names clear reason');`);
+});
+
+test('phone tables carry the restrictive withdrawal policy required by the deploy check',()=>{
+ tx(`select test_assert((select count(*)=3 from pg_policy where polname='withdrawal_access' and not polpermissive
+  and polrelid in ('public.phone_verifications'::regclass,'public.phone_challenges'::regclass,'public.phone_send_limits'::regclass)),'policies');
+ select test_assert(not exists(select 1 from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relname like 'phone_%'
+  and c.relrowsecurity and not exists(select 1 from pg_policy p where p.polrelid=c.oid and p.polname='withdrawal_access' and not p.polpermissive)),'no gaps');`);
 });
