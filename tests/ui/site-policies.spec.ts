@@ -15,20 +15,22 @@ test("footer policies are accessible without login on mobile and desktop", async
   await expect(business).toHaveText(["솔팅", "김채원", "669-17-02538", "전북특별자치도 전주시 덕진구 동부대로 737, 2층 201-가10호 (우아동3가)", process.env.SITE_SUPPORT_EMAIL || "문의·신고 안내"]);
   await expect(footer.getByRole("term")).toHaveText(["상호", "대표자", "사업자등록번호", "사업장 주소", "연락처"]);
   await expect(footer.getByText("오시마켓", { exact: true })).toBeVisible();
-  await expect(footer).toContainText("오시마켓은 거래 당사자 아님");
+  await expect(footer.getByText("이용자 간 거래 중개 · 거래 당사자 아님", { exact: true })).toBeVisible();
+  await expect(footer).not.toContainText("정책 초안 공개");
+  await expect(footer).not.toContainText("거래 관련 문의·분쟁");
   await expect(footer).not.toContainText("011115");
   const terms=footer.locator('dt'),values=footer.locator('dd');
   for(let i=0;i<5;i++){
     const label=await terms.nth(i).boundingBox(),value=await values.nth(i).boundingBox();
     const gap=value!.x-label!.x-label!.width;
-    expect(gap).toBeGreaterThanOrEqual(4);
-    expect(gap).toBeLessThanOrEqual(8);
+    expect(gap).toBeGreaterThanOrEqual(6);
+    expect(gap).toBeLessThanOrEqual(10);
     expect(value!.y).toBe(label!.y);
   }
   const dl=footer.locator('dl');
-  await expect(dl).toHaveCSS('line-height','20px');
+  await expect(dl).toHaveCSS('line-height','24px');
   // compact: business rows pack together (desktop 2 rows, mobile at most 5)
-  expect((await dl.boundingBox())!.height).toBeLessThanOrEqual(info.project.name === "desktop" ? 40 : 100);
+  expect((await dl.boundingBox())!.height).toBeLessThanOrEqual(info.project.name === "desktop" ? 30 : 130);
   for (const [label, href] of links) {
     const link = footer.getByRole("link", { name: label, exact: true });
     await expect(link).toBeVisible();

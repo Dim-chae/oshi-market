@@ -18,7 +18,7 @@ const BUSINESS_INFO = [
 ] as const;
 
 function BusinessItem({ label, children }: { label: string; children: ReactNode }) {
-  return <div className="flex min-w-0 gap-1.5">
+  return <div className="flex min-w-0 gap-2">
     <dt className="shrink-0 text-ink/50">{label}</dt>
     <dd className="min-w-0">{children}</dd>
   </div>;
@@ -27,26 +27,24 @@ function BusinessItem({ label, children }: { label: string; children: ReactNode 
 export function SiteFooter() {
   const email = supportEmail();
   return <footer className="border-t border-line bg-card">
-    <div className="mx-auto max-w-[480px] px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-2 md:max-w-5xl md:px-6 md:pb-6 md:pt-3">
-      <nav aria-label="서비스 정책" className="flex flex-wrap gap-x-4 text-xs text-ink">
+    <div className="mx-auto max-w-[480px] px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-3 md:max-w-5xl md:px-6 md:pb-8 md:pt-4">
+      <nav aria-label="서비스 정책" className="flex flex-wrap gap-x-5 text-xs text-ink">
         {POLICY_LINKS.map(({ href, label }) => <Link key={href} href={href}
           className={`inline-flex min-h-11 items-center underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${href === "/privacy" ? "font-bold" : ""}`}>
           {label}
         </Link>)}
       </nav>
-      <div className="mt-1 text-xs leading-5 text-ink/70">
+      <div className="mt-2 text-xs leading-6 text-ink/70">
         <p className="font-bold text-ink">오시마켓</p>
-        <dl aria-label="사업자 정보" className="mt-1 flex flex-wrap gap-x-3 break-keep">
+        <dl aria-label="사업자 정보" className="mt-1.5 flex flex-wrap gap-x-5 gap-y-0.5 break-keep">
           {BUSINESS_INFO.map(([label, value]) => <BusinessItem key={label} label={label}>{value}</BusinessItem>)}
           <BusinessItem label="연락처">
             {email ? <a href={`mailto:${encodeURIComponent(email)}`} className="underline-offset-4 hover:underline">{email}</a> : <Link href="/support" className="underline-offset-4 hover:underline">문의·신고 안내</Link>}
           </BusinessItem>
         </dl>
-        <div className="mt-3 border-t border-line pt-3 text-ink/60 md:flex md:flex-wrap md:gap-x-4">
+        <div className="mt-4 border-t border-line pt-4 text-ink/60 md:flex md:gap-x-5">
           <p>테스트 서비스 · 실제 결제·송금 금지</p>
-          <p>이용자 간 거래 중개 · 오시마켓은 거래 당사자 아님</p>
-          <p>거래 관련 문의·분쟁: 문의·신고 안내</p>
-          <p>정책 초안 공개 · 정식 운영 전 확정 예정</p>
+          <p>이용자 간 거래 중개 · 거래 당사자 아님</p>
         </div>
       </div>
     </div>
