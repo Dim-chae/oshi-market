@@ -10,6 +10,8 @@ description: "오시마켓 작업별 구현 결과, 실제 수행한 로컬 검�
 - 하단 제목의 ‘오시마켓 · 덕후 굿즈 중고거래’를 ‘오시마켓’으로 줄였다.
 - 첫 푸시(`25b377a`)의 [검사·배포](https://github.com/Dim-chae/oshi-market/actions/runs/45034938074)는 검사를 통과했지만 배포 전 탈퇴 보호 점검에서 실패했다. 원인은 061 문자 인증 테이블 3개(`phone_verifications`·`phone_challenges`·`phone_send_limits`)의 restrictive `withdrawal_access` 정책 누락이다. 11-12 배포에서는 탈퇴 점검이 061 적용보다 먼저 실행돼 드러나지 않았다. 이 실패로 하단 변경은 운영에 반영되지 않았다.
 - 064와 `scripts/phone-access-setup.mjs`를 추가했다. 배포 workflow가 탈퇴 점검 전에 064를 적용하며 `beta-phone-setup`도 064 완료 여부를 확인한다. 운영 DB에서 064 문을 트랜잭션 안에서 실행한 뒤 롤백해 정책 누락이 0개가 되는 것을 확인했다. 로컬에 Docker가 없어 격리 DB 테스트(`tests/db/beta-phone.test.mjs`의 064 검사 포함)는 CI에서만 실행된다. 단위 테스트는 208개 통과했다.
+- 운영 반영: `5c20d5c`의 [검사·배포](https://github.com/Dim-chae/oshi-market/actions/runs/45089291291)는 첫 시도에서 UI 테스트 개발 서버의 Google Fonts 받기 실패(`next/font/google`)로 검사가 멈췄다. 실패 작업만 다시 실행해 검사·배포가 성공했다. CI 격리 DB 테스트의 064 검사가 통과했다. 배포 단계에서 `phone-access-setup`이 064를 운영 DB에 적용(`{"applied":true}`)한 뒤 탈퇴 점검을 통과했다. Worker 버전은 `5e2d8d93-499f-4b38-ab57-545046e0269c`이다.
+- `oshi.market/search` 200 응답과 하단 표시를 모바일(390px)·PC(1280px) 화면에서 확인했다. 제목 ‘오시마켓’, 상호 ‘솔팅’, 대표자·등록번호·주소·`support@oshi.market`, 가로 넘침 없음을 확인했다.
 
 ## 2026-11-12 — 문자 인증·입금자명·거래 신고 운영 반영
 
