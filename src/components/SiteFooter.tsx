@@ -35,7 +35,7 @@ export function SiteFooter() {
         </Link>)}
       </nav>
       <div className="mt-1 text-xs leading-5 text-ink/70">
-        <p className="font-bold text-ink">오시마켓 · 덕후 굿즈 중고거래</p>
+        <p className="font-bold text-ink">오시마켓</p>
         <dl aria-label="사업자 정보" className="mt-1 flex flex-wrap gap-x-3 break-keep">
           {BUSINESS_INFO.map(([label, value]) => <BusinessItem key={label} label={label}>{value}</BusinessItem>)}
           <BusinessItem label="연락처">

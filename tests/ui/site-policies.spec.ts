@@ -14,7 +14,7 @@ test("footer policies are accessible without login on mobile and desktop", async
   const business = footer.getByRole("definition");
   await expect(business).toHaveText(["솔팅", "김채원", "669-17-02538", "전북특별자치도 전주시 덕진구 동부대로 737, 2층 201-가10호 (우아동3가)", process.env.SITE_SUPPORT_EMAIL || "문의·신고 안내"]);
   await expect(footer.getByRole("term")).toHaveText(["상호", "대표자", "사업자등록번호", "사업장 주소", "연락처"]);
-  await expect(footer).toContainText("오시마켓 · 덕후 굿즈 중고거래");
+  await expect(footer.getByText("오시마켓", { exact: true })).toBeVisible();
   await expect(footer).toContainText("오시마켓은 거래 당사자 아님");
   await expect(footer).not.toContainText("011115");
   const terms=footer.locator('dt'),values=footer.locator('dd');
