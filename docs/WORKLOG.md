@@ -8,8 +8,9 @@ description: "오시마켓 작업별 구현 결과, 실제 수행한 로컬 검�
 - Next.js·`eslint-config-next`를 16.4.6으로 올렸다. `cross-spawn` 7.1.0, `glob` 14.0.6, `minimatch` 11.0.8, `ws` 8.23.0과 기존 Undici·YAML 수정을 고정하고, 취약 전이 버전이 다시 설치되지 않도록 `tests/dependency-security.test.mjs`를 갱신했다. Critical `cross-spawn` 수정판은 공개 2주가 지나지 않았지만 CI 배포 차단 해제를 위해 적용했다. 전체 감사에는 Terser 입력 소스맵의 moderate 경고가 남는다. 해당 수정판 5.51.3은 아직 프로젝트의 2주 안정화 기준을 충족하지 않아 적용하지 않았다. 상세 범위는 [보안 유지보수](SECURITY.md) 참고.
 - 출시 점검 기록의 기존 공개 재고 수치는 2026-11-06 스냅샷으로 분명히 했다. 운영 사이트의 `/`, `/search`, `/login`, `/support`에 `npm run check:site`를 실행해 HTTP 200·HTML·HSTS를 확인했다. 이 공개 접속 검사는 로그인, 공급자 설정, DB 권한, 거래나 배포 최신성을 확인하지 않는다. 비밀·비공개 정보와 외부 운영 콘솔은 열지 않았다. 실제 거래 전 운영자 작업은 [출시 설정](LAUNCH-SETUP.md)과 [출시 점검표](LAUNCH.md)에 남아 있다.
 - `npm ci` 통과, `npm test` 208개 통과, `npx tsc --noEmit` 통과, `npm run lint` 오류 0·기존 경고 17개, `npm audit --audit-level=high` 통과. 전체 `npm audit`는 Terser moderate 경고 때문에 비정상 종료한다.
-- `npm run build`는 실제 공개 환경변수 없이 실행한 첫 시도에서 `NEXT_PUBLIC_SUPABASE_URL` 누락으로 실패했다. 이후 운영 프로젝트 주소와 빌드 전용 임의 공개 키를 지정해 프로덕션 빌드를 통과했다. 실제 GitHub Variables의 URL·키 유효성은 이 로컬 빌드로 검증하지 않았다. DB·브라우저 검사와 운영 배포는 아직 수행하지 않았다.
-- 운영 사이트는 기존 테스트 안내·실제 결제/송금 금지 상태를 유지한다. SOLAPI 키·발신번호와 실수신, SMTP·실계정 로그인, 정책·가입 동의, 데이터·사진 권리 구분, 격리 DB/Storage 복원, 모니터링 알림, 실제 계정 리허설은 이번 범위에서 확인하지 않았다. 이번 변경은 아직 운영 배포 전이다.
+- `npm run build`는 실제 공개 환경변수 없이 실행한 첫 시도에서 `NEXT_PUBLIC_SUPABASE_URL` 누락으로 실패했다. 이후 운영 프로젝트 주소와 빌드 전용 임의 공개 키를 지정해 프로덕션 빌드를 통과했다. 실제 GitHub Variables의 URL·키 유효성은 이 로컬 빌드로 검증하지 않았다. DB·브라우저 검사는 로컬에서 실행하지 않고 원격 CI에서 통과 여부를 확인했다.
+- 원격 [검사·운영 배포](https://github.com/Dim-chae/oshi-market/actions/runs/46789705618)가 성공했다. `npm ci`·의존성 감사·타입·린트·단위·격리 DB·모바일/데스크톱 UI 검사와 배포 전 DB 준비 검사를 모두 통과했다. Worker 버전은 `bd884c14-50e5-4cf6-9dcb-1bf89c3c146e`다. 배포 후 `npm run check:site`에서 `/`, `/search`, `/login`, `/support`의 HTTP 200·HTML·HSTS를 다시 확인했다.
+- 운영 사이트는 기존 테스트 안내·실제 결제/송금 금지 상태를 유지한다. SOLAPI 키·발신번호와 실수신, SMTP·실계정 로그인, 정책·가입 동의, 데이터·사진 권리 구분, 격리 DB/Storage 복원, 모니터링 알림, 실제 계정 리허설은 이번 범위에서 확인하지 않았다. 이 배포는 이러한 실제 베타 공개·송금 조건을 충족한 것으로 간주하지 않는다.
 
 ## 2026-11-22 — 하단 사업자 상호 변경·정보 배치 정리
 
