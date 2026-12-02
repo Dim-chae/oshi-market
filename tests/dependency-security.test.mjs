@@ -10,8 +10,14 @@ test('clean installations resolve patched transitive dependencies including the 
  const minifier=createRequire(require.resolve('@node-minify/core'));
  const [major,minor,patch]=miniflare('undici/package.json').version.split('.').map(Number);
  assert.ok(major===7&&(minor>30||(minor===30&&patch>=1)),'Miniflare must use patched Undici 7');
- const [globMajor,globMinor]=minifier('glob/package.json').version.split('.').map(Number);
- assert.ok(globMajor===10&&globMinor>=5,'minifier must use patched glob 10 CLI');
+ const [globMajor,globMinor,globPatch]=minifier('glob/package.json').version.split('.').map(Number);
+ assert.ok(globMajor>13||(globMajor===13&&globMinor===0&&globPatch>=7),'minifier must use patched glob');
+ const version=(name)=>require(`${name}/package.json`).version.split('.').map(Number);
+ const atLeast=(actual,wanted)=>actual[0]>wanted[0]||(actual[0]===wanted[0]&&(actual[1]>wanted[1]||(actual[1]===wanted[1]&&actual[2]>=wanted[2])));
+ assert.ok(atLeast(version('cross-spawn'),[7,1,0]),'cross-spawn must include the Windows escaping fix');
+ assert.ok(atLeast(version('minimatch'),[11,0,8]),'minimatch must include the 11.x security fixes');
+ assert.ok(atLeast(version('ws'),[8,23,0]),'ws must include the ping/pong memory fix');
+ assert.ok(atLeast(version('next'),[16,4,6]),'Next.js must include the current security patches');
  const [yamlMajor,yamlMinor,yamlPatch]=require('yaml/package.json').version.split('.').map(Number);
  assert.ok(yamlMajor===2&&(yamlMinor>8||(yamlMinor===8&&yamlPatch>=3)),'workflow YAML parser must include the nesting fix');
 });

@@ -2,6 +2,15 @@
 description: "오시마켓 작업별 구현 결과, 실제 수행한 로컬 검증, 운영 적용과 남은 한계 기록."
 ---
 
+## 2026-12-02 — 배포 차단 의존성 업데이트와 출시 상태 재점검
+
+- 목적: 출시 준비 상태를 현재 기준으로 점검하고 GitHub Actions가 차단할 high·critical 의존성 권고를 수정한다. 기존 main은 원격과 동기화돼 있었고 작업 전 미추적 `.mew/temp/assets/` 파일은 다른 작업물이어서 유지했다.
+- Next.js·`eslint-config-next`를 16.4.6으로 올렸다. `cross-spawn` 7.1.0, `glob` 14.0.6, `minimatch` 11.0.8, `ws` 8.23.0과 기존 Undici·YAML 수정을 고정하고, 취약 전이 버전이 다시 설치되지 않도록 `tests/dependency-security.test.mjs`를 갱신했다. Critical `cross-spawn` 수정판은 공개 2주가 지나지 않았지만 CI 배포 차단 해제를 위해 적용했다. 전체 감사에는 Terser 입력 소스맵의 moderate 경고가 남는다. 해당 수정판 5.51.3은 아직 프로젝트의 2주 안정화 기준을 충족하지 않아 적용하지 않았다. 상세 범위는 [보안 유지보수](SECURITY.md) 참고.
+- 출시 점검 기록의 기존 공개 재고 수치는 2026-11-06 스냅샷으로 분명히 했다. 운영 사이트의 `/`, `/search`, `/login`, `/support`에 `npm run check:site`를 실행해 HTTP 200·HTML·HSTS를 확인했다. 이 공개 접속 검사는 로그인, 공급자 설정, DB 권한, 거래나 배포 최신성을 확인하지 않는다. 비밀·비공개 정보와 외부 운영 콘솔은 열지 않았다. 실제 거래 전 운영자 작업은 [출시 설정](LAUNCH-SETUP.md)과 [출시 점검표](LAUNCH.md)에 남아 있다.
+- `npm ci` 통과, `npm test` 208개 통과, `npx tsc --noEmit` 통과, `npm run lint` 오류 0·기존 경고 17개, `npm audit --audit-level=high` 통과. 전체 `npm audit`는 Terser moderate 경고 때문에 비정상 종료한다.
+- `npm run build`는 실제 공개 환경변수 없이 실행한 첫 시도에서 `NEXT_PUBLIC_SUPABASE_URL` 누락으로 실패했다. 이후 운영 프로젝트 주소와 빌드 전용 임의 공개 키를 지정해 프로덕션 빌드를 통과했다. 실제 GitHub Variables의 URL·키 유효성은 이 로컬 빌드로 검증하지 않았다. DB·브라우저 검사와 운영 배포는 아직 수행하지 않았다.
+- 운영 사이트는 기존 테스트 안내·실제 결제/송금 금지 상태를 유지한다. SOLAPI 키·발신번호와 실수신, SMTP·실계정 로그인, 정책·가입 동의, 데이터·사진 권리 구분, 격리 DB/Storage 복원, 모니터링 알림, 실제 계정 리허설은 이번 범위에서 확인하지 않았다. 이번 변경은 아직 운영 배포 전이다.
+
 ## 2026-11-22 — 하단 사업자 상호 변경·정보 배치 정리
 
 - 2026-11-23 후속: 지나치게 좁아진 하단 간격을 넓혔다(줄 높이 24px, 항목 사이 20px). 구분선 아래 안내는 4줄에서 2줄로 줄였다. 문의·분쟁 안내와 정책 초안 안내는 상단 링크와 정책 페이지 표시와 겹쳐서 뺐다. 로컬에서 타입 검사·린트·하단 UI 테스트(모바일·PC 12개)·빌드를 확인했다. `db5f298`의 [검사·배포](https://github.com/Dim-chae/oshi-market/actions/runs/45102089785)가 성공했다(Worker 버전 `66519b8f-430e-4cc8-aa0f-7f83b04fbd66`, 064는 이미 적용돼 건너뜀). `oshi.market/search` 모바일·PC에서 넓힌 간격과 두 줄 안내, 상호 ‘솔팅’, 가로 넘침 없음을 확인했다.
