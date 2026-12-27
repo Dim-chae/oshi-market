@@ -14,8 +14,8 @@ test('clean installations resolve patched transitive dependencies including the 
  assert.ok(globMajor>13||(globMajor===13&&globMinor===0&&globPatch>=7),'minifier must use patched glob');
  const version=(name)=>require(`${name}/package.json`).version.split('.').map(Number);
  const atLeast=(actual,wanted)=>actual[0]>wanted[0]||(actual[0]===wanted[0]&&(actual[1]>wanted[1]||(actual[1]===wanted[1]&&actual[2]>=wanted[2])));
- assert.ok(atLeast(version('cross-spawn'),[7,1,0]),'cross-spawn must include the Windows escaping fix');
- assert.ok(atLeast(version('minimatch'),[11,0,8]),'minimatch must include the 11.x security fixes');
+ assert.ok(atLeast(version('cross-spawn'),[7,1,1]),'cross-spawn must include the Windows command injection fix (GHSA-w3gc-668g-rf8f)');
+ assert.ok(atLeast(version('minimatch'),[11,0,10]),'minimatch must include the cache-key fix (GHSA-3924-r96c-gp9w)');
  assert.ok(atLeast(version('ws'),[8,23,0]),'ws must include the ping/pong memory fix');
  assert.ok(atLeast(version('next'),[16,4,6]),'Next.js must include the current security patches');
  const [yamlMajor,yamlMinor,yamlPatch]=require('yaml/package.json').version.split('.').map(Number);

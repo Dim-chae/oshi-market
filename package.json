@@ -38,9 +38,9 @@
     "yaml": "2.9.1"
   },
   "overrides": {
-    "cross-spawn": "7.1.0",
+    "cross-spawn": "7.1.2",
     "glob": "14.0.6",
-    "minimatch": "11.0.8",
+    "minimatch": "11.0.10",
     "ws": "8.23.0",
     "@node-minify/core": {
       "glob": "14.0.6"

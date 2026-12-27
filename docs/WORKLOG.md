@@ -11,6 +11,11 @@ description: "오시마켓 작업별 구현 결과, 실제 수행한 로컬 검�
 - `npm test` 216개 통과(새 `tests/design-tokens.test.mjs` 포함), `npx tsc --noEmit` 통과, `npm run lint` 오류 0·기존 경고 17개. `npm run build`는 `.env.local`이 없어 운영 Supabase 주소와 빌드 전용 임의 공개 키로 통과했다.
 - 로컬 Chrome으로 `npx playwright test` 424개를 실행해 411개 통과·1개 건너뜀·12개 실패였다. 문구·줄높이·회색 기대값 실패는 고쳐 해당 5개 파일 재실행에서 40개 통과했다. `trader-reports` 첫 테스트는 글꼴 대기 시간 초과로 실패했으나 단독 재실행에서 통과했다. `dev-preview` 비밀번호 재설정 미리보기 테스트는 "인증 확인 중"에서 멈춰 모바일·PC 모두 실패한다. 이 경로의 변경은 오류 문구뿐이며 변경 전 코드와의 비교 실행은 하지 못했다. 원격 CI 결과로 확인이 필요하다.
 
+## 2026-12-27 — 새 high 의존성 권고로 막힌 배포 해제
+
+- 화면 개편 push(01168e0)의 CI가 `npm audit --audit-level=high`에서 `cross-spawn` 7.1.0과 `minimatch` 11.0.8의 새 권고로 실패해 배포되지 않았다. override를 `cross-spawn` 7.1.2, `minimatch` 11.0.10으로 올리고 `tests/dependency-security.test.mjs` 최소 버전을 맞췄다. 기준은 [보안 문서](SECURITY.md).
+- 로컬 `npm audit --audit-level=high` 통과(moderate 5개 남음). 검증·배포 결과는 아래 화면 개편 기록과 함께 CI에서 확인한다.
+
 ## 2026-12-27 — 홈 그림 제거와 실제 매물 사진 배너
 
 - 목적: 직접 그린 배너·아이콘과 슬로건이 생성한 화면처럼 보인다는 사용자 판단에 따라 실제 장터처럼 사진과 데이터로 채운다. 규칙은 [디자인 토큰](DESIGN.md), 결정은 [ADR-034](ADR-034-reference-design-tokens.md) 참고.
