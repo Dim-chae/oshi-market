@@ -61,7 +61,7 @@ export function AdminRequests() {
   }, [user, admin, adminUser, load]);
 
   if (user === undefined || (user && (admin === null || adminUser !== user.id))) return <p role="status" className="py-16 text-center text-sm">권한 확인 중</p>;
-  if (authError) return <p role="alert" className="py-16 text-center text-sm text-point">권한 확인 실패 · 새로고침 필요</p>;
+  if (authError) return <p role="alert" className="py-16 text-center text-sm text-point">권한 확인 실패, 새로고침 필요</p>;
   if (!user || !admin)
     return (
       <p className="py-16 text-center text-sm text-sub">운영자만 볼 수 있음</p>
@@ -77,13 +77,13 @@ export function AdminRequests() {
         <h1 className="text-base font-bold">운영자</h1>
       </header>
       <nav aria-label="운영자 메뉴" className="grid grid-cols-2 border-b border-line md:grid-cols-4">
-        <button aria-current={tab === "products" ? "page" : undefined} onClick={() => setTab("products")} className={`min-h-11 flex-1 text-sm ${tab === "products" ? "border-b-2 border-ink font-bold" : ""}`}>상품 등록 요청 {pending.length}</button>
-        <button aria-current={tab === "catalog" ? "page" : undefined} onClick={() => setTab("catalog")} className={`min-h-11 text-sm ${tab === "catalog" ? "border-b-2 border-ink font-bold" : ""}`}>카탈로그 관리</button>
-        <button aria-current={tab === "claims" ? "page" : undefined} onClick={() => setTab("claims")} className={`min-h-11 flex-1 text-sm ${tab === "claims" ? "border-b-2 border-ink font-bold" : ""}`}>클레임 관리</button>
-        <button aria-current={tab === "genres" ? "page" : undefined} onClick={() => setTab("genres")} className={`min-h-11 flex-1 text-sm ${tab === "genres" ? "border-b-2 border-ink font-bold" : ""}`}>장르 등록 요청</button>
-        <button aria-current={tab === "listings" ? "page" : undefined} onClick={() => setTab("listings")} className={`min-h-11 text-sm ${tab === "listings" ? "border-b-2 border-ink font-bold" : ""}`}>판매글 관리</button>
-        <button aria-current={tab === "withdrawals" ? "page" : undefined} onClick={() => setTab("withdrawals")} className={`min-h-11 text-sm ${tab === "withdrawals" ? "border-b-2 border-ink font-bold" : ""}`}>탈퇴 신청</button>
-        <button aria-current={tab === "reports" ? "page" : undefined} onClick={() => setTab("reports")} className={`min-h-11 text-sm ${tab === "reports" ? "border-b-2 border-ink font-bold" : ""}`}>판매글 신고</button>
+        <button aria-current={tab === "products" ? "page" : undefined} onClick={() => setTab("products")} className={`min-h-11 flex-1 text-sm font-bold border-b-2 ${tab === "products" ? "border-ink" : "border-transparent text-sub"}`}>상품 등록 요청 {pending.length}</button>
+        <button aria-current={tab === "catalog" ? "page" : undefined} onClick={() => setTab("catalog")} className={`min-h-11 text-sm font-bold border-b-2 ${tab === "catalog" ? "border-ink" : "border-transparent text-sub"}`}>카탈로그 관리</button>
+        <button aria-current={tab === "claims" ? "page" : undefined} onClick={() => setTab("claims")} className={`min-h-11 flex-1 text-sm font-bold border-b-2 ${tab === "claims" ? "border-ink" : "border-transparent text-sub"}`}>클레임 관리</button>
+        <button aria-current={tab === "genres" ? "page" : undefined} onClick={() => setTab("genres")} className={`min-h-11 flex-1 text-sm font-bold border-b-2 ${tab === "genres" ? "border-ink" : "border-transparent text-sub"}`}>장르 등록 요청</button>
+        <button aria-current={tab === "listings" ? "page" : undefined} onClick={() => setTab("listings")} className={`min-h-11 text-sm font-bold border-b-2 ${tab === "listings" ? "border-ink" : "border-transparent text-sub"}`}>판매글 관리</button>
+        <button aria-current={tab === "withdrawals" ? "page" : undefined} onClick={() => setTab("withdrawals")} className={`min-h-11 text-sm font-bold border-b-2 ${tab === "withdrawals" ? "border-ink" : "border-transparent text-sub"}`}>탈퇴 신청</button>
+        <button aria-current={tab === "reports" ? "page" : undefined} onClick={() => setTab("reports")} className={`min-h-11 text-sm font-bold border-b-2 ${tab === "reports" ? "border-ink" : "border-transparent text-sub"}`}>판매글 신고</button>
         <button aria-current={tab === "trader-reports" ? "page" : undefined} onClick={() => setTab("trader-reports")} className="min-h-11 text-sm">거래 신고·정지</button>
       </nav>
       {tab === "trader-reports" && <AdminTraderReports />}
@@ -145,7 +145,7 @@ function Request({
         .slice(0, 5)
     : [];
   const field =
-    "h-11 w-full border-b border-line bg-transparent text-[15px] outline-none focus:border-ink";
+    "h-11 w-full border-b border-line bg-transparent text-md outline-none focus:border-ink";
 
   return (
     <section className="border-b-8 border-bg px-4 py-4 md:border-b md:border-line md:px-0">
@@ -180,9 +180,9 @@ function Request({
             key={t}
             type="button"
             onClick={() => setType(t)}
-            className={`shrink-0 rounded px-3 py-1.5 text-[13px] ${
+            className={`shrink-0 rounded px-3 py-1.5 text-meta ${
               t === type
-                ? "border border-ink font-bold"
+                ? "border border-ink"
                 : "border border-line text-sub"
             }`}
           >
@@ -225,7 +225,7 @@ function Request({
           <span className="truncate">{t.name}</span>
           <button
             onClick={() => run("merge_product", { p_into: t.id })}
-            className="shrink-0 text-[13px] font-bold"
+            className="shrink-0 text-meta font-bold"
           >
             여기로 합치기
           </button>

@@ -25,7 +25,7 @@ test('uncertain payment retains retry, and cancellation only displays completion
  await login(page);let attempts=0;
  await page.route('**/api/payments',async r=>{
   const body=r.request().postDataJSON();attempts++;
-  if(attempts===1)return r.fulfill({status:409,json:{error:'결제 상태 확인 필요 · 다시 시도'}});
+  if(attempts===1)return r.fulfill({status:409,json:{error:'결제 상태 확인 필요, 다시 시도'}});
   return r.fulfill({json:{id,state:body.action==='cancel'?'cancelled':'confirming',amount:14214,clientKey:'test_ck_fixture'}});
  });
  await page.goto(`/checkout/payment?session=${id}`);

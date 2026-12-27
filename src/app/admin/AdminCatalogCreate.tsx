@@ -50,21 +50,21 @@ export function AdminCatalogCreate({ userId, genres, onDone, product, seed, init
         try {
           [photo] = await uploadListingPhotos(userId, [file!]);
           setUploaded(photo);
-        } catch { setError("사진 업로드 실패 · 다시 시도"); return; }
+        } catch { setError("사진 업로드 실패, 다시 시도"); return; }
       }
       const result = await supabase.rpc("save_catalog_product", {
         p_id:product?.id ?? null,p_name:name.trim(),p_franchise:genre,p_character:character.trim(),
         p_type:type,p_photo:photo,p_series:series,p_code:code,p_original:original,p_variant:variant,p_source:source,p_image_confirmed:permission,
       });
       if (result.error) {
-        setError(result.error.code === "23505" ? "같은 이름·상품코드 존재 · 기존 상품 확인" : result.error.message.includes("linked classification") ? "연결된 매물 존재 · 장르·캐릭터·종류 변경 불가" : "저장 실패 · 다시 시도");
+        setError(result.error.code === "23505" ? "같은 이름·상품코드 존재, 기존 상품 확인" : result.error.message.includes("linked classification") ? "연결된 매물 존재, 장르·캐릭터·종류 변경 불가" : "저장 실패, 다시 시도");
         return;
       }
       if(!product){setName("");setCharacter("");setSeries("");setCode("");setOriginal("");setVariant("");setSource("");setFile(undefined);setPreview("");setUploaded("");setPermission(false);}
       if (fileInput.current) fileInput.current.value = "";
       setDone(true);
       await onDone();
-    } catch { setError("저장 실패 · 다시 시도"); }
+    } catch { setError("저장 실패, 다시 시도"); }
     finally { running.current = false; setBusy(false); }
   }
 
@@ -102,7 +102,7 @@ export function AdminCatalogCreate({ userId, genres, onDone, product, seed, init
         <button disabled={busy || !name.trim() || !genres[genre] || !(file || product?.photo) || ((!!file || !product) && !permission)} className="min-h-11 w-full rounded bg-accent px-4 text-sm font-bold text-white disabled:opacity-40">{busy ? "저장 중…" : product?"변경 저장":"검토 목록에 추가"}</button>
       </fieldset>
       {error && <p role="alert" className="mt-3 text-sm text-point">{error}</p>}
-      {done && <p role="status" className="mt-3 text-sm">{product?"변경 저장 완료":"추가 완료 · 아래 목록에서 승인"}</p>}
+      {done && <p role="status" className="mt-3 text-sm">{product?"변경 저장 완료":"추가 완료, 아래 목록에서 승인"}</p>}
     </form>}
   </section>;
 }

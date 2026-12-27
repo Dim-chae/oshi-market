@@ -56,7 +56,7 @@ test('offer photos center actual condition details without repeating the product
     return Math.abs((photo.top+photo.bottom)/2-(details.top+details.bottom)/2);
   });
   expect(centered).toBeLessThan(1);
-  await expect(offers.locator('[data-offer-id="offer-b"]')).toContainText('작은 흠집 · 실물사진 확인');
+  await expect(offers.locator('[data-offer-id="offer-b"]')).toContainText('작은 흠집, 실물사진 확인');
   await page.screenshot({path:info.outputPath('centered-offer-details.png')});
 });
 
@@ -80,5 +80,5 @@ test('wish loading, adding and selected states preserve the same action dimensio
 
 test('product classification shows identical franchise and character only once',async({page})=>{
   await page.goto('/products/test-p2');
-  await expect(page.locator('[data-product-classification]')).toHaveText('치이카와 · 인형');
+  await expect(page.locator('[data-product-classification] > span')).toHaveText(['치이카와','인형']);
 });

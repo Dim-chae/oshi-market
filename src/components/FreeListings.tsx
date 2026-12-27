@@ -30,7 +30,7 @@ export function FreeListings({ listings }: { listings: Listing[] }) {
         />
         <div className="flex min-w-0 grow flex-col gap-1">
           <span className="line-clamp-2 text-sm">{first.title}</span>
-          <span className="text-[15px] font-bold">
+          <span className="text-md font-bold">
             {won(min)}
             <span className="ml-1.5 text-xs font-normal text-sub">
               매물 {group.length}

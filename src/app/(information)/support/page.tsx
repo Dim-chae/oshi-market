@@ -19,7 +19,7 @@ export default function SupportPage() {
     <section aria-labelledby="support-contact">
       <h2 id="support-contact" className="mb-3 text-base font-bold">운영·개인정보 문의</h2>
       {email ? <a href={`mailto:${encodeURIComponent(email)}`} className="inline-flex min-h-11 max-w-full items-center break-all text-sm underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2">{email}</a>
-        : <p className="text-sm leading-7">문의 채널 준비 중 · 현재 이메일 접수 불가</p>}
+        : <p className="text-sm leading-7">문의 채널 준비 중, 현재 이메일 접수 불가</p>}
     </section>
     <section>
       <h2 className="mb-3 text-base font-bold">주문 문제와 탈퇴 신청</h2>

@@ -51,7 +51,7 @@ test('declining is saved and a failed save never becomes participation',async({p
  await login(page);const preference=await state(page);
  await page.goto('/sell/complete?listing=contribution-listing');
  preference.fail=true;await page.getByRole('button',{name:'사진 제공에 참여',exact:true}).click();
- await expect(page.getByRole('alert').filter({hasText:/설정 (조회|저장) 실패/})).toHaveText('설정 저장 실패 · 다시 시도');expect(preference.allowed).toBeNull();
+ await expect(page.getByRole('alert').filter({hasText:/설정 (조회|저장) 실패/})).toHaveText('설정 저장 실패, 다시 시도');expect(preference.allowed).toBeNull();
  preference.fail=false;await page.getByRole('button',{name:'참여 안 함',exact:true}).click();
  await expect(page.getByRole('status')).toHaveText('사진 제공 미참여');
  await page.reload();await expect(page.getByRole('region',{name:'상품 대표사진 제공 안내'})).toHaveCount(0);expect(preference.allowed).toBe(false);

@@ -45,7 +45,7 @@ export function EmailPasswordForm({ next, disabled, onBusyChange }: {
       if (mode === "login") {
         const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
         if (error) {
-          setError(error.code === "email_not_confirmed" ? "가입 확인 메일 확인 필요" : "로그인 실패 · 이메일·비밀번호 확인");
+          setError(error.code === "email_not_confirmed" ? "가입 확인 메일 확인 필요" : "로그인 실패, 이메일·비밀번호 확인");
           return;
         }
         setPassword("");
@@ -55,24 +55,24 @@ export function EmailPasswordForm({ next, disabled, onBusyChange }: {
           options: { emailRedirectTo: `${authRedirectOrigin()}/login?next=${encodeURIComponent(next)}` },
         });
         if (error) {
-          setError("회원가입 실패 · 이메일·비밀번호 조건 확인");
+          setError("회원가입 실패, 이메일·비밀번호 조건 확인");
           return;
         }
         setPassword("");
         setConfirmation("");
-        if (!data.session) setMessage("가입 확인 메일 발송 · 이메일 인증 후 로그인");
+        if (!data.session) setMessage("가입 확인 메일 발송, 이메일 인증 후 로그인");
       } else {
         const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
           redirectTo: `${authRedirectOrigin()}/login/password?next=${encodeURIComponent(next)}`,
         });
         if (error) {
-          setError("재설정 메일 전송 실패 · 다시 시도");
+          setError("재설정 메일 전송 실패, 다시 시도");
           return;
         }
         navigateAuth(router, `/login/password?next=${encodeURIComponent(next)}&sent=1`);
       }
     } catch {
-      setError("인증 연결 실패 · 다시 시도");
+      setError("인증 연결 실패, 다시 시도");
     } finally {
       setBusy(false);
       onBusyChange(false);
@@ -81,7 +81,7 @@ export function EmailPasswordForm({ next, disabled, onBusyChange }: {
 
   return <div>
     <form onSubmit={submit}>
-      <h2 className="mb-3 text-[15px] font-bold">{mode === "signup" ? "이메일 회원가입" : mode === "reset" ? "비밀번호 설정·재설정" : "이메일 로그인"}</h2>
+      <h2 className="mb-3 text-md font-bold">{mode === "signup" ? "이메일 회원가입" : mode === "reset" ? "비밀번호 설정·재설정" : "이메일 로그인"}</h2>
       <fieldset disabled={disabled || busy} className="space-y-3 disabled:opacity-50">
         <label className="block text-sm">이메일
           <input type="email" name="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} className="mt-1 h-11 w-full rounded border border-line px-3 text-sm" />

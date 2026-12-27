@@ -14,7 +14,7 @@ for(const tab of ['buy','sell']){
   await expect(page.getByRole('link',{name:/검사 expired/})).toHaveCount(0);
   await filters.getByRole('button',{name:'취소·만료4'}).click();
   const expired=page.getByRole('link',{name:/검사 expired/});await expect(expired).toContainText('기한 만료');await expect(expired).toHaveAttribute('href','/orders/expired');
-  await expect(expired).toHaveCSS('color',/0\.6\)$/);
+  await expect(expired).toHaveCSS('color','rgb(115, 115, 115)');
   await expect(page.getByRole('link',{name:/검사 active/})).toHaveCount(0);
   await expect(page.getByRole('link',{name:/검사 refund/})).toHaveCount(0);
   await page.screenshot({path:info.outputPath(`orders-${tab}-closed.png`),fullPage:true});

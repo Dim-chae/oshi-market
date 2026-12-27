@@ -54,15 +54,15 @@ export function InterestGenres({
 
   return (
     <>
-      {/* 전체 · 관심 장르 칩 한 줄. 선택은 추천 목록에만 적용 */}
+      {/* 전체, 관심 장르 칩 한 줄. 선택은 추천 목록에만 적용 */}
       <div className="flex flex-wrap gap-1.5">
         {["", ...mine].map((name) => (
           <button
             key={name || "all"}
             type="button"
             onClick={() => onSelect(name)}
-            className={`shrink-0 rounded px-3.5 py-1.5 text-[13px] ${
-              name === selected ? "bg-ink font-bold text-white" : "bg-chip"
+            className={`shrink-0 rounded px-3.5 py-1.5 text-meta ${
+              name === selected ? "bg-ink text-white" : "bg-chip"
             }`}
           >
             {name || "전체"}
@@ -75,7 +75,7 @@ export function InterestGenres({
             setQ("");
             setEditing(true);
           }}
-          className="shrink-0 rounded border border-line px-3.5 py-1.5 text-[13px] text-sub"
+          className="shrink-0 rounded border border-line px-3.5 py-1.5 text-meta text-sub"
         >
           {mine.length ? "편집" : "+ 관심 장르"}
         </button>
@@ -104,7 +104,7 @@ export function InterestGenres({
                   <button
                     key={name}
                     onClick={() => toggle(name)}
-                    className={`rounded px-3 py-1.5 text-[13px] ${on ? "bg-ink font-bold text-white" : "bg-chip"}`}
+                    className={`rounded px-3 py-1.5 text-meta ${on ? "bg-ink text-white" : "bg-chip"}`}
                   >
                     {name}
                   </button>
@@ -116,7 +116,7 @@ export function InterestGenres({
                     setDraft([...draft, query]);
                     setQ("");
                   }}
-                  className="rounded border border-dashed border-line px-3 py-1.5 text-[13px]"
+                  className="rounded border border-dashed border-line px-3 py-1.5 text-meta"
                 >
                   &lsquo;{query}&rsquo; 추가
                 </button>

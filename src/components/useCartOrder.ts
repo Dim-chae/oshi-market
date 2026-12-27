@@ -52,13 +52,13 @@ export function useCartOrder(buyerId: string | undefined) {
         else setPending({ request, payload });
         setError(shippingRpcError(failure.message) || (failure.code === "PGRST202" ? "주문 기능 점검 중"
           : failure.message.includes("own") ? "내 매물은 구매할 수 없습니다"
-          : failure.message.includes("listing") ? "판매가 끝난 매물이 있습니다 · 장바구니 확인"
-          : "주문 결과 확인 필요 · 같은 주문으로 다시 시도"));
+          : failure.message.includes("listing") ? "판매가 끝난 매물이 있습니다, 장바구니 확인"
+          : "주문 결과 확인 필요, 같은 주문으로 다시 시도"));
         return false;
       }
       if (!Array.isArray(data) || data.length !== payload.groups.length || data.some((id) => typeof id !== "string" || !id)) {
         setPending({ request, payload });
-        setError("주문 결과 확인 필요 · 같은 주문으로 다시 시도"); return false;
+        setError("주문 결과 확인 필요, 같은 주문으로 다시 시도"); return false;
       }
       removeMany(payload.groups.flatMap((group) => group.p_listing_ids));
       forget();
@@ -66,7 +66,7 @@ export function useCartOrder(buyerId: string | undefined) {
       return true;
     } catch {
       setPending({ request, payload });
-      setError("주문 연결 실패 · 같은 주문으로 다시 시도");
+      setError("주문 연결 실패, 같은 주문으로 다시 시도");
       return false;
     } finally {
       running.current = false; setBusy(false);

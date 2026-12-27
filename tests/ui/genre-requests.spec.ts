@@ -57,7 +57,7 @@ test("request errors retain the genre and permit retry; rejected requests can be
   await customGenre(page);
   await expect(page.getByText("장르 등록 요청 거절", { exact: true })).toBeVisible();
   await submit(page).click();
-  await expect(page.getByText("장르 요청 실패 · 다시 시도")).toBeVisible();
+  await expect(page.getByText("장르 요청 실패, 다시 시도")).toBeVisible();
   await expect(submit(page)).toBeEnabled();
   fail = false;
   await submit(page).click();
@@ -120,7 +120,7 @@ test("admin genre conflict keeps the request and points to existing-genre linkin
   await page.getByRole("button", { name: "장르 등록 요청", exact: true }).click();
   page.once("dialog", (dialog) => dialog.accept());
   await page.getByRole("button", { name: "장르 승인", exact: true }).click();
-  await expect(page.getByText("이미 등록된 이름 · 기존 장르에 연결")).toBeVisible();
+  await expect(page.getByText("이미 등록된 이름, 기존 장르에 연결")).toBeVisible();
   await expect(page.getByRole("button", { name: "장르 승인", exact: true })).toBeEnabled();
   await expect(page.getByLabel("기존 장르에 연결")).toBeVisible();
 });

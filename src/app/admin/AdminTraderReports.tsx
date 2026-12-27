@@ -35,7 +35,7 @@ function ReportRow({ row, reload }: { row: Report; reload: () => void }) {
       const result = await supabase.rpc('review_trader_report', { p_id: row.id, p_action: action, p_decision: decision.trim() });
       if (result.error) throw Error('review');
       setDecision(''); reload();
-    } catch { setError('처리 실패 · 다시 조회 후 재시도'); }
+    } catch { setError('처리 실패, 다시 조회 후 재시도'); }
     finally { setBusy(false); }
   }
   return <article className="space-y-3 border-b border-line py-5">
@@ -45,7 +45,7 @@ function ReportRow({ row, reload }: { row: Report; reload: () => void }) {
     <p className="text-sm">{({ fraud: '사기 의심', non_delivery: '입금 후 미발송', abuse: '협박·거래 방해', other: '기타' } as Record<string, string>)[row.reason]}</p>
     <p className="whitespace-pre-wrap break-words text-sm">{row.details}</p>
     <p className="text-sm">계좌: {row.bank_labels.join(', ') || '등록 없음'}</p>
-    {row.trader_report_reviews?.map((r, i) => <p key={i} className="text-xs">{r.action === 'release' ? '해제' : '유지'} · {r.decision} · {new Date(r.created_at).toLocaleString('ko-KR')}</p>)}
+    {row.trader_report_reviews?.map((r, i) => <p key={i} className="text-xs">{r.action === 'release' ? '해제' : '유지'}, {r.decision}, {new Date(r.created_at).toLocaleString('ko-KR')}</p>)}
     {row.status !== 'released' && <><label className="block text-sm">처리 사유<textarea aria-label="처리 사유" disabled={busy} maxLength={2000} value={decision} onChange={e => setDecision(e.target.value)} className="mt-2 min-h-24 w-full rounded border border-line p-3" /></label>
       <div className="flex gap-3">{(['maintain', 'release'] as const).map(action => <button key={action} disabled={busy || !decision.trim()} onClick={() => void review(action)} className="min-h-11 flex-1 rounded border border-line text-sm disabled:opacity-40">{action === 'maintain' ? '정지 유지' : '정지 해제'}</button>)}</div></>}
     {error && <p role="alert" className="text-sm text-point">{error}</p>}

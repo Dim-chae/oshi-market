@@ -24,6 +24,6 @@ export async function POST(request: Request) {
     const state = await approveWithdrawal(service, body.id, auth.data.user.id, url);
     return Response.json({ state: state.state }, { headers });
   } catch {
-    return Response.json({ error: '탈퇴 처리 미완료 · 거래 상태 확인 후 다시 시도' }, { status: 409, headers });
+    return Response.json({ error: '탈퇴 처리 미완료, 거래 상태 확인 후 다시 시도' }, { status: 409, headers });
   }
 }

@@ -19,7 +19,7 @@ test('submission preserves input on failure and prevents double requests',async(
  await page.getByLabel('사기 의심',{exact:true}).check();
  await page.getByLabel('신고 내용',{exact:true}).fill(row.details);
  await page.getByRole('button',{name:'신고 접수',exact:true}).click();
- await expect(page.getByRole('alert').filter({hasText:'접수 한도 초과'})).toHaveText('접수 한도 초과 · 24시간 후 재시도');
+ await expect(page.getByRole('alert').filter({hasText:'접수 한도 초과'})).toHaveText('접수 한도 초과, 24시간 후 재시도');
  await expect(page.getByLabel('신고 내용',{exact:true})).toHaveValue(row.details);
  await page.evaluate(()=>document.fonts.ready);await page.screenshot({path:info.outputPath('report-form.png'),fullPage:true});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);

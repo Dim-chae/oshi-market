@@ -186,7 +186,7 @@ export function WishList({ userId }: { userId: string }) {
   }
 
   const chip = (on: boolean) =>
-    `shrink-0 rounded px-3 py-1.5 text-[13px] ${on ? "border border-ink font-bold" : "border border-line text-sub"}`;
+    `shrink-0 rounded px-3 py-1.5 text-meta ${on ? "border border-ink" : "border border-line text-sub"}`;
 
   return (
     <>
@@ -214,7 +214,7 @@ export function WishList({ userId }: { userId: string }) {
           }}
           placeholder="상품 이름"
           disabled={!f}
-          className="h-13 w-full border-b border-line bg-transparent text-[15px] outline-none placeholder:text-sub focus:border-ink disabled:opacity-40"
+          className="h-13 w-full border-b border-line bg-transparent text-md outline-none placeholder:text-sub focus:border-ink disabled:opacity-40"
         />
 
         {candidates.map((p) => (
@@ -231,7 +231,7 @@ export function WishList({ userId }: { userId: string }) {
               <span className="block truncate text-sm">{p.name}</span>
               <span className="text-xs text-sub">
                 {GOODS_TYPE_LABEL[p.type]}
-                {waiting[p.id] ? ` · ${waiting[p.id]}명이 찾는 중` : ""}
+                {waiting[p.id] ? `, ${waiting[p.id]}명이 찾는 중` : ""}
               </span>
             </Link>
             <button
@@ -275,7 +275,7 @@ export function WishList({ userId }: { userId: string }) {
                 </button>
               ))}
             </div>
-            <label className="flex cursor-pointer items-center justify-between border-b border-line py-3.5 text-[15px]">
+            <label className="flex cursor-pointer items-center justify-between border-b border-line py-3.5 text-md">
               <span>사진</span>
               <span className="text-sm text-sub">
                 {photo ? photo.name.slice(0, 16) : "선택 ›"}
@@ -326,20 +326,20 @@ export function WishList({ userId }: { userId: string }) {
                 }
                 className="flex min-w-0 grow flex-col gap-0.5"
               >
-                <span className="truncate text-[15px]">
+                <span className="truncate text-md">
                   {p?.name ?? w.keyword}
                 </span>
                 <span className="text-xs text-sub">
                   {p?.pending ? (
                     "검토 중"
                   ) : p && selling[p.id] ? (
-                    <span className="font-bold text-point">
+                    <span className="font-bold text-ink">
                       판매 중 {selling[p.id]}
                     </span>
                   ) : (
                     "판매 중 없음"
                   )}
-                  {p && waiting[p.id] ? ` · ${waiting[p.id]}명이 찾는 중` : ""}
+                  {p && waiting[p.id] ? `, ${waiting[p.id]}명이 찾는 중` : ""}
                 </span>
               </Link>
               <button

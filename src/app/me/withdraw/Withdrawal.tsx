@@ -10,7 +10,7 @@ export function Withdrawal(){
   if(!user)return <div className="px-4 py-8 text-sm"><Link href="/login?next=/me/withdraw" className="underline">로그인 필요</Link></div>;
   return <Panel key={user.id} userId={user.id} />;
 }
-const blockerText=(code:string|null)=>code==="active_orders"?"진행 중 거래 종료 후 신청 가능":code==="last_admin"?"운영자 권한 인계 후 신청 가능":"탈퇴 조건 조회 실패 · 다시 조회";
+const blockerText=(code:string|null)=>code==="active_orders"?"진행 중 거래 종료 후 신청 가능":code==="last_admin"?"운영자 권한 인계 후 신청 가능":"탈퇴 조건 조회 실패, 다시 조회";
 function Panel({userId}:{userId:string}){
   const [pending,setPending]=useState<string|null>(null);
   const [blocker,setBlocker]=useState<string|null>(null);
@@ -27,7 +27,7 @@ function Panel({userId}:{userId:string}){
       supabase.from("withdrawal_requests").select("id").eq("user_id",userId).eq("status","pending").maybeSingle(),
       supabase.rpc("withdrawal_blocker"),
     ]);
-    if(request.error||check.error){setError("탈퇴 조건 조회 실패 · 다시 조회");setReady(false);}
+    if(request.error||check.error){setError("탈퇴 조건 조회 실패, 다시 조회");setReady(false);}
     else{setPending(request.data?.id??null);setBlocker(check.data);setError("");setReady(true);}
     setLoading(false);
   },[userId]);
@@ -37,9 +37,9 @@ function Panel({userId}:{userId:string}){
     running.current=true;setBusy(true);setError("");
     try{
       const {data,error}=await supabase.rpc(cancel?"cancel_withdrawal":"request_withdrawal",cancel?{p_id:pending}:{p_reason:reason.trim()});
-      if(error){setError(error.message.includes("active_orders")?blockerText("active_orders"):error.message.includes("last_admin")?blockerText("last_admin"):"처리 실패 · 다시 시도");}
+      if(error){setError(error.message.includes("active_orders")?blockerText("active_orders"):error.message.includes("last_admin")?blockerText("last_admin"):"처리 실패, 다시 시도");}
       else if(cancel){setPending(null);setConsent(false);await load();}else setPending(data);
-    }catch{setError("처리 실패 · 다시 시도");}finally{running.current=false;setBusy(false);}
+    }catch{setError("처리 실패, 다시 시도");}finally{running.current=false;setBusy(false);}
   }
   return <section className="grow bg-card px-4 py-5 md:px-0" aria-label="회원 탈퇴">
     <h1 className="text-lg font-bold">회원 탈퇴 신청</h1>

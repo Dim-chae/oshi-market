@@ -88,7 +88,7 @@ function Row({
       </span>
     </>
   );
-  const cls = "flex w-full items-center justify-between py-3.5 text-[15px]";
+  const cls = "flex w-full items-center justify-between py-3.5 text-md";
   return href ? (
     <Link href={href} className={cls}>
       {body}
@@ -241,7 +241,7 @@ export function MyPage() {
       .from("seller_bank")
       .upsert({ seller_id: seller.id, ...bank });
     if (!error) setBankSaved(true);
-    else setError("계좌 저장 실패 · 인증 상태 확인");
+    else setError("계좌 저장 실패, 인증 상태 확인");
   }
 
   async function setStatus(id: string, status: Listing["status"]) {
@@ -277,7 +277,7 @@ export function MyPage() {
   }
 
   const input =
-    "h-12 w-full border-b border-line bg-transparent text-[15px] outline-none placeholder:text-sub focus:border-ink";
+    "h-12 w-full border-b border-line bg-transparent text-md outline-none placeholder:text-sub focus:border-ink";
   const edit = (patch: Partial<SellerForm>) => {
     setSaved(false);
     setSeller((prev) => (prev ? { ...prev, ...patch } : prev));
@@ -329,7 +329,7 @@ export function MyPage() {
           {SHIP_METHODS.map((m) => (
             <label
               key={m}
-              className="flex items-center justify-between border-b border-line py-3.5 text-[15px]"
+              className="flex items-center justify-between border-b border-line py-3.5 text-md"
             >
               {SHIP_METHOD_LABEL[m]}
               <span className="flex items-center gap-1">
@@ -355,7 +355,7 @@ export function MyPage() {
             </label>
           ))}
           <div className="border-b border-line py-2">
-            <p className="py-1.5 text-[13px] text-sub">
+            <p className="py-1.5 text-meta text-sub">
               반값택배 보낼 수 있는 편의점
             </p>
             {STORE_CHAINS.map((m) => {
@@ -371,11 +371,11 @@ export function MyPage() {
                         : [...seller.storeChains, m],
                     })
                   }
-                  className="flex w-full items-center gap-2.5 py-2.5 text-left text-[15px]"
+                  className="flex w-full items-center gap-2.5 py-2.5 text-left text-md"
                 >
                   <span
                     aria-hidden="true"
-                    className={`flex size-5 items-center justify-center rounded-sm border text-[11px] ${
+                    className={`flex size-5 items-center justify-center rounded border text-2xs ${
                       on ? "border-ink bg-ink text-white" : "border-line"
                     }`}
                   >
@@ -386,7 +386,7 @@ export function MyPage() {
               );
             })}
           </div>
-          <label className="flex items-center justify-between py-3.5 text-[15px]">
+          <label className="flex items-center justify-between py-3.5 text-md">
             무료배송 기준
             <span className="flex items-center gap-1">
               <input
@@ -457,7 +457,7 @@ export function MyPage() {
 
   if (view === "listings") {
     const shown = listings.filter((l) => l.status === listFilter);
-    const btn = "h-9 flex-1 rounded bg-chip text-[13px]";
+    const btn = "h-9 flex-1 rounded bg-chip text-meta";
     return (
       <div className="flex grow flex-col bg-bg md:bg-card">
         <SubHeader title="내 매물" />
@@ -467,8 +467,8 @@ export function MyPage() {
               key={st}
               type="button"
               onClick={() => setListFilter(st)}
-              className={`shrink-0 rounded px-3 py-1.5 text-[13px] ${
-                st === listFilter ? "bg-ink font-bold text-white" : "bg-chip"
+              className={`shrink-0 rounded px-3 py-1.5 text-meta ${
+                st === listFilter ? "bg-ink text-white" : "bg-chip"
               }`}
             >
               {STATUS_LABEL[st]}{" "}
@@ -499,7 +499,7 @@ export function MyPage() {
                 className="size-20 shrink-0 rounded"
               />
               <span className="flex min-w-0 flex-col gap-1">
-                <span className="truncate text-[15px]">
+                <span className="truncate text-md">
                   {listingName(
                     { title: l.title ?? undefined },
                     l.products ?? undefined,
@@ -560,7 +560,7 @@ export function MyPage() {
                     onClick={() =>
                       setConfirming({ id: l.id, status: "deleted" })
                     }
-                    className="h-9 shrink-0 rounded px-2 text-[13px] text-sub"
+                    className="h-9 shrink-0 rounded px-2 text-meta text-sub"
                   >
                     삭제
                   </button>
@@ -575,7 +575,7 @@ export function MyPage() {
   }
 
   const group = "mt-2 bg-card px-4 py-2 md:px-0";
-  const groupTitle = "pt-3 pb-1 text-[13px] font-bold text-sub";
+  const groupTitle = "pt-3 pb-1 text-meta font-bold text-sub";
   return (
     <div className="flex grow flex-col">
       <div className="bg-card px-4 pt-5 pb-5 md:px-0">
@@ -588,7 +588,7 @@ export function MyPage() {
           <Avatar url={seller?.avatarUrl} className="size-14" />
           <span className="flex grow flex-col gap-0.5">
             <span className="text-lg font-bold">{seller?.nickname ?? ""}<VerifiedBadge verified={seller?.verified} /></span>
-            <span className="text-[13px] text-sub">판매 중 {activeCount}</span>
+            <span className="text-meta text-sub">판매 중 {activeCount}</span>
           </span>
           <span aria-hidden="true" className="text-sub">
             ›
@@ -634,7 +634,7 @@ export function MyPage() {
         {isAdmin && <Row label="운영자 관리" href="/admin" />}
         <button
           onClick={() => supabase.auth.signOut()}
-          className="w-full py-3.5 text-left text-[15px] text-sub"
+          className="w-full py-3.5 text-left text-md text-sub"
         >
           로그아웃
         </button>

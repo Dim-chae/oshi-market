@@ -30,9 +30,9 @@ export function GenreRequest({ userId, name, onSelect }: {
     try {
       const { data, error } = await supabase.rpc("request_genre", { p_name: name });
       if (error) {
-        setError(error.message.includes("genre exists") ? "이미 등록된 장르 · 목록 새로고침" : "장르 요청 실패 · 다시 시도");
+        setError(error.message.includes("genre exists") ? "이미 등록된 장르, 목록 새로고침" : "장르 요청 실패, 다시 시도");
       } else setRequest({ id: data, status: "pending", franchise_id: null });
-    } catch { setError("장르 요청 실패 · 다시 시도"); }
+    } catch { setError("장르 요청 실패, 다시 시도"); }
     finally { running.current = false; setBusy(false); }
   }
   return <div className="mt-3 border-b border-line pb-4">

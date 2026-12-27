@@ -18,7 +18,7 @@ export function ProductRow({ summary }: { summary: ProductSummary }) {
       />
       <div className="flex min-w-0 grow flex-col gap-1">
         <span className="line-clamp-2 text-sm">{product.name}</span>
-        <span className="text-[15px] font-bold">
+        <span className="text-md font-bold">
           {minPrice === null ? "판매 매물 없음" : won(minPrice)}
           <span className="ml-1.5 text-xs font-normal text-sub">
             매물 {listingCount}

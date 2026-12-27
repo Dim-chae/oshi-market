@@ -31,10 +31,10 @@ export function ProductChoices({ products, value, onChange }: {
       {[...products, { id: "free", name: "직접 입력" }].map((product) => (
         <button key={product.id} type="button" aria-pressed={value === product.id}
           onClick={() => onChange(product.id)}
-          className={`flex min-h-11 w-full items-center justify-between gap-3 py-2.5 text-left text-[15px] focus-visible:outline-2 ${value === product.id ? "font-bold" : "text-ink"}`}>
+          className={`flex min-h-11 w-full items-center justify-between gap-3 py-2.5 text-left text-md focus-visible:outline-2 text-ink`}>
           <span className="min-w-0 break-words">{product.name}</span>
           <span className="flex shrink-0 items-center gap-2">
-            {!failed && counts[product.id] > 0 && <span className="text-xs font-bold text-point">{counts[product.id]}명이 찾는 중</span>}
+            {!failed && counts[product.id] > 0 && <span className="text-xs font-bold text-ink">{counts[product.id]}명이 찾는 중</span>}
             {value === product.id && <span aria-hidden="true">✓</span>}
           </span>
         </button>

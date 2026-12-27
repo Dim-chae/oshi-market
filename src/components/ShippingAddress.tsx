@@ -42,7 +42,7 @@ export function ShippingAddress({ onChange, showError = false }: {
       } }).embed(container.current);
     } catch {
       if (current === attempt.current) {
-        setError("주소 검색 연결 실패 · 다시 검색");
+        setError("주소 검색 연결 실패, 다시 검색");
         setOpen(false);
       }
     } finally {

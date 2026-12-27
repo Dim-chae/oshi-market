@@ -46,7 +46,7 @@ export function LoginForm() {
     let active = true;
     void supabase.auth.getSession().then(() => {
       if (!active) return;
-      setError("로그인 취소 또는 실패 · 다시 시도");
+      setError("로그인 취소 또는 실패, 다시 시도");
       history.replaceState(history.state, "", `/login?next=${encodeURIComponent(next)}`);
     });
     return () => { active = false; };
@@ -71,7 +71,7 @@ export function LoginForm() {
       });
       if (error) throw error;
     } catch {
-      setError("로그인 연결 실패 · 다시 시도");
+      setError("로그인 연결 실패, 다시 시도");
       setBusy(null);
     }
   }

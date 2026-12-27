@@ -8,6 +8,7 @@ import { recommendListings, type WishSignal } from "@/lib/recommendations";
 import { InterestGenres } from "./InterestGenres";
 import { ListingGrid } from "./ListingCard";
 import { selectMarketplaceListings } from "@/lib/marketplace";
+import { photoFirst } from "@/lib/home-showcase";
 import type { FeedItem } from "@/lib/data";
 import type { Franchise } from "@/lib/types";
 
@@ -35,8 +36,8 @@ export function HomeFeed({
   const personal = signals?.userId === user?.id ? signals : null;
   const names = (interests ?? []).map((n) => franchises.find((f) => f.id === n)?.name ?? n);
   const candidates = selectMarketplaceListings(items, { franchise: genre || undefined });
-  const recommended = recommendListings(candidates, names, personal?.wishes ?? [], personal?.sellerId);
-  const newest = selectMarketplaceListings(items).slice(0, 60);
+  const recommended = photoFirst(recommendListings(candidates, names, personal?.wishes ?? [], personal?.sellerId));
+  const newest = photoFirst(selectMarketplaceListings(items)).slice(0, 60);
   const grid = (list: FeedItem[], empty: string, showFranchise = true) => list.length ? <ListingGrid items={list} showFranchise={showFranchise} /> : <p className="py-10 text-center text-sm text-sub">{empty}</p>;
   return <>
     <section aria-labelledby="home-recommended" className="bg-card px-4 pt-5 pb-8 md:px-0">

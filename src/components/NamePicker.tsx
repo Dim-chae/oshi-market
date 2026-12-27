@@ -24,7 +24,7 @@ export function NamePicker({
 
   if (value) {
     return (
-      <div className="flex h-13 items-center gap-3 border-b border-line text-[15px]">
+      <div className="flex h-13 items-center gap-3 border-b border-line text-md">
         <span className="w-10 shrink-0 text-sm text-sub">
           {placeholder.replace(" (선택)", "")}
         </span>
@@ -60,10 +60,10 @@ export function NamePicker({
         onFocus={() => setOpen(true)}
         onBlur={() => setTimeout(() => setOpen(false), 150)}
         placeholder={placeholder}
-        className="h-13 w-full border-b border-line bg-transparent text-[15px] outline-none placeholder:text-sub focus:border-ink"
+        className="h-13 w-full border-b border-line bg-transparent text-md outline-none placeholder:text-sub focus:border-ink"
       />
       {open && q && (
-        <ul className="absolute z-20 mt-1 max-h-60 w-full overflow-y-auto rounded border border-line bg-card py-1 shadow-lg">
+        <ul className="absolute z-20 mt-1 max-h-60 w-full overflow-y-auto rounded border border-line bg-card py-1">
           {matches.map((o) => (
             <li key={o.name}>
               <button
@@ -75,9 +75,8 @@ export function NamePicker({
                 {o.name}
                 {/* 별명으로 찾았을 때만 어떤 별명이 맞았는지 */}
                 {!hangulIncludes(o.name, q) && (
-                  <span className="text-sub">
-                    {" "}
-                    · {o.aliases.find((n) => hangulIncludes(n, q))}
+                  <span className="ml-2 text-sub">
+                    {o.aliases.find((n) => hangulIncludes(n, q))}
                   </span>
                 )}
               </button>
@@ -129,11 +128,11 @@ export function SuggestInput({
         onFocus={() => setOpen(true)}
         onBlur={() => setTimeout(() => setOpen(false), 150)}
         placeholder={placeholder}
-        className="h-13 w-full border-b border-line bg-transparent text-[15px] outline-none placeholder:text-sub focus:border-ink"
+        className="h-13 w-full border-b border-line bg-transparent text-md outline-none placeholder:text-sub focus:border-ink"
       />
       {open && matches.length > 0 && (
-        <ul className="absolute z-20 mt-1 w-full rounded border border-line bg-card py-1 shadow-lg">
-          <li className="px-3 pt-1 pb-0.5 text-[11px] text-sub">
+        <ul className="absolute z-20 mt-1 w-full rounded border border-line bg-card py-1">
+          <li className="px-3 pt-1 pb-0.5 text-2xs text-sub">
             이미 올라온 이름
           </li>
           {matches.map((s) => (

@@ -29,7 +29,7 @@ export function AdminReports() {
   return <section className="px-4 py-5 md:px-0">
     <h2 className="mb-4 font-bold">판매글 신고</h2>
     <div className="mb-5 flex rounded bg-chip p-1">
-      {[false,true].map(value=><button key={String(value)} aria-pressed={closed === value} onClick={()=>{if(closed===value)return;setRows(null);setClosed(value);}} className={`min-h-11 flex-1 rounded text-sm ${closed===value ? "bg-card font-bold" : ""}`}>{value ? "처리 완료" : "접수"}</button>)}
+      {[false,true].map(value=><button key={String(value)} aria-pressed={closed === value} onClick={()=>{if(closed===value)return;setRows(null);setClosed(value);}} className={`min-h-11 flex-1 rounded text-sm font-bold ${closed===value ? "bg-card" : "text-sub"}`}>{value ? "처리 완료" : "접수"}</button>)}
     </div>
     {error ? <div role="alert"><p className="text-sm text-point">신고 조회 실패</p><button onClick={load} className="min-h-11 text-sm underline">다시 시도</button></div>
       : rows === null ? <p role="status" className="text-sm">불러오는 중</p>
@@ -50,13 +50,13 @@ function Report({row,onDone}:{row:ListingReport;onDone:()=>Promise<void>}) {
     running.current=true;setBusy(true);setError("");
     try {
       const result = await supabase.rpc("review_listing_report",{p_id:row.id,p_action:action,p_decision:decision.trim()});
-      if (result.error) setError("처리 실패 · 새로고침 후 재확인"); else await onDone();
-    } catch {setError("처리 실패 · 다시 시도");}
+      if (result.error) setError("처리 실패, 새로고침 후 재확인"); else await onDone();
+    } catch {setError("처리 실패, 다시 시도");}
     finally {running.current=false;setBusy(false);}
   }
   return <article className="border-b border-line py-5">
     <h3 className="break-words font-bold">{row.listing_title}</h3>
-    <p className="mt-2 text-sm">{REPORT_REASONS[row.reason]} · {REPORT_STATUS[row.status]}</p>
+    <p className="mt-2 text-sm">{REPORT_REASONS[row.reason]}, {REPORT_STATUS[row.status]}</p>
     <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-6">{row.details}</p>
     <time dateTime={row.created_at} className="mt-2 block text-xs text-sub">{new Date(row.created_at).toLocaleString("ko-KR")}</time>
     {row.listing_id && <Link href={`/listings/${row.listing_id}`} className="inline-flex min-h-11 items-center text-sm underline">판매글 보기</Link>}

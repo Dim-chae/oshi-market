@@ -78,10 +78,10 @@ function Choice<T extends string>({
           key={o.value}
           type="button"
           onClick={() => onChange(o.value)}
-          className={`flex-1 rounded-sm py-2 text-[13px] ${
+          className={`flex-1 rounded py-2 text-meta ${
             o.value === value
-              ? "border border-line bg-card font-bold text-ink"
-              : "text-sub"
+              ? "border border-line bg-card text-ink"
+              : "border border-transparent text-sub"
           }`}
         >
           {o.label ?? o.value}
@@ -137,7 +137,7 @@ function MultiNamePicker({
               key={v}
               type="button"
               onClick={() => onChange(values.filter((x) => x !== v))}
-              className="rounded border border-ink px-3 py-1.5 text-[13px] font-bold"
+              className="rounded border border-ink px-3 py-1.5 text-meta font-bold"
             >
               {v} ×
             </button>
@@ -374,7 +374,7 @@ export function SellForm({
   }
 
   const field =
-    "h-13 w-full border-b border-line bg-transparent text-[15px] outline-none placeholder:text-sub focus:border-ink";
+    "h-13 w-full border-b border-line bg-transparent text-md outline-none placeholder:text-sub focus:border-ink";
   const band = "h-2 bg-bg";
   const heading = "mb-2 text-lg font-bold";
 
@@ -389,7 +389,7 @@ export function SellForm({
           <button
             type="button"
             onClick={() => setIsSet(!isSet)}
-            className="text-[13px] text-sub"
+            className="text-meta text-sub"
           >
             {isSet ? "낱개로 올리기 ›" : "세트·일괄로 올리기 ›"}
           </button>
@@ -410,7 +410,7 @@ export function SellForm({
                 <circle cx="12" cy="13" r="3.5" />
                 <path d="M9 6l1.5-2h3L15 6" />
               </svg>
-              <span className="text-[11px]">
+              <span className="text-2xs">
                 {photos.length}/{MAX_PHOTOS}
               </span>
               <input
@@ -434,7 +434,7 @@ export function SellForm({
                 className="size-full rounded object-cover"
               />
               {i === 0 && (
-                <span className="absolute bottom-1 left-1 rounded bg-ink/70 px-1 text-[10px] text-white">
+                <span className="absolute bottom-1 left-1 rounded bg-ink/70 px-1 text-2xs text-white">
                   대표
                 </span>
               )}
@@ -451,7 +451,7 @@ export function SellForm({
         </div>
         <p className="mt-2 text-xs text-sub">
           앞·뒤·전체 사진 필수
-          {needsDefectPhoto && " · 하자 부위 사진 1장"}
+          {needsDefectPhoto && ", 하자 부위 사진 1장"}
         </p>
 
         {isSet ? (
@@ -514,7 +514,7 @@ export function SellForm({
                       setGoodsType(t.value);
                       setProductId("");
                     }}
-                    className={`shrink-0 rounded px-3 py-1.5 text-[13px] ${
+                    className={`shrink-0 rounded px-3 py-1.5 text-meta ${
                       t.value === goodsType ? ON : OFF
                     }`}
                   >
@@ -587,13 +587,13 @@ export function SellForm({
       <section className="px-4 pt-5 pb-3">
         <h2 className={heading}>가격</h2>
         <label className="flex items-center gap-2 border-b border-line">
-          <span className="text-[15px] text-sub">₩</span>
+          <span className="text-md text-sub">₩</span>
           <input
             inputMode="numeric"
             value={price ? Number(price).toLocaleString("ko-KR") : ""}
             onChange={(e) => setPrice(e.target.value.replace(/\D/g, ""))}
             placeholder="가격"
-            className="h-13 w-0 grow bg-transparent text-[15px] outline-none placeholder:text-sub"
+            className="h-13 w-0 grow bg-transparent text-md outline-none placeholder:text-sub"
           />
         </label>
         <div className="flex items-center justify-between py-3">
@@ -644,7 +644,7 @@ export function SellForm({
                 className="flex grow items-center gap-2.5 text-left text-sm"
               >
                 <span
-                  className={`flex size-5 items-center justify-center rounded-sm border text-[11px] ${
+                  className={`flex size-5 items-center justify-center rounded border text-2xs ${
                     on ? "border-ink bg-ink text-white" : "border-line"
                   }`}
                   aria-hidden="true"

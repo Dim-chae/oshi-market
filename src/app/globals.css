@@ -1,14 +1,16 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-bg: #f2f2f2;
+  /* 당근·번개장터·KREAM 기준 무채색 팔레트 (docs/DESIGN.md) */
+  --color-bg: #f4f4f4;
   --color-card: #ffffff;
-  --color-ink: #1a1a1a;
-  --color-sub: #8c8c8c;
-  --color-line: #e6e6e6;
+  --color-ink: #222222;
+  /* 흰 바탕 4.5:1 이상 보조 글자 */
+  --color-sub: #737373;
+  --color-line: #ebebeb;
   --color-chip: #f4f4f4;
   /* 버튼·선택 상태는 검정 */
-  --color-accent: #1a1a1a;
+  --color-accent: #222222;
   --color-accent-dark: #000000;
   --color-accent-soft: #f4f4f4;
   /* 강조(할 일·오류·세트)만 포인트색 */
@@ -19,6 +21,14 @@
   --color-warn: #d9480f;
   --color-warn-soft: #fff1e6;
   --font-sans: var(--font-noto);
+
+  /* 글자 크기: 2xs 11 · xs 12 · meta 13 · sm 14 · md 15 · base 16 · lg 18 */
+  --text-2xs: 11px;
+  --text-2xs--line-height: 16px;
+  --text-meta: 13px;
+  --text-meta--line-height: 18px;
+  --text-md: 15px;
+  --text-md--line-height: 22px;
 }
 
 body {

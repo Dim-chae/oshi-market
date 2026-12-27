@@ -13,7 +13,7 @@ export function PriceRow({
 }) {
   return (
     <div
-      className={`flex justify-between ${strong ? "text-[15px] font-bold text-ink" : "text-[13px] text-sub"}`}
+      className={`flex justify-between ${strong ? "text-md font-bold text-ink" : "text-meta text-sub"}`}
     >
       <span>{label}</span>
       <span className={tone}>

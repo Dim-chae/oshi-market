@@ -99,12 +99,12 @@ export function ClaimSection({
       const { error } = await supabase.rpc(fn, { p_order_id: order.id, ...args });
       if (error) { setError("처리 실패"); return; }
       if (order.test_payment_session_id && ((fn === "answer_refund" && args.p_accept === true) || fn === "confirm_return")) {
-        try {await refreshRefund(order.id);} catch {setError("환불 확인 중 · 다시 조회");}
+        try {await refreshRefund(order.id);} catch {setError("환불 확인 중, 다시 조회");}
       }
       setFiling(false);
       await load();
       onChanged();
-    } catch { setError("연결 실패 · 다시 시도"); }
+    } catch { setError("연결 실패, 다시 시도"); }
     finally { setBusy(false); }
   }
 
@@ -147,16 +147,16 @@ export function ClaimSection({
       );
     return (
       <Card>
-        <h2 className="mb-3 text-[15px] font-bold">클레임 접수</h2>
+        <h2 className="mb-3 text-md font-bold">클레임 접수</h2>
         <div className="flex gap-1.5">
           {REASONS.map((r) => (
             <button
               key={r.value}
               type="button"
               onClick={() => setReason(r.value)}
-              className={`flex-1 rounded py-2 text-[13px] ${
+              className={`flex-1 rounded py-2 text-meta ${
                 r.value === reason
-                  ? "bg-accent font-bold text-white"
+                  ? "bg-accent text-white"
                   : "bg-chip"
               }`}
             >
@@ -234,12 +234,12 @@ export function ClaimSection({
   return (
     <Card>
       <div className="mb-2 flex items-baseline justify-between">
-        <h2 className="text-[15px] font-bold">클레임</h2>
+        <h2 className="text-md font-bold">클레임</h2>
         <span className="text-xs font-bold text-point">
           {STATUS_LABEL[claim.status]}
         </span>
       </div>
-      <p className="text-[13px] text-sub">
+      <p className="text-meta text-sub">
         {REASONS.find((r) => r.value === claim.reason)?.label}
       </p>
       <p className="mt-1 text-sm whitespace-pre-line">{claim.detail}</p>

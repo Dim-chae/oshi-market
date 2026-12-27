@@ -22,6 +22,8 @@ const catalogRows = [
 catalogRows.push(...Array.from({length:5},(_,index)=>({ ...catalogRows[0],id:`grid-listing-${index}`,title:null,product_id:`grid-${index}`,franchise_name:'카탈로그격자',character:index===3?'하치와레':'우사기',goods_type:index===4?'figure':'mascot',price:(5-index)*10000,created_at:'2026-10-15T00:00:00Z'})));
 catalogRows.push(...['캐릭터 A','캐릭터 B'].map((character,index)=>({...catalogRows[0],id:`identity-${index}`,title:'분류 비교 품목',franchise_name:'카탈로그검증',character,price:3000+index,created_at:'2020-01-01T00:00:00Z'})));
 catalogRows.push({...catalogRows[0],id:'character-set',is_set:true,title:'세트 비교 품목',franchise_name:'카탈로그격자',set_franchises:['카탈로그격자'],set_characters:['우사기','하치와레'],created_at:'2020-01-01T00:00:00Z'});
+// 홈 배너·바로가기용 실제 굿즈 사진 (public/samples)
+for(const [id,photo,goods_type] of [['home-new','/samples/miku-birthday.jpg','figure'],['home-interest','/samples/usagi-scissors.jpg','mascot'],['home-wish','/samples/rakko.jpg','plush']])Object.assign(catalogRows.find(row=>row.id===id),{photos:[photo],goods_type});
 let failNextCatalog = false;
 let failNextMarketplace = false;
 let failNextTrade = false;
@@ -123,7 +125,7 @@ createServer(async (request, response) => {
     {id:'offer-a',price:9000,body_grade:'A',sealed:true,ship_methods:['normal'],ship_fees:{normal:4000}},
     {id:'offer-b',price:10000,body_grade:'B',sealed:false,ship_methods:['normal','half'],ship_fees:{normal:4000,half:500}},
     {id:'offer-c',price:11000,body_grade:'C',sealed:false,ship_methods:['normal'],ship_fees:{normal:0}},
-  ].map((row,index)=>({product_id:'test-p1',seller_id:`offer-seller-${index}`,status:'active',quantity:1,goods_type:'plush',franchise_name:'치이카와',box_grade:'A',is_set:false,set_franchises:[],set_characters:[],memo:index===1?'작은 흠집 · 실물사진 확인':null,photos:[`http://127.0.0.1:45433/storage/v1/object/public/offer-${index}.jpg`],created_at:`2026-11-0${index+1}T00:00:00Z`,sellers:{id:`offer-seller-${index}`,nickname:`판매자 ${index+1}`,ship_fees:{normal:4000,half:2000},store_chains:['gs']},...row}));
+  ].map((row,index)=>({product_id:'test-p1',seller_id:`offer-seller-${index}`,status:'active',quantity:1,goods_type:'plush',franchise_name:'치이카와',box_grade:'A',is_set:false,set_franchises:[],set_characters:[],memo:index===1?'작은 흠집, 실물사진 확인':null,photos:[`http://127.0.0.1:45433/storage/v1/object/public/offer-${index}.jpg`],created_at:`2026-11-0${index+1}T00:00:00Z`,sellers:{id:`offer-seller-${index}`,nickname:`판매자 ${index+1}`,ship_fees:{normal:4000,half:2000},store_chains:['gs']},...row}));
   if (['seller_trade_suspended','order_trade_suspended'].includes(table)) data = false;
   if (['seller_reviews','seller_completed_count'].includes(table)) {
     let raw=''; for await (const chunk of request) raw+=chunk;

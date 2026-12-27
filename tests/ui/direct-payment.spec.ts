@@ -84,7 +84,7 @@ test("report requires confirmation and blocks duplicate submissions while pendin
 test("seller cannot ship on buyer report and gets shipping controls only after confirmation", async ({ page }, info) => {
   const order = await open(page, { seller: true, state: "payment_reported" });
   await expect(page.getByRole("heading", { name: "송장 입력" })).toHaveCount(0);
-  await expect(page.getByText("구매자 입금 알림 접수 · 실제 입금 확인 전")).toBeVisible();
+  await expect(page.getByText("구매자 입금 알림 접수, 실제 입금 확인 전")).toBeVisible();
   await page.screenshot({ path: info.outputPath("seller-payment-report.png"), fullPage: true });
   await page.route("**/rest/v1/rpc/confirm_direct_payment", r => {
     expect(r.request().postDataJSON()).toEqual({ p_order_id: id });
@@ -114,7 +114,7 @@ test("failed report keeps current state and allows retry", async ({ page }) => {
 });
 test("missing bank still supports simulation and safe orders keep existing shipping flow", async ({ page }) => {
   await open(page, { bankMissing: true });
-  await expect(page.getByText("계좌 미등록 · 판매자 문의")).toBeVisible();
+  await expect(page.getByText("계좌 미등록, 판매자 문의")).toBeVisible();
   await expect(report(page)).toBeEnabled();
   await open(page, { seller: true, safe: true });
   await expect(page.getByRole("heading", { name: "송장 입력" })).toBeVisible();
@@ -189,7 +189,7 @@ test("seller sees a prominent reported name and reason alongside the bank statem
 test('a suspended ongoing order keeps shipping controls available and adds a notice', async ({ page }) => {
   await page.route('**/rest/v1/rpc/order_trade_suspended', r => r.fulfill({ json: true }));
   await open(page, { seller: true, state: 'confirmed' });
-  await expect(page.getByText('거래 일시 정지 · 운영자 검토 중 · 기존 주문 처리 유지', { exact: true })).toBeVisible();
+  await expect(page.getByText('거래 일시 정지, 운영자 검토 중, 기존 주문 처리 유지', { exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: '송장 입력', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: '신고', exact: true })).toBeVisible();
 });

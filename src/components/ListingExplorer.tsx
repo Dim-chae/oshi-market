@@ -20,15 +20,15 @@ export function ListingExplorer({ items, franchises }: { items: FeedItem[]; fran
     <DiscoverySearch query={filters.q} onSearch={q => update({ q })} />
     <DiscoveryFilters filters={filters} genres={genres} characters={characters} onChange={update} />
     <section aria-label="판매 중 매물">
-      <ResultsToolbar title="판매 중 매물" count={results.length} sort={filters.sort} onSort={sort => update({ sort })} />
+      <ResultsToolbar title="판매 중 매물" sort={filters.sort} onSort={sort => update({ sort })} />
       {singles.length > 0 && <ListingGrid items={singles} showFranchise={!filters.f} />}
       {!results.length && <div className="py-12 text-center">
-        <p className="text-sm text-ink/60">조건에 맞는 매물 없음</p>
+        <p className="text-sm text-sub">조건에 맞는 매물 없음</p>
         {(filters.q || filters.c || filters.type) && <button onClick={() => update({ q: "", c: "", type: "" })} className="mt-3 min-h-11 text-sm underline">전체 매물 보기</button>}
       </div>}
     </section>
     {sets.length > 0 && <section aria-label="세트·일괄" className="mt-8 border-t border-line pt-5">
-      <h2 className="mb-4 text-lg font-bold">세트·일괄 <span className="text-sm font-normal text-ink/60">{sets.length}</span></h2>
+      <h2 className="mb-4 text-lg font-bold">세트·일괄 <span className="text-sm font-normal text-sub">{sets.length}</span></h2>
       <ListingGrid items={sets} showFranchise={!filters.f} />
     </section>}
   </main>;

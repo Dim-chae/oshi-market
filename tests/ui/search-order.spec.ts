@@ -7,7 +7,7 @@ test('search orders prices, keeps query and selected order in URL, and restores 
  const cards=results.locator('a[data-listing-id]');
  const ordering=page.getByRole('navigation',{name:'매물 정렬'});
  await expect(cards.first()).toContainText('다른 장르 새 매물');
- await expect(page.getByText('최근 매물 300건에서 검색 · 최대 120건 표시')).toHaveCount(0);
+ await expect(page.getByText('최근 매물 300건에서 검색, 최대 120건 표시')).toHaveCount(0);
  await expect(page.getByText('가격은 배송비 제외')).toHaveCount(0);
  const input=page.getByRole('search',{name:'매물 검색',exact:true}).getByRole('searchbox');
  await input.fill('미제출 정렬 입력');

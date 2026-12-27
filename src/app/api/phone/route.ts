@@ -27,20 +27,20 @@ export async function POST(request: Request) {
       const otp = newCode();
       const result = await db.rpc('begin_phone_challenge', { p_user: user.id, p_phone: phoneDigest(secret, 'phone:' + mobile), p_code: phoneDigest(secret, `${user.id}:${otp}`), p_test: mode === 'test' });
       if (result.error) return reply('인증 요청 실패', 503);
-      if (result.data !== true) return reply('재전송 제한 · 잠시 후 재시도', 429);
+      if (result.data !== true) return reply('재전송 제한, 잠시 후 재시도', 429);
       try {
         if (mode === 'test') console.info(`[local SMS test] ${otp}`);
         else await sendCode(mobile, otp);
       } catch {
         // Invalidate only this challenge; a newer request must remain intact.
         await db.from('phone_challenges').delete().eq('user_id', user.id).eq('code_hash', phoneDigest(secret, `${user.id}:${otp}`));
-        return reply('문자 발송 실패 · 잠시 후 재시도', 502);
+        return reply('문자 발송 실패, 잠시 후 재시도', 502);
       }
       return Response.json({ sent: true, test: mode === 'test' }, { headers });
     }
     if (action !== 'verify' || typeof code !== 'string' || !/^\d{6}$/.test(code)) return reply('인증번호 6자리 필요', 400);
     const result = await db.rpc('finish_phone_challenge', { p_user: user.id, p_code: phoneDigest(secret, `${user.id}:${code}`) });
-    if (result.error || result.data !== true) return reply('인증 실패 · 번호 중복·인증번호·유효시간 확인', 400);
+    if (result.error || result.data !== true) return reply('인증 실패, 번호 중복·인증번호·유효시간 확인', 400);
     return Response.json({ verified: true }, { headers });
   } catch { return reply('문자 인증 요청 실패', 400); }
 }

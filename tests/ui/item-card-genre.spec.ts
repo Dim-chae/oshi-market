@@ -16,8 +16,9 @@ async function checkCards(cards: Locator, showGenre: boolean) {
     await expect(card.locator('h3')).toHaveCSS('text-overflow', 'ellipsis');
     const gap = await card.evaluate(element => {
       const title = element.querySelector('h3')!;
-      const price = title.nextElementSibling!;
-      return price.getBoundingClientRect().top - title.getBoundingClientRect().bottom;
+      const price = element.querySelector('[data-item-price]')!;
+      // 가격이 이름 위에 붙는다
+      return title.getBoundingClientRect().top - price.getBoundingClientRect().bottom;
     });
     expect(gap).toBe(4);
     if (showGenre) {

@@ -4,7 +4,7 @@ export function SearchField({ defaultValue, label = "장르명·캐릭터명·�
       <input type="search" name="q" defaultValue={defaultValue}
         aria-label={label}
         placeholder={placeholder} enterKeyHint="search"
-        className="h-11 min-w-0 flex-1 bg-transparent pl-3 text-base outline-none md:text-sm placeholder:text-ink/70" />
+        className="h-11 min-w-0 flex-1 bg-transparent pl-3 text-base outline-none md:text-sm placeholder:text-sub" />
       <button type="submit" aria-label="검색" className="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded text-ink hover:bg-chip focus-visible:outline-2 focus-visible:outline-offset-2">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" aria-hidden="true" className="size-5">
           <circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 4.5 4.5" />

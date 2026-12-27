@@ -19,13 +19,13 @@ export function ListingRow({ listing }: { listing: Listing }) {
       <div className="flex min-w-0 grow flex-col gap-1">
         <span className="line-clamp-2 text-sm">
           {listing.isSet && (
-            <span className="mr-1 rounded bg-point-soft px-1.5 py-0.5 text-[11px] font-bold text-point">
+            <span className="mr-1 rounded bg-point-soft px-1.5 py-0.5 text-2xs font-bold text-point">
               세트
             </span>
           )}
           {listing.title}
         </span>
-        <span className="text-[15px] font-bold">
+        <span className="text-md font-bold">
           {won(listing.price)}
           {listing.quantity > 1 && (
             <span className="ml-1.5 text-xs font-normal text-sub">

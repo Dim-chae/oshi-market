@@ -19,7 +19,7 @@ const BUSINESS_INFO = [
 
 function BusinessItem({ label, children }: { label: string; children: ReactNode }) {
   return <div className="flex min-w-0 gap-2">
-    <dt className="shrink-0 text-ink/50">{label}</dt>
+    <dt className="shrink-0 text-sub">{label}</dt>
     <dd className="min-w-0">{children}</dd>
   </div>;
 }
@@ -34,7 +34,7 @@ export function SiteFooter() {
           {label}
         </Link>)}
       </nav>
-      <div className="mt-2 text-xs leading-6 text-ink/70">
+      <div className="mt-2 text-xs leading-6 text-sub">
         <p className="font-bold text-ink">오시마켓</p>
         <dl aria-label="사업자 정보" className="mt-1.5 flex flex-wrap gap-x-5 gap-y-0.5 break-keep">
           {BUSINESS_INFO.map(([label, value]) => <BusinessItem key={label} label={label}>{value}</BusinessItem>)}
@@ -42,9 +42,9 @@ export function SiteFooter() {
             {email ? <a href={`mailto:${encodeURIComponent(email)}`} className="underline-offset-4 hover:underline">{email}</a> : <Link href="/support" className="underline-offset-4 hover:underline">문의·신고 안내</Link>}
           </BusinessItem>
         </dl>
-        <div className="mt-4 border-t border-line pt-4 text-ink/60 md:flex md:gap-x-5">
-          <p>테스트 서비스 · 실제 결제·송금 금지</p>
-          <p>이용자 간 거래 중개 · 거래 당사자 아님</p>
+        <div className="mt-4 border-t border-line pt-4 text-sub md:flex md:gap-x-5">
+          <p>테스트 서비스, 실제 결제·송금 금지</p>
+          <p>이용자 간 거래 중개, 거래 당사자 아님</p>
         </div>
       </div>
     </div>

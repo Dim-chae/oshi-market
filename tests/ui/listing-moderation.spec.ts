@@ -56,7 +56,7 @@ test('failed moderation preserves reason and permits retry',async({page})=>{
 test('listing lookup failure can be retried and removed listings have no destructive controls',async({page})=>{
   await login(page);let fail=true;await page.route('**/rest/v1/rpc/admin_listings',r=>r.fulfill(fail?{status:400,json:{message:'failed'}}:{json:[{...row,removed_at:'2026-11-02T00:00:00Z'}]}));
   await page.goto('/admin');await page.getByRole('button',{name:'판매글 관리',exact:true}).click();await expect(page.getByRole('region',{name:'판매글 관리',exact:true}).getByRole('alert')).toContainText('판매글 조회 실패');
-  fail=false;await page.getByLabel('삭제된 판매글').check();await page.getByRole('button',{name:'조회',exact:true}).click();await expect(page.getByText(/테스트 판매자 · 치이카와 · 인형 · 운영 삭제/)).toBeVisible();await expect(page.getByRole('button',{name:'판매글 관리 열기'})).toHaveCount(0);
+  fail=false;await page.getByLabel('삭제된 판매글').check();await page.getByRole('button',{name:'조회',exact:true}).click();await expect(page.getByText(/테스트 판매자, 치이카와, 인형, 운영 삭제/)).toBeVisible();await expect(page.getByRole('button',{name:'판매글 관리 열기'})).toHaveCount(0);
 });
 for(const verified of [true,false])test(`seller badge is ${verified?'visible for verified seller':'absent for ordinary seller'}`,async({page},info)=>{
   await login(page);await page.route('**/rest/v1/sellers?*',r=>r.fulfill({json:{id:'test-seller',nickname:'테스트 판매자',ship_fees:{normal:3800,half:2000},store_chains:[],seller_verifications:verified?{seller_id:'test-seller'}:null}}));

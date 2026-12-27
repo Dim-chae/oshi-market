@@ -9,6 +9,7 @@ import { won } from "@/lib/format";
 import { supabase } from "@/lib/supabase";
 import { GOODS_TYPE_LABEL } from "@/lib/types";
 import { compareOffers } from "@/lib/product-comparison";
+import { MetaLine } from "@/components/MetaLine";
 
 export default async function ProductPage({
   params,
@@ -46,26 +47,23 @@ export default async function ProductPage({
             />
           )}
           <div className={`flex min-w-0 flex-col gap-2 md:justify-center ${product.photo?.trim() ? "mt-5 md:mt-0" : ""}`}>
-            <span data-product-classification className="text-xs text-ink/70">
-              {[franchise, product.character?.trim() === franchise.trim() ? null : product.character, GOODS_TYPE_LABEL[product.type]]
-                .filter(Boolean)
-                .join(" · ")}
-            </span>
+            <MetaLine data-product-classification className="text-xs text-sub"
+              items={[franchise, product.character?.trim() === franchise.trim() ? null : product.character, GOODS_TYPE_LABEL[product.type]]} />
             <div className="relative pr-12">
               <h1 className="min-w-0 break-words text-2xl font-bold leading-snug">{product.name}</h1>
               <div className="absolute -top-1 right-0"><WishButton productId={product.id} productName={product.name} franchise={franchise} /></div>
             </div>
-            {product.originalName && <p className="text-sm text-ink/70">{product.originalName}</p>}
-            {metadata.length > 0 && <dl className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-5 gap-y-2 text-[13px]">
-              {metadata.map(([label,value])=><div key={label} className="contents"><dt className="text-ink/70">{label}</dt><dd className="break-all">{value}</dd></div>)}
+            {product.originalName && <p className="text-sm text-sub">{product.originalName}</p>}
+            {metadata.length > 0 && <dl className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-5 gap-y-2 text-meta">
+              {metadata.map(([label,value])=><div key={label} className="contents"><dt className="text-sub">{label}</dt><dd className="break-all">{value}</dd></div>)}
             </dl>}
             <div className="mt-1">
-              <p className="text-[13px] text-ink/70">{available.length?"판매 최저가": trades.length ? "판매 매물 없음" : "판매 중인 매물 없음"}</p>
+              <p className="text-meta text-sub">{available.length?"판매 최저가": trades.length ? "판매 매물 없음" : "판매 중인 매물 없음"}</p>
               {!available.length && trades[0] && <div className="mt-1 space-y-1"><CatalogPrice minPrice={null} recentTrade={trades[0]} /></div>}
-              {available.length>0 && <p className="mt-1 text-3xl font-bold tabular-nums">{won(available[0].listing.price)}<span className="ml-2 text-xs font-normal text-ink/70">배송비 별도</span></p>}
+              {available.length>0 && <p className="mt-1 text-3xl font-bold tabular-nums">{won(available[0].listing.price)}<span className="ml-2 text-xs font-normal text-sub">배송비 별도</span></p>}
             </div>
             {waiting > 0 && (
-              <span className="text-[13px] font-bold text-point">
+              <span className="text-meta font-bold text-ink">
                 {waiting}명이 찾는 중
               </span>
             )}

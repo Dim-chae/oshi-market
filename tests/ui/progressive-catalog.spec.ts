@@ -100,10 +100,10 @@ test("admin adds an independently uploaded catalog image through the existing re
   await page.getByLabel("대표사진 사용 권한 확인").check();
   await page.screenshot({ path: info.outputPath("admin-catalog.png"), fullPage: true });
   await submit.click();
-  await expect(page.getByRole("region", { name: "카탈로그 추가", exact: true }).getByRole("alert")).toHaveText("같은 이름·상품코드 존재 · 기존 상품 확인");
+  await expect(page.getByRole("region", { name: "카탈로그 추가", exact: true }).getByRole("alert")).toHaveText("같은 이름·상품코드 존재, 기존 상품 확인");
   await expect(page.getByLabel("정식 상품명", { exact: true })).toHaveValue(name);
   await submit.click();
-  await expect(page.getByText("추가 완료 · 아래 목록에서 승인")).toBeVisible();
+  await expect(page.getByText("추가 완료, 아래 목록에서 승인")).toBeVisible();
   await expect(page.getByText(`요청 이름: ${name}`)).toBeVisible();
   let approved = false;
   await page.route("**/rest/v1/rpc/approve_product", r => {

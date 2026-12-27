@@ -17,6 +17,7 @@ import { canShipOrder, orderStatusLabel } from "@/lib/order-state";
 import { ClaimSection } from "./ClaimSection";
 import { ReviewBox } from "./ReviewBox";
 import { supabase } from "@/lib/supabase";
+import { MetaLine } from "@/components/MetaLine";
 import {
   SHIP_METHOD_LABEL,
   STORE_LABEL,
@@ -56,7 +57,7 @@ export function OrderDetail({ id }: { id: string }) {
       .select("*, order_items(*), sellers(nickname, user_id, seller_verifications(seller_id))")
       .eq("id", id)
       .maybeSingle<Order>();
-    if (error) { setError("주문 조회 실패 · 다시 조회"); return; }
+    if (error) { setError("주문 조회 실패, 다시 조회"); return; }
     setOrder(data);
     setBankError(false);
     setBank(null);
@@ -78,12 +79,12 @@ export function OrderDetail({ id }: { id: string }) {
     setError("");
     try {
       const { error } = await supabase.rpc(fn, { p_order_id: id, ...args });
-      if (error) setError(shippingRpcError(error.message) || "처리 실패 · 주문 상태 확인 후 재시도");
+      if (error) setError(shippingRpcError(error.message) || "처리 실패, 주문 상태 확인 후 재시도");
       if (!error && order?.test_payment_session_id && ((fn === "respond_order" && args.p_accept === false) || fn === "request_pg_refund")) {
-        try { await refreshRefund(id); } catch { setError("환불 확인 중 · 다시 조회"); }
+        try { await refreshRefund(id); } catch { setError("환불 확인 중, 다시 조회"); }
       }
       await load();
-    } catch { setError("연결 실패 · 다시 시도"); }
+    } catch { setError("연결 실패, 다시 시도"); }
     finally {
       setConfirming(null);
       setBusy(false);
@@ -177,14 +178,14 @@ export function OrderDetail({ id }: { id: string }) {
   return (
     <div className="pb-4">
       {order.test_payment_session_id && <Card>
-        <p className="text-sm text-point">테스트 결제 · 실제 청구 없음</p>
+        <p className="text-sm text-point">테스트 결제, 실제 청구 없음</p>
         {!isSeller && <Link className="block min-h-11 py-3 text-sm underline" href={`/checkout/payment?session=${order.test_payment_session_id}`}>결제 상태·전체 취소</Link>}
       </Card>}
       {order.pg_refund_pending && <Card>
         <p role="status" className="text-sm font-bold">환불 확인 중</p>
         <button disabled={busy} className="min-h-11 text-sm underline" onClick={async()=>{
           setBusy(true);setError("");
-          try {await refreshRefund(id);} catch {setError("환불 확인 중 · 다시 조회");}
+          try {await refreshRefund(id);} catch {setError("환불 확인 중, 다시 조회");}
           finally {await load();setBusy(false);}
         }}>환불 상태 다시 확인</button>
       </Card>}
@@ -206,7 +207,7 @@ export function OrderDetail({ id }: { id: string }) {
                   className={`h-1.5 rounded-full ${i <= step ? "bg-accent" : "bg-chip"}`}
                 />
                 <span
-                  className={`text-[11px] ${i <= step ? "font-bold text-accent" : "text-sub"}`}
+                  className={`text-2xs ${i <= step ? "font-bold text-accent" : "text-sub"}`}
                 >
                   {label}
                 </span>
@@ -231,9 +232,7 @@ export function OrderDetail({ id }: { id: string }) {
 
       {isSeller && changing && (
         <Card>
-          <p className="text-sm">
-            구매자 응답 대기 · 차액 {won(order.ship_change_fee ?? 0)}
-          </p>
+          <MetaLine className="text-sm" items={["구매자 응답 대기", `차액 ${won(order.ship_change_fee ?? 0)}`]} />
         </Card>
       )}
 
@@ -261,7 +260,7 @@ export function OrderDetail({ id }: { id: string }) {
 
       {isSeller && !order.pg_refund_pending && order.status === "paid" && !changing && (
         <Card>
-          <h2 className="mb-3 font-bold text-[15px]">주문 확인</h2>
+          <h2 className="mb-3 font-bold text-md">주문 확인</h2>
           <div className="flex gap-2">
             <button
               onClick={() => setConfirming("accept")}
@@ -290,7 +289,7 @@ export function OrderDetail({ id }: { id: string }) {
 
       {isSeller && !order.pg_refund_pending && canShipOrder(order) && (
         <Card>
-          <h2 className="mb-3 font-bold text-[15px]">송장 입력</h2>
+          <h2 className="mb-3 font-bold text-md">송장 입력</h2>
           <div className="flex flex-col gap-2">
             <input
               value={tracking.company}
@@ -354,7 +353,7 @@ export function OrderDetail({ id }: { id: string }) {
 
       {order.pickup_store && (
         <Card>
-          <h2 className="mb-2 font-bold text-[15px]">받을 점포</h2>
+          <h2 className="mb-2 font-bold text-md">받을 점포</h2>
           <p className="text-sm">
             {order.pickup_chain && STORE_LABEL[order.pickup_chain]}{" "}
             {order.pickup_store}
@@ -364,7 +363,7 @@ export function OrderDetail({ id }: { id: string }) {
 
       {order.tracking_number && (
         <Card>
-          <h2 className="mb-2 font-bold text-[15px]">배송</h2>
+          <h2 className="mb-2 font-bold text-md">배송</h2>
           <p className="text-sm">
             {order.tracking_company} {order.tracking_number}
           </p>
@@ -372,7 +371,7 @@ export function OrderDetail({ id }: { id: string }) {
       )}
 
       <Card>
-        <h2 className="mb-3 font-bold text-[15px]">주문 상품</h2>
+        <h2 className="mb-3 font-bold text-md">주문 상품</h2>
         <div className="flex flex-col gap-2">
           {order.order_items.map((item) => (
             <Link
@@ -411,10 +410,8 @@ export function OrderDetail({ id }: { id: string }) {
 
       {(isSeller || order.buyer_id === user.id) && (
         <Card>
-          <h2 className="mb-2 font-bold text-[15px]">받는 곳</h2>
-          <p className="text-sm">
-            {order.recipient_name} · {order.recipient_phone}
-          </p>
+          <h2 className="mb-2 font-bold text-md">받는 곳</h2>
+          <MetaLine className="text-sm" items={[order.recipient_name, order.recipient_phone]} />
           {order.recipient_address && (
             <p className="mt-1 text-sm">{order.recipient_address}</p>
           )}

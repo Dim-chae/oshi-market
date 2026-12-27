@@ -10,12 +10,12 @@ test("footer policies are accessible without login on mobile and desktop", async
   await expect(page.getByRole("heading", { name: "장르", exact: true })).toBeVisible();
   const footer = page.getByRole("contentinfo");
   await footer.scrollIntoViewIfNeeded();
-  await expect(footer.getByText("테스트 서비스 · 실제 결제·송금 금지")).toBeVisible();
+  await expect(footer.getByText("테스트 서비스, 실제 결제·송금 금지")).toBeVisible();
   const business = footer.getByRole("definition");
   await expect(business).toHaveText(["솔팅", "김채원", "669-17-02538", "전북특별자치도 전주시 덕진구 동부대로 737, 2층 201-가10호 (우아동3가)", process.env.SITE_SUPPORT_EMAIL || "문의·신고 안내"]);
   await expect(footer.getByRole("term")).toHaveText(["상호", "대표자", "사업자등록번호", "사업장 주소", "연락처"]);
   await expect(footer.getByText("오시마켓", { exact: true })).toBeVisible();
-  await expect(footer.getByText("이용자 간 거래 중개 · 거래 당사자 아님", { exact: true })).toBeVisible();
+  await expect(footer.getByText("이용자 간 거래 중개, 거래 당사자 아님", { exact: true })).toBeVisible();
   await expect(footer).not.toContainText("정책 초안 공개");
   await expect(footer).not.toContainText("거래 관련 문의·분쟁");
   await expect(footer).not.toContainText("011115");
@@ -70,9 +70,9 @@ test("privacy explains deletion limits and support respects configured contact",
   const email = process.env.SITE_SUPPORT_EMAIL;
   if (email) {
     await expect(page.getByRole("main").getByRole("link", { name: email, exact: true })).toHaveAttribute("href", `mailto:${encodeURIComponent(email)}`);
-    await expect(page.getByText("문의 채널 준비 중 · 현재 이메일 접수 불가", { exact: true })).toHaveCount(0);
+    await expect(page.getByText("문의 채널 준비 중, 현재 이메일 접수 불가", { exact: true })).toHaveCount(0);
   } else {
-    await expect(page.getByText("문의 채널 준비 중 · 현재 이메일 접수 불가", { exact: true })).toBeVisible();
+    await expect(page.getByText("문의 채널 준비 중, 현재 이메일 접수 불가", { exact: true })).toBeVisible();
     await expect(page.locator('a[href^="mailto:"]')).toHaveCount(0);
   }
   await page.screenshot({ path: info.outputPath("support-contact.png"), fullPage: true });

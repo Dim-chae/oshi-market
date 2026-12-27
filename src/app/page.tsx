@@ -1,6 +1,7 @@
 import { TabBar } from "@/components/TabBar";
 import { HomeFeed } from "@/components/HomeFeed";
-import { HomeDiscovery } from "@/components/HomeDiscovery";
+import { HomeDiscovery, shortcutTypes } from "@/components/HomeDiscovery";
+import { pickShowcase, typeCovers } from "@/lib/home-showcase";
 import { MarketMobileHeader } from "@/components/MarketMobileHeader";
 import { MarketNavigation } from "@/components/MarketNavigation";
 import { getMarketplaceListings, getFranchises } from "@/lib/data";
@@ -14,7 +15,7 @@ export default async function Home() {
     <>
       <MarketMobileHeader />
       <MarketNavigation />
-      <HomeDiscovery />
+      <HomeDiscovery showcase={pickShowcase(items)} covers={typeCovers(items, shortcutTypes)} />
 
       <HomeFeed franchises={franchises} items={items} />
 

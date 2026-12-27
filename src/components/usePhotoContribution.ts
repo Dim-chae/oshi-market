@@ -33,7 +33,7 @@ export function usePhotoContribution(userId: string | undefined) {
       if(owner.current!==userId)return false;
       setState({owner:userId,value:{...state.value,allowed},error:""});
       return true;
-    }catch{if(owner.current===userId)setState(previous=>({...previous,error:"설정 저장 실패 · 다시 시도"}));return false;}
+    }catch{if(owner.current===userId)setState(previous=>({...previous,error:"설정 저장 실패, 다시 시도"}));return false;}
     finally{running.current=false;setBusy(false);}
   }
   const current=state.owner===userId;

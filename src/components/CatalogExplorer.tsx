@@ -17,9 +17,9 @@ export function CatalogExplorer({ items }: { items: CatalogItem[] }) {
     <DiscoverySearch catalog query={filters.q} onSearch={q => update({ q })} />
     <DiscoveryFilters filters={filters} genres={genres} characters={characters} onChange={update} />
     <section aria-label="상품별 시세">
-      <ResultsToolbar title="상품별 시세" count={results.length} catalog sort={filters.sort} onSort={sort => update({ sort })} />
+      <ResultsToolbar title="상품별 시세" catalog sort={filters.sort} onSort={sort => update({ sort })} />
       {results.length ? <ItemGrid items={results} showFranchise={!filters.f} /> : <div className="py-12 text-center">
-        <p className="text-sm text-ink/60">조건에 맞는 상품 없음</p>
+        <p className="text-sm text-sub">조건에 맞는 상품 없음</p>
         {(filters.q || filters.c || filters.type) && <button onClick={() => update({ q: "", c: "", type: "" })} className="mt-3 min-h-11 text-sm underline">전체 상품 보기</button>}
       </div>}
     </section>

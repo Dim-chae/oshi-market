@@ -50,9 +50,9 @@ function GenreReview({ request, genres, onDone }: { request: PendingGenre; genre
         p_id: request.id, p_action: action,
         p_name: action === "approve" ? name.trim() : null, p_into: target?.id ?? null,
       });
-      if (error) setError(error.message.includes("genre exists") ? "이미 등록된 이름 · 기존 장르에 연결" : "처리 실패 · 새로고침 후 재확인");
+      if (error) setError(error.message.includes("genre exists") ? "이미 등록된 이름, 기존 장르에 연결" : "처리 실패, 새로고침 후 재확인");
       else await onDone();
-    } catch { setError("처리 실패 · 다시 시도"); }
+    } catch { setError("처리 실패, 다시 시도"); }
     finally { running.current = false; setBusy(false); }
   }
   const targets = query.trim() ? genres.filter((g) => [g.name, ...(g.aliases ?? [])].some((n) => hangulIncludes(n, query.trim()))).slice(0, 5) : [];
@@ -60,14 +60,14 @@ function GenreReview({ request, genres, onDone }: { request: PendingGenre; genre
     <h3 className="break-words text-sm">요청 이름: {request.name}</h3>
     <label htmlFor={`genre-${request.id}`} className="mt-3 block text-sm font-bold">정식 장르 이름</label>
     <input id={`genre-${request.id}`} maxLength={80} disabled={busy} value={name} onChange={(e) => setName(e.target.value)}
-      className="mt-1 min-h-11 w-full border-b border-line bg-transparent text-[15px] outline-none focus:border-ink" />
+      className="mt-1 min-h-11 w-full border-b border-line bg-transparent text-md outline-none focus:border-ink" />
     <div className="mt-3 flex gap-2">
       <button disabled={busy || !name.trim() || name.trim().length > 80} onClick={() => review("approve")} className="min-h-11 flex-1 rounded bg-accent px-3 text-sm font-bold text-white disabled:opacity-40">장르 승인</button>
       <button disabled={busy} onClick={() => review("reject")} className="min-h-11 flex-1 rounded bg-chip px-3 text-sm disabled:opacity-40">거절</button>
     </div>
     <label htmlFor={`target-${request.id}`} className="mt-4 block text-sm font-bold">기존 장르에 연결</label>
     <input id={`target-${request.id}`} disabled={busy} value={query} onChange={(e) => setQuery(e.target.value)}
-      className="mt-1 min-h-11 w-full border-b border-line bg-transparent text-[15px] outline-none focus:border-ink" />
+      className="mt-1 min-h-11 w-full border-b border-line bg-transparent text-md outline-none focus:border-ink" />
     {targets.map((target) => <button key={target.id} disabled={busy} onClick={() => review("link", target)}
       className="flex min-h-11 w-full items-center justify-between gap-3 border-b border-line text-left text-sm disabled:opacity-40">
       <span className="min-w-0 break-words">{target.name}</span><span className="shrink-0 font-bold">연결</span>

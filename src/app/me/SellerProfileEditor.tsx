@@ -62,7 +62,7 @@ export function SellerProfileEditor({ userId, onSaved }: { userId: string; onSav
     try {
       const [url] = await uploadListingPhotos(userId, [file]);
       edit({ avatar_url: url });
-    } catch { setError("사진 업로드 실패 · 사진 다시 선택"); }
+    } catch { setError("사진 업로드 실패, 사진 다시 선택"); }
     finally { setBusy(null); }
   }
 
@@ -81,7 +81,7 @@ export function SellerProfileEditor({ userId, onSaved }: { userId: string; onSav
       setProfile(data); onSaved(data);
       router.push(`/sellers/${encodeURIComponent(data.id)}`);
       router.refresh();
-    } catch { setError("프로필 저장 실패 · 입력 유지 중, 다시 저장"); }
+    } catch { setError("프로필 저장 실패, 입력 유지 중, 다시 저장"); }
     finally { setBusy(null); }
   }
 
@@ -111,7 +111,7 @@ export function SellerProfileEditor({ userId, onSaved }: { userId: string; onSav
             <label className="text-sm font-bold">소개 문구<textarea maxLength={500} rows={4} value={profile.bio} onChange={(e) => edit({ bio: e.target.value })} aria-describedby="bio-limit" className={`${input} resize-y font-normal leading-relaxed`} /><span id="bio-limit" className="mt-1 block text-right text-xs font-normal text-ink">{profile.bio.length}/500자</span></label>
             <div>
               <label htmlFor="profile-genre" className="text-sm font-bold">프로필 장르 <span className="font-normal">{profile.profile_genres.length}/10</span></label>
-              <p className="mt-1 text-xs leading-relaxed">판매자 페이지에 공개 · 홈 관심 장르와 별도 설정</p>
+              <p className="mt-1 text-xs leading-relaxed">판매자 페이지에 공개, 홈 관심 장르와 별도 설정</p>
               <div className="mt-2 flex gap-2">
                 <input id="profile-genre" value={genre} maxLength={40} list="profile-genre-options" onChange={(e) => { setGenre(e.target.value); }} onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) { e.preventDefault(); addGenre(); } }} className={`${input} mt-0 min-w-0 flex-1`} />
                 <datalist id="profile-genre-options">{options.map((name) => <option key={name} value={name} />)}</datalist>

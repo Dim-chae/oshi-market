@@ -32,12 +32,12 @@ export function Bell() {
   if (!user) return null;
   const count=badge?.userId===user.id&&badge.enabled?badge.count:0;
   return (
-    <Link href="/notifications" aria-label="알림" className="relative text-ink">
+    <Link href="/notifications" aria-label="알림" className="relative flex size-11 items-center justify-center text-ink">
       <svg
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
-        strokeWidth={1.6}
+        strokeWidth={1.8}
         strokeLinecap="round"
         strokeLinejoin="round"
         className="size-6"
@@ -47,7 +47,7 @@ export function Bell() {
         <path d="M10 20.5a2 2 0 0 0 4 0" />
       </svg>
       {count > 0 && (
-        <span className="absolute -top-1 -right-1.5 min-w-4 rounded-full bg-point px-1 text-center text-[10px] leading-4 font-bold text-white">
+        <span className="absolute top-1.5 right-0.5 min-w-4 rounded-full bg-point px-1 text-center text-2xs leading-4 font-bold text-white">
           {count > 99 ? "99+" : count}
         </span>
       )}

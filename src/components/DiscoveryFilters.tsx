@@ -3,13 +3,13 @@
 import type { DiscoveryFilters as Filters } from "@/lib/discovery";
 import { GOODS_TYPE_LABEL, type GoodsType } from "@/lib/types";
 
-const selectStyle = "h-11 w-full min-w-0 rounded border border-line bg-card px-3 text-sm focus-visible:outline-2";
+const selectStyle = "h-11 w-full min-w-0 rounded bg-chip px-3 text-sm focus-visible:outline-2";
 
 export function DiscoveryFilters({ filters, genres, characters, onChange }: {
   filters: Filters; genres: string[]; characters: string[]; onChange: (patch: Partial<Filters>) => void;
 }) {
   const options = filters.f && !genres.includes(filters.f) ? [filters.f, ...genres] : genres;
-  return <div data-discovery-filters className="mt-3 grid grid-cols-2 gap-2 border-b border-line pb-4 sm:flex">
+  return <div data-discovery-filters className="mt-3 grid grid-cols-2 gap-2 sm:flex">
     <div className="min-w-0 sm:w-48">
       <label className="sr-only" htmlFor="discovery-genre">장르</label>
       <select id="discovery-genre" value={filters.f} onChange={event => onChange({ f: event.target.value })} className={selectStyle}>

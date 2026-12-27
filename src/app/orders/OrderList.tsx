@@ -83,7 +83,7 @@ export function OrderList() {
         </h1>
       </header>
       <div role="group" aria-label="주문 상태" className="mx-4 mt-4 flex rounded bg-chip p-1 md:mx-0">
-        {([{key:"active",label:"진행 중"},{key:"completed",label:"완료"},{key:"closed",label:"취소·만료"}] as const).map(item => <button key={item.key} type="button" aria-pressed={view === item.key} onClick={()=>setView(item.key)} className={`min-h-11 flex-1 rounded text-sm ${view === item.key ? "bg-ink font-bold text-white" : "text-ink/70"}`}>{item.label}{orders && <span className="ml-1 tabular-nums">{orders.filter(order=>groupOf(order)===item.key).length}</span>}</button>)}
+        {([{key:"active",label:"진행 중"},{key:"completed",label:"완료"},{key:"closed",label:"취소·만료"}] as const).map(item => <button key={item.key} type="button" aria-pressed={view === item.key} onClick={()=>setView(item.key)} className={`min-h-11 flex-1 rounded text-sm ${view === item.key ? "bg-ink text-white" : "text-sub"}`}>{item.label}{orders && <span className="ml-1 tabular-nums">{orders.filter(order=>groupOf(order)===item.key).length}</span>}</button>)}
       </div>
       <Card>
         {loadError ? <div className="py-8 text-center">
@@ -103,7 +103,7 @@ export function OrderList() {
               <Link
                 key={o.id}
                 href={`/orders/${o.id}`}
-                className={`flex items-center gap-3 border-b border-chip py-3 last:border-b-0 ${view === "closed" ? "text-ink/60" : ""}`}
+                className={`flex items-center gap-3 border-b border-chip py-3 last:border-b-0 ${view === "closed" ? "text-sub" : ""}`}
               >
                 <div className="flex min-w-0 grow flex-col gap-0.5">
                   <span className="truncate text-sm">
@@ -111,13 +111,13 @@ export function OrderList() {
                     {o.order_items.length > 1 &&
                       ` 외 ${o.order_items.length - 1}개`}
                   </span>
-                  <span
-                    className={`text-xs ${needsMe ? "font-bold text-point" : "text-sub"}`}
-                  >
+                  <span className="flex flex-wrap gap-x-2 text-xs">
+                  <span className={needsMe ? "font-bold text-point" : "text-sub"}>
                     {o.pg_refund_pending ? "환불 처리 중" : o.status === "expired" ? "기한 만료" : o.status === "paid" && o.ship_change_fee !== null
                       ? "일반택배 변경 요청"
                       : orderStatusLabel(o)}
-                    {tab === "buy" && <> · {o.sellers.nickname}<VerifiedBadge verified={!!o.sellers.seller_verifications?.seller_id} /></>}
+                  </span>
+                    {tab === "buy" && <span className="text-sub">{o.sellers.nickname}<VerifiedBadge verified={!!o.sellers.seller_verifications?.seller_id} /></span>}
                   </span>
                 </div>
                 <span className="shrink-0 text-sm font-bold">

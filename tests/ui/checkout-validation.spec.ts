@@ -41,8 +41,8 @@ test("invalid recipient details stay on checkout, show field errors and never pl
   await page.getByLabel("받는 사람", { exact: true }).fill("123");
   await page.getByLabel("연락처", { exact: true }).fill("대충");
   await submit(page).click();
-  await expect(page.getByText("받는 사람 이름 1~50자 · 문자 포함 필수")).toBeVisible();
-  await expect(page.getByText("연락처 형식 확인 · 국내 전화번호 입력")).toBeVisible();
+  await expect(page.getByText("받는 사람 이름 1~50자, 문자 포함 필수")).toBeVisible();
+  await expect(page.getByText("연락처 형식 확인, 국내 전화번호 입력")).toBeVisible();
   await expect(page.getByLabel("받는 사람", { exact: true })).toBeFocused();
   await expect(page.getByLabel("기본 주소")).toHaveAttribute("readonly", "");
   expect(calls).toBe(0);
@@ -78,7 +78,7 @@ test("half shipping validates pickup without requiring a home address", async ({
   await page.getByLabel("연락처", { exact: true }).fill("02-123-4567");
   await page.getByLabel("받을 점포", { exact: true }).fill("1");
   await submit(page).click();
-  await expect(page.getByText("받을 점포명 2~100자 · 문자 포함 필수")).toBeVisible();
+  await expect(page.getByText("받을 점포명 2~100자, 문자 포함 필수")).toBeVisible();
   expect(body).toBeUndefined();
   await expect(page.getByLabel("기본 주소")).toBeHidden();
   await page.getByLabel("받을 점포", { exact: true }).fill("테스트역점");
@@ -92,7 +92,7 @@ test("address SDK load failure is recoverable without losing contact input", asy
   await page.route("**/postcode.v2.js", r => fail ? r.abort() : r.fulfill({ contentType: "text/javascript", body: sdk }));
   await page.getByLabel("받는 사람", { exact: true }).fill("홍길동");
   await page.getByRole("button", { name: "주소 검색", exact: true }).click();
-  await expect(page.getByText("주소 검색 연결 실패 · 다시 검색")).toBeVisible();
+  await expect(page.getByText("주소 검색 연결 실패, 다시 검색")).toBeVisible();
   fail = false;
   await chooseAddress(page);
   await expect(page.getByLabel("기본 주소")).toHaveValue("서울 중구 세종대로 110");

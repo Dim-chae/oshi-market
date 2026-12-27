@@ -61,14 +61,14 @@ function ClaimReview({ claim, onDone }: { claim: Claim; onDone: () => Promise<vo
     setBusy(true); setError("");
     try {
       const { error } = await supabase.rpc("resolve_claim", { p_order_id: claim.order_id, p_action: action, p_note: note.trim() });
-      if (error) { setError("처리 실패 · 새로고침 후 재확인"); return; }
+      if (error) { setError("처리 실패, 새로고침 후 재확인"); return; }
       await onDone();
     } finally { running.current = false; setBusy(false); }
   }
   return <article className="border-b border-line py-5">
     <h3 className="break-words font-bold">{claim.item_title ?? "주문 상품"}</h3>
     <p className="mt-1 break-all text-xs">주문 {claim.order_id}</p>
-    <p className="mt-2 text-sm">{REASONS[claim.reason] ?? claim.reason} · {won(claim.order_total)}</p>
+    <p className="mt-2 text-sm">{REASONS[claim.reason] ?? claim.reason}, {won(claim.order_total)}</p>
     {claim.refund_amount !== null && <p className="mt-1 text-sm">기존 환불 제안 {won(claim.refund_amount)}</p>}
     <p className="mt-3 whitespace-pre-wrap break-words text-sm">{claim.detail}</p>
     <div className="mt-3 flex flex-wrap gap-2">

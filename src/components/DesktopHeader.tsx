@@ -46,7 +46,7 @@ export function DesktopHeader() {
             <Link
               key={l.href}
               href={l.href}
-              className={path.startsWith(l.href) ? "font-bold" : "text-sub"}
+              className={path.startsWith(l.href) ? "text-ink" : "text-sub"}
             >
               {l.label}
               {l.href === "/cart" && ids.length > 0 && (

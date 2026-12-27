@@ -7,6 +7,7 @@ import { SellerListings } from "./SellerListings";
 import { TabBar } from "@/components/TabBar";
 import { TopBar } from "@/components/TopBar";
 import { getFeed, getSellerProfile } from "@/lib/data";
+import { MetaLine } from "@/components/MetaLine";
 
 export const dynamic = "force-dynamic";
 
@@ -41,14 +42,12 @@ export default async function SellerPage({
             )}
             <div className="flex min-w-0 flex-col gap-1">
               <span className="break-words text-lg font-bold">{seller.nickname}<VerifiedBadge verified={seller.verified} /></span>
-              <span className="text-[13px] text-sub">
-                {rating !== null && (
-                  <span className="mr-1.5 font-bold text-ink">
-                    ★ {rating.toFixed(1)} · 후기 {reviews.length} ·
-                  </span>
-                )}
-                판매 중 {active} · 거래 완료 {completed}
-              </span>
+              <MetaLine className="text-meta text-sub" items={[
+                rating !== null && <span className="font-bold text-ink">★ {rating.toFixed(1)}</span>,
+                rating !== null && `후기 ${reviews.length}`,
+                `판매 중 ${active}`,
+                `거래 완료 ${completed}`,
+              ]} />
             </div>
           </div>
           <SellerProfileEditLink userId={seller.userId} />
@@ -75,8 +74,8 @@ export default async function SellerPage({
           </h2>
           {reviews.map((r, i) => (
             <div key={i} className="border-b border-line py-3 last:border-b-0">
-              <p className="flex items-center gap-2 text-[13px]">
-                <span className="text-point">{"★".repeat(r.rating)}</span>
+              <p className="flex items-center gap-2 text-meta">
+                <span className="text-ink">{"★".repeat(r.rating)}</span>
                 <span className="text-sub">{r.nickname}</span>
               </p>
               {r.body && <p className="mt-1 text-sm">{r.body}</p>}

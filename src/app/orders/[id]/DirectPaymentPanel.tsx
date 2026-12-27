@@ -36,7 +36,7 @@ export function DirectPaymentPanel({ order, isSeller, bank, bankError, busy, onA
 
   return <Card>
     <section aria-label="직접 이체 진행" className="flex flex-col gap-3">
-      <h2 className="font-bold text-[15px]">직접 계좌이체</h2>
+      <h2 className="font-bold text-md">직접 계좌이체</h2>
       <DirectTradeNotice />
       {order.status === "paid" && <p className="text-sm text-sub">판매자 수락 후 입금 단계 진행</p>}
       {awaiting && <>
@@ -65,13 +65,13 @@ export function DirectPaymentPanel({ order, isSeller, bank, bankError, busy, onA
       </>}
       {(reported || order.direct_payment_status === "confirmed") && <div className="space-y-2 rounded border border-line p-4">
         <p className="text-xs text-sub">구매자가 알려준 입금자명</p>
-        <p className="break-all text-2xl font-bold" aria-label="구매자가 알려준 입금자명">{order.depositor_name ?? "기존 주문 · 기록 없음"}</p>
+        <p className="break-all text-2xl font-bold" aria-label="구매자가 알려준 입금자명">{order.depositor_name ?? "기존 주문, 기록 없음"}</p>
         <p className="text-sm">주문자: {order.recipient_name}</p>
         {order.depositor_name && order.depositor_name.trim() !== order.recipient_name.trim() &&
-          <p className="text-sm font-bold">다른 이름으로 입금 예정 (사유: {order.depositor_reason === "other" ? `기타 · ${order.depositor_reason_detail ?? "기록 없음"}` : reasons[order.depositor_reason ?? ""] ?? "기존 주문 · 기록 없음"})</p>}
+          <p className="text-sm font-bold">다른 이름으로 입금 예정 (사유: {order.depositor_reason === "other" ? `기타, ${order.depositor_reason_detail ?? "기록 없음"}` : reasons[order.depositor_reason ?? ""] ?? "기존 주문, 기록 없음"})</p>}
       </div>}
       {reported && <>
-        <p className="text-sm">{isSeller ? "구매자 입금 알림 접수 · 실제 입금 확인 전" : "판매자 입금 확인 대기"}</p>
+        <p className="text-sm">{isSeller ? "구매자 입금 알림 접수, 실제 입금 확인 전" : "판매자 입금 확인 대기"}</p>
         {isSeller && <button type="button" disabled={busy} onClick={() => onAction("confirm")}
           className="h-12 rounded bg-accent text-sm font-bold text-white disabled:opacity-40">입금 확인</button>}
       </>}
@@ -92,7 +92,7 @@ export function DirectPaymentPanel({ order, isSeller, bank, bankError, busy, onA
               className="flex min-h-11 flex-1 items-center justify-center rounded bg-chip text-sm">더치트에서 조회 ›</a>
           </div>
           {copyResult && <p role="status" className="mt-2 text-xs">{copyResult}</p>}
-        </> : <p className="text-xs text-sub">계좌 미등록 · 판매자 문의</p>}
+        </> : <p className="text-xs text-sub">계좌 미등록, 판매자 문의</p>}
       </div>}
       {cancellable && <button type="button" disabled={busy} onClick={() => onAction("cancel")}
         className="min-h-11 text-sm text-sub underline disabled:opacity-40">주문 취소</button>}

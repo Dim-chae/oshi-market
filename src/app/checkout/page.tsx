@@ -94,7 +94,7 @@ export default function CheckoutPage() {
         <Link href="/cart" className="inline-flex min-h-11 items-center text-sm underline">장바구니 확인</Link></Card>}
       <fieldset disabled={busy} className="min-w-0 border-0 p-0">
       <Card>
-        <h2 className="mb-3 font-bold text-[15px]">받는 곳</h2>
+        <h2 className="mb-3 font-bold text-md">받는 곳</h2>
         <div className="flex flex-col gap-2">
           <label htmlFor="recipient-name" className="text-sm">받는 사람</label>
           <input
@@ -152,9 +152,9 @@ export default function CheckoutPage() {
                         delete rest[g.seller.id];
                         setPickup(rest);
                       }}
-                      className={`flex-1 rounded py-2 text-[13px] ${
+                      className={`flex-1 rounded py-2 text-meta ${
                         c === chainOf(g)
-                          ? "bg-ink font-bold text-white"
+                          ? "bg-ink text-white"
                           : "bg-chip"
                       }`}
                     >
@@ -182,8 +182,8 @@ export default function CheckoutPage() {
       ))}
 
       <Card>
-        <h2 className="mb-3 font-bold text-[15px]">결제 방법</h2>
-        <p className="text-sm">판매자에게 직접 계좌이체 · 수수료 없음</p>
+        <h2 className="mb-3 font-bold text-md">결제 방법</h2>
+        <p className="text-sm">판매자에게 직접 계좌이체, 수수료 없음</p>
         <p className="mt-3 text-xs text-warn">안전결제·대금 보관·자동 환불 미지원</p>
         <DirectTradeNotice />
       </Card>

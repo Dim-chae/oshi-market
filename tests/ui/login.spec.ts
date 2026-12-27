@@ -98,7 +98,7 @@ test("password login keeps the local destination without sending mail", async ({
 for (const suffix of ["#error=access_denied&error_description=private-provider-message", "?error=access_denied&error_description=private-provider-message"]) {
   test(`OAuth failure supports retry (${suffix[0]})`, async ({ page }) => {
     await page.goto(`/login${suffix}`);
-    await expect(page.getByRole("alert", { name: "로그인 오류" })).toHaveText("로그인 취소 또는 실패 · 다시 시도");
+    await expect(page.getByRole("alert", { name: "로그인 오류" })).toHaveText("로그인 취소 또는 실패, 다시 시도");
     await expect(page.getByRole("button", { name: "카카오로 로그인", exact: true })).toBeEnabled();
     expect(page.url()).not.toContain("private-provider-message");
     await expect(page.locator("body")).not.toContainText("private-provider-message");
@@ -125,7 +125,7 @@ test("a password failure allows retry without disclosing upstream details", asyn
   await page.getByRole("textbox",{name:"이메일",exact:true}).fill("buyer@example.com");
   await page.getByLabel("비밀번호",{exact:true}).fill("wrong password");
   await page.getByRole("button",{name:"로그인",exact:true}).click();
-  await expect(page.getByRole("alert",{name:"이메일 로그인 오류"})).toHaveText("로그인 실패 · 이메일·비밀번호 확인");
+  await expect(page.getByRole("alert",{name:"이메일 로그인 오류"})).toHaveText("로그인 실패, 이메일·비밀번호 확인");
   await expect(page.getByRole("button",{name:"Google로 로그인",exact:true})).toBeEnabled();
   await expect(page.getByRole("button",{name:"로그인",exact:true})).toBeEnabled();
   await expect(page.locator("body")).not.toContainText("private-details");

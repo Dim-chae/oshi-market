@@ -23,5 +23,5 @@ export async function POST(request:Request) {
   if(queue.error)throw Error('queue unavailable');
   for(const row of queue.data ?? [])await processRefund(service,row.id);
   return Response.json({ok:true},{headers});
- }catch{return Response.json({error:'환불 확인 중 · 다시 조회'},{status:409,headers});}
+ }catch{return Response.json({error:'환불 확인 중, 다시 조회'},{status:409,headers});}
 }

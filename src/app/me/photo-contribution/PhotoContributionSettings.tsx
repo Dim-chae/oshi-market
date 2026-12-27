@@ -16,7 +16,7 @@ export function PhotoContributionSettings(){
   {settings.value&&<>
    <p className="mb-3 text-sm font-medium">{settings.value.allowed===null?"참여 여부 미선택":settings.value.allowed?"사진 제공 참여 중":"사진 제공 미참여"}</p>
    <fieldset disabled={settings.busy} className="mb-5 flex gap-2" aria-label="참여 여부">
-    {[{value:true,label:"참여"},{value:false,label:"미참여"}].map(item=><button type="button" key={item.label} aria-pressed={settings.value!.allowed===item.value} onClick={()=>void settings.save(item.value)} className={`min-h-11 flex-1 rounded border px-4 text-sm disabled:opacity-40 ${settings.value!.allowed===item.value?"border-ink bg-ink font-bold text-white":"border-line"}`}>{item.label}</button>)}
+    {[{value:true,label:"참여"},{value:false,label:"미참여"}].map(item=><button type="button" key={item.label} aria-pressed={settings.value!.allowed===item.value} onClick={()=>void settings.save(item.value)} className={`min-h-11 flex-1 rounded border px-4 text-sm disabled:opacity-40 ${settings.value!.allowed===item.value?"border-ink bg-ink text-white":"border-line"}`}>{item.label}</button>)}
    </fieldset>
   </>}
   <PhotoContributionTerms/>

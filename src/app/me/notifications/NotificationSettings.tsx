@@ -25,7 +25,7 @@ export function NotificationSettings() {
   const load=useCallback(async()=>{
     if(!user)return;
     const {data,error}=await supabase.from("notification_preferences").select("wish_alerts, review_alerts, product_request_alerts, genre_request_alerts, unread_badge").eq("user_id",user.id).maybeSingle();
-    setError(error?"설정 조회 실패 · 다시 조회":"");
+    setError(error?"설정 조회 실패, 다시 조회":"");
     if(!error){setValue({...defaults,...data});setOwner(user.id);}setLoading(false);
   },[user]);
   useEffect(()=>{void load();},[load]);
@@ -35,8 +35,8 @@ export function NotificationSettings() {
     if(!user||running.current||owner!==user.id)return;
     running.current=true;setBusy(true);setError("");setSaved(false);
     try{const {error}=await supabase.from("notification_preferences").upsert({user_id:user.id,...value});
-      if(error)setError("설정 저장 실패 · 다시 시도");else{setSaved(true);window.dispatchEvent(new Event("oshi-notification-preferences"));}
-    }catch{setError("설정 저장 실패 · 다시 시도");}finally{running.current=false;setBusy(false);}
+      if(error)setError("설정 저장 실패, 다시 시도");else{setSaved(true);window.dispatchEvent(new Event("oshi-notification-preferences"));}
+    }catch{setError("설정 저장 실패, 다시 시도");}finally{running.current=false;setBusy(false);}
   }
   return <section className="grow w-full bg-card px-4 py-5 md:mx-auto md:max-w-xl md:px-0" aria-label="알림 설정">
     {loading&&<p role="status" className="py-5 text-sm">불러오는 중</p>}

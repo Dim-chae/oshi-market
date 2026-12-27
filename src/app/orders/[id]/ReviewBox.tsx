@@ -36,10 +36,10 @@ export function ReviewBox({ orderId }: { orderId: string }) {
   if (review === undefined) return null;
   return (
     <Card>
-      <h2 className="mb-2 text-[15px] font-bold">후기</h2>
+      <h2 className="mb-2 text-md font-bold">후기</h2>
       {review ? (
         <>
-          <p className="text-point">
+          <p className="text-ink">
             {"★".repeat(review.rating)}
             <span className="text-line">{"★".repeat(5 - review.rating)}</span>
           </p>
@@ -60,7 +60,7 @@ export function ReviewBox({ orderId }: { orderId: string }) {
                 aria-checked={n === rating}
                 aria-label={`${n}점`}
                 onClick={() => setRating(n)}
-                className={n <= rating ? "text-point" : "text-line"}
+                className={n <= rating ? "text-ink" : "text-line"}
               >
                 ★
               </button>
@@ -71,7 +71,7 @@ export function ReviewBox({ orderId }: { orderId: string }) {
             onChange={(e) => setBody(e.target.value)}
             maxLength={100}
             placeholder="한 줄 후기 (선택)"
-            className="mt-2 h-11 w-full border-b border-line bg-transparent text-[15px] outline-none placeholder:text-sub focus:border-ink"
+            className="mt-2 h-11 w-full border-b border-line bg-transparent text-md outline-none placeholder:text-sub focus:border-ink"
           />
           <button
             onClick={submit}

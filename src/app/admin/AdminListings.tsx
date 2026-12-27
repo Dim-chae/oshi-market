@@ -33,7 +33,7 @@ export function AdminListings() {
       supabase.from("characters").select("franchise_id, name").order("name"),
       supabase.from("products").select("id, name, franchise_id, status").eq("status", "approved").order("name"),
     ]);
-    if (list.error || g.error || c.error || p.error) setError("판매글 조회 실패 · 다시 조회");
+    if (list.error || g.error || c.error || p.error) setError("판매글 조회 실패, 다시 조회");
     else { setRows(list.data ?? []); setGenres(g.data ?? []); setCharacters(c.data ?? []); setProducts(p.data ?? []); setError(""); }
     setLoading(false);
   }, [applied]);
@@ -45,13 +45,13 @@ export function AdminListings() {
       <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={removed} onChange={(e) => setRemoved(e.target.checked)} />삭제된 판매글</label>
       <button disabled={loading} className="min-h-11 rounded bg-accent px-4 text-sm font-bold text-white disabled:opacity-40">조회</button>
     </form>
-    <p className="mt-2 text-xs text-sub">최신 100건 · 검색으로 범위 선택</p>
+    <p className="mt-2 text-xs text-sub">최신 100건, 검색으로 범위 선택</p>
     {loading && <p role="status" className="py-6 text-sm">불러오는 중</p>}
     {error && <p role="alert" className="py-4 text-sm text-point">{error}</p>}
     {!loading && !error && rows.length === 0 && <p className="py-8 text-sm">판매글 없음</p>}
     {!loading && !error && rows.map((row) => <article key={row.id} className="border-b border-line py-4">
       <h3 className="break-words text-sm font-bold"><Link href={`/listings/${row.id}`} target="_blank" rel="noreferrer" className="underline">{row.name}</Link></h3>
-      <p className="mt-1 break-words text-sm text-sub">{row.nickname} · {row.franchise_name} · {GOODS_TYPE_LABEL[row.goods_type]}{row.removed_at ? " · 운영 삭제" : ""}</p>
+      <p className="mt-1 break-words text-sm text-sub">{row.nickname}, {row.franchise_name}, {GOODS_TYPE_LABEL[row.goods_type]}{row.removed_at ? ", 운영 삭제" : ""}</p>
       {!row.removed_at && <button onClick={() => setSelected(selected === row.id ? null : row.id)} aria-expanded={selected === row.id} className="mt-2 min-h-11 px-2 text-sm underline">{selected === row.id ? "관리 닫기" : "판매글 관리 열기"}</button>}
       {selected === row.id && !row.removed_at && <ListingReview row={row} genres={genres} characters={characters} products={products} onDone={async () => { setSelected(null); await load(); }} />}
     </article>)}
@@ -83,9 +83,9 @@ function ListingReview({ row, genres, characters, products, onDone }: {
         p_franchise_name: genre, p_character: character || null, p_goods_type: type,
         p_set_franchises: setGenres, p_set_characters: setCharacters,
       });
-      if (error) setError("처리 실패 · 분류 확인 후 재시도");
+      if (error) setError("처리 실패, 분류 확인 후 재시도");
       else await onDone();
-    } catch { setError("처리 실패 · 다시 시도"); }
+    } catch { setError("처리 실패, 다시 시도"); }
     finally { running.current = false; setBusy(false); }
   }
   return <fieldset disabled={busy} className="mt-4 space-y-4">
@@ -106,7 +106,7 @@ function ListingReview({ row, genres, characters, products, onDone }: {
     </>}
     {(!product || row.is_set) && <label className="block text-sm">종류<select value={type} onChange={(e) => setType(e.target.value as GoodsType)} className={input}>{Object.entries(GOODS_TYPE_LABEL).map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select></label>}
     <label className="block text-sm font-bold">처리 사유<textarea maxLength={2000} value={reason} onChange={(e) => setReason(e.target.value)} className={`${input} mt-2 min-h-24 py-2 font-normal`} /></label>
-    <p className="text-xs text-sub">판매자에게 사유 알림 · 삭제 시 공개·구매 차단, 주문 이력 보존</p>
+    <p className="text-xs text-sub">판매자에게 사유 알림, 삭제 시 공개·구매 차단, 주문 이력 보존</p>
     {error && <p role="alert" className="text-sm text-point">{error}</p>}
     <div className="flex flex-wrap gap-2">
       <button disabled={busy || !reason.trim() || (row.is_set && !setGenres.length)} onClick={() => submit("classify")} className="min-h-11 flex-1 rounded bg-accent px-3 text-sm font-bold text-white disabled:opacity-40">분류 변경</button>

@@ -36,6 +36,6 @@ export async function POST(request: Request) {
       clientKey:process.env.TOSS_CLIENT_KEY}, {headers});
   } catch {
     // Never expose provider bodies, access tokens, keys, or database exceptions.
-    return Response.json({error:'결제 상태 확인 필요 · 다시 시도'}, {status:409, headers});
+    return Response.json({error:'결제 상태 확인 필요, 다시 시도'}, {status:409, headers});
   }
 }

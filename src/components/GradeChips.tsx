@@ -1,38 +1,21 @@
 import { PACKAGE_LABEL, type Listing } from "@/lib/types";
 
-const TONE = {
-  A: "bg-good-soft text-good",
-  B: "bg-chip text-sub",
-  C: "bg-warn-soft text-warn",
-};
-
-function Chip({ label, tone, comfortable }: { label: string; tone: string; comfortable?: boolean }) {
-  return (
-    <span className={`rounded ${comfortable ? "px-2 py-1 text-xs" : "px-1.5 py-0.5 text-[11px]"} ${tone}`}>{label}</span>
-  );
-}
+// 상태 등급은 배지 없이 글자로. A는 초록, C는 주황으로 의미만 구분한다.
+const TONE = { A: "text-good", B: "text-ink", C: "text-warn" };
 
 export function GradeChips({
   listing,
-  comfortable = false,
 }: {
   listing: Pick<Listing, "bodyGrade" | "boxGrade" | "sealed" | "goodsType">;
-  comfortable?: boolean;
 }) {
   const { bodyGrade, boxGrade, sealed, goodsType } = listing;
   const pack = PACKAGE_LABEL[goodsType];
   return (
-    <div className="flex flex-wrap gap-1">
-      {sealed ? (
-        <Chip comfortable={comfortable} label="미개봉" tone={TONE.A} />
-      ) : (
-        <Chip comfortable={comfortable} label={`본체 ${bodyGrade}`} tone={TONE[bodyGrade]} />
-      )}
-      <Chip
-        comfortable={comfortable}
-        label={boxGrade === "none" ? `${pack} 없음` : `${pack} ${boxGrade}`}
-        tone={boxGrade === "none" ? "bg-chip text-sub" : TONE[boxGrade]}
-      />
+    <div data-grade className="flex flex-wrap gap-x-3 text-xs">
+      {sealed ? <span className={TONE.A}>미개봉</span> : <span className={TONE[bodyGrade]}>본체 {bodyGrade}</span>}
+      <span className={boxGrade === "none" ? "text-sub" : TONE[boxGrade]}>
+        {boxGrade === "none" ? `${pack} 없음` : `${pack} ${boxGrade}`}
+      </span>
     </div>
   );
 }

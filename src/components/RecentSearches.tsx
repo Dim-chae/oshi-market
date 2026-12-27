@@ -73,7 +73,7 @@ export function RecentSearches() {
         {list.map((term) => (
           <span
             key={term}
-            className="flex items-center rounded border border-line text-[13px]"
+            className="flex items-center rounded border border-line text-meta"
           >
             <Link
               href={`/search?q=${encodeURIComponent(term)}`}

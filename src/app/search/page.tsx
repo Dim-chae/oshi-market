@@ -46,10 +46,10 @@ export default async function SearchPage({ searchParams }: {
     <SearchForm key={order} q={q} />
     <MarketNavigation />
     <section aria-label="매물" className="bg-card px-4 pt-3 pb-8 md:px-0">
-      <h1 className="text-lg font-bold">매물 <span className="text-sm font-normal text-ink/70">{matches.length}</span></h1>
+      <h1 className="text-lg font-bold">매물 <span className="text-sm font-normal text-sub">{matches.length}</span></h1>
       <nav aria-label="매물 정렬" className="mb-5 mt-3 flex w-full max-w-sm gap-1 rounded bg-chip p-1">
         {SEARCH_ORDERS.map(({ value, label }) => <Link key={value} href={sortHref(value)} scroll={false} aria-current={order === value ? "true" : undefined}
-          className={`flex min-h-11 min-w-0 flex-1 items-center justify-center rounded px-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 ${order === value ? "bg-card font-bold" : "hover:bg-card/60"}`}>{label}</Link>)}
+          className={`flex min-h-11 min-w-0 flex-1 items-center justify-center rounded px-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 ${order === value ? "bg-card" : "hover:bg-card/60"}`}>{label}</Link>)}
       </nav>
       {items.length ? <ListingGrid items={items} showFranchise /> : sets.length === 0 ? <p className="py-12 text-center text-sm text-sub">검색 결과 없음</p> : null}
     </section>

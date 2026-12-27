@@ -18,17 +18,17 @@ export function RecoveryLinkForm() {
     setBusy(true);
     try {
       const { data, error } = await supabase.auth.verifyOtp({ token_hash: token, type: "recovery" });
-      if (error || !data.session) { setError("재설정 링크 만료 또는 이미 사용 · 메일 재요청 필요"); return; }
+      if (error || !data.session) { setError("재설정 링크 만료 또는 이미 사용, 메일 재요청 필요"); return; }
       setLink("");
     } catch {
-      setError("인증 연결 실패 · 다시 시도");
+      setError("인증 연결 실패, 다시 시도");
     } finally {
       setBusy(false);
     }
   }
 
   return <form onSubmit={submit} className="mt-4">
-    <p id="recovery-link-hint" className="mb-3 text-sm">메일의 재설정 링크 주소 복사 후 붙여넣기 · 현재 화면에서 인증</p>
+    <p id="recovery-link-hint" className="mb-3 text-sm">메일의 재설정 링크 주소 복사 후 붙여넣기, 현재 화면에서 인증</p>
     <fieldset disabled={busy} className="space-y-3 disabled:opacity-50">
       <label className="block text-sm">재설정 링크
         <input type="url" name="recovery-link" autoComplete="off" spellCheck={false} required aria-describedby="recovery-link-hint" value={link} onChange={event => setLink(event.target.value)} className="mt-1 h-11 w-full rounded border border-line px-3 text-sm" />

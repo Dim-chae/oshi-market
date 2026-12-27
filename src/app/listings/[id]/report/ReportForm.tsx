@@ -26,7 +26,7 @@ export function ReportForm({ listingId }: { listingId: string }) {
       const result = await supabase.rpc("report_listing", { p_listing_id: listingId, p_reason: reason, p_details: details.trim() });
       if (result.error) setError(reportError(result.error.message));
       else setDone(true);
-    } catch { setError("접수 실패 · 다시 시도"); }
+    } catch { setError("접수 실패, 다시 시도"); }
     finally { running.current = false; setBusy(false); }
   }} className="space-y-6">
     <fieldset disabled={busy}><legend className="mb-2 text-sm font-bold">신고 사유</legend>

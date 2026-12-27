@@ -9,7 +9,7 @@ type WithdrawalRequest = {
 };
 const blockers: Record<string, string> = {
   self_approval: '다른 운영자 승인 필요',
-  last_admin: '마지막 운영자 · 다른 운영자 등록 필요',
+  last_admin: '마지막 운영자, 다른 운영자 등록 필요',
   active_orders: '진행 거래·환불 종료 후 승인 가능',
   pending_payment: '결제·환불 확인 후 승인 가능',
 };
@@ -46,7 +46,7 @@ export function AdminWithdrawals() {
       const result = await supabase.rpc("admin_withdrawals");
       if (result.error) throw Error('load failed');
       setRows(result.data ?? []); setError("");
-    } catch { setError("신청 조회 실패 · 다시 조회"); }
+    } catch { setError("신청 조회 실패, 다시 조회"); }
     finally { setLoading(false); }
   }, []);
   useEffect(() => { void load(); }, [load]);
@@ -63,9 +63,9 @@ export function AdminWithdrawals() {
       });
       const result = await response.json();
       if (!response.ok || !['processing', 'completed'].includes(result.state)) throw Error('approval failed');
-      setMessage(result.state === 'completed' ? '탈퇴 처리 완료' : '사진 정리 중 · 처리 재시도로 계속 진행');
+      setMessage(result.state === 'completed' ? '탈퇴 처리 완료' : '사진 정리 중, 처리 재시도로 계속 진행');
       await load();
-    } catch { setError('탈퇴 처리 미완료 · 다시 조회 후 재시도'); }
+    } catch { setError('탈퇴 처리 미완료, 다시 조회 후 재시도'); }
     finally { setBusy(null); }
   }
 

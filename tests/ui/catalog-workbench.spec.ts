@@ -64,7 +64,7 @@ test('operator connects explicitly selected matching listings and keeps selectio
  const submit=page.getByRole('button',{name:'2개 매물 연결',exact:true});await expect(submit).toBeDisabled();
  await page.getByLabel('실물·크기·버전이 같은 상품임을 확인').check();
  await page.screenshot({path:info.outputPath('catalog-workbench.png'),fullPage:true});
- await submit.click();await expect(page.getByRole('region',{name:'카탈로그 관리',exact:true}).getByRole('alert')).toHaveText('매물 변경 감지 · 다시 조회 후 선택');
+ await submit.click();await expect(page.getByRole('region',{name:'카탈로그 관리',exact:true}).getByRole('alert')).toHaveText('매물 변경 감지, 다시 조회 후 선택');
  await expect(page.getByLabel('연결 사유')).toHaveValue('상품코드·실물 확인');
  await expect(submit).toBeDisabled();
  await page.getByRole('button',{name:'다시 조회',exact:true}).click();
@@ -80,8 +80,8 @@ test('verified starter fills metadata without publishing or importing an externa
  await login(page);
  await page.route('**/rest/v1/rpc/catalog_candidates',r=>r.fulfill({json:[]}));
  await page.goto('/admin');await page.getByRole('button',{name:'카탈로그 관리',exact:true}).click();
- await page.getByText('확인된 상품 정보 · PUN. 마스코트 5종',{exact:true}).click();
- await page.getByRole('button',{name:'정보 불러오기 · 우사기',exact:true}).click();
+ await page.getByText('확인된 상품 정보, PUN. 마스코트 5종',{exact:true}).click();
+ await page.getByRole('button',{name:'정보 불러오기 우사기',exact:true}).click();
  await expect(page.getByLabel('상품코드 (선택)',{exact:true})).toHaveValue('4571609339748');
  await expect(page.getByLabel('원문 상품명 (선택)',{exact:true})).toHaveValue('ちいかわ PUN。マスコット（うさぎ）');
  await expect(page.getByLabel('출처 URL (선택)',{exact:true})).toHaveValue('https://chiikawamarket.jp/products/4571609339748');
@@ -102,7 +102,7 @@ test('catalog metadata retry retains fields and reuses the existing representati
  await page.getByLabel('관리할 상품').selectOption('test-p1');await page.getByRole('button',{name:'상품 정보 수정',exact:true}).click();
  await page.getByLabel('상품코드 (선택)',{exact:true}).fill('TEST-NEW');await page.getByLabel('크기·색상·버전 (선택)',{exact:true}).fill('M');
  await page.getByRole('button',{name:'변경 저장',exact:true}).click();
- await expect(page.getByRole('region',{name:'카탈로그 수정'}).getByRole('alert')).toHaveText('같은 이름·상품코드 존재 · 기존 상품 확인');
+ await expect(page.getByRole('region',{name:'카탈로그 수정'}).getByRole('alert')).toHaveText('같은 이름·상품코드 존재, 기존 상품 확인');
  await expect(page.getByLabel('상품코드 (선택)',{exact:true})).toHaveValue('TEST-NEW');
  await page.getByRole('button',{name:'변경 저장',exact:true}).click();await expect(page.getByText('변경 저장 완료')).toBeVisible();
  expect([writes,uploads]).toEqual([2,0]);

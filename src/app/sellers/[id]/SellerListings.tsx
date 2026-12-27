@@ -27,8 +27,8 @@ export function SellerListings({ items }: { items: FeedItem[] }) {
               key={name || "all"}
               type="button"
               onClick={() => setGenre(name)}
-              className={`shrink-0 rounded px-3.5 py-1.5 text-[13px] ${
-                name === genre ? "bg-ink font-bold text-white" : "bg-chip"
+              className={`shrink-0 rounded px-3.5 py-1.5 text-meta ${
+                name === genre ? "bg-ink text-white" : "bg-chip"
               }`}
             >
               {name || "전체"} {n}

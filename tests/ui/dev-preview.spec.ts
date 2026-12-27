@@ -20,7 +20,7 @@ test("preview login initializes despite denied browser locks and uses the local 
   await page.getByRole("textbox",{name:"이메일",exact:true}).fill("buyer@example.com");
   await page.getByLabel("비밀번호",{exact:true}).fill("wrong password");
   await page.getByRole("button",{name:"로그인",exact:true}).click();
-  await expect(page.getByRole("alert",{name:"이메일 로그인 오류"})).toHaveText("로그인 실패 · 이메일·비밀번호 확인");
+  await expect(page.getByRole("alert",{name:"이메일 로그인 오류"})).toHaveText("로그인 실패, 이메일·비밀번호 확인");
   expect(requests).toBe(1);expect(errors).toEqual([]);
 });
 

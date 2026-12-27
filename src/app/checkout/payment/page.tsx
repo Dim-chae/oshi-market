@@ -49,9 +49,9 @@ export default function PaymentPage() {
     return ()=>{mounted=false;};
   },[update]);
   return <><TopBar title="테스트 결제" backHref="/cart" />
-    {session?.state==='ready' && <Script src="https://js.tosspayments.com/v2/standard" onReady={()=>setSdk(true)} onError={()=>setError('결제창 연결 실패 · 다시 시도')} />}
-    <Card><p className="mb-4 text-sm text-point">테스트 결제 · 실제 청구 없음</p>
-      {session && <p className="mb-4 font-bold">{won(session.amount)} · {({ready:'결제 대기',confirming:'승인 확인 중',confirmed:'결제 승인 완료',refunding:'주문 환불 확인 중',review:'결제 대사 확인 필요',cancelling:'취소 확인 중',cancelled:'결제 취소 완료'} as Record<string,string>)[session.state]}</p>}
+    {session?.state==='ready' && <Script src="https://js.tosspayments.com/v2/standard" onReady={()=>setSdk(true)} onError={()=>setError('결제창 연결 실패, 다시 시도')} />}
+    <Card><p className="mb-4 text-sm text-point">테스트 결제, 실제 청구 없음</p>
+      {session && <p className="mb-4 flex flex-wrap gap-x-2 font-bold"><span>{won(session.amount)}</span><span>{({ready:'결제 대기',confirming:'승인 확인 중',confirmed:'결제 승인 완료',refunding:'주문 환불 확인 중',review:'결제 대사 확인 필요',cancelling:'취소 확인 중',cancelled:'결제 취소 완료'} as Record<string,string>)[session.state]}</span></p>}
       {error && <p role="alert" className="mb-3 text-sm text-point">{error}</p>}
       {session?.state==='ready' && <button disabled={busy || !sdk} className="mb-3 h-12 w-full rounded bg-accent text-white disabled:opacity-40" onClick={async()=>{
         setBusy(true);setError('');
@@ -61,7 +61,7 @@ export default function PaymentPage() {
             method:'CARD',amount:{currency:'KRW',value:session.amount},orderId:session.id,orderName:'오시마켓 테스트 주문',
             successUrl:`${origin}/checkout/payment?session=${session.id}`,failUrl:`${origin}/checkout/payment?session=${session.id}`,
           });
-        } catch {setError('결제 중단 · 재시도 또는 취소');setBusy(false);}
+        } catch {setError('결제 중단, 재시도 또는 취소');setBusy(false);}
       }}>테스트 결제창 열기</button>}
       <button disabled={busy} className="mb-3 h-11 w-full rounded border border-line disabled:opacity-40" onClick={()=>void update()}>결제 상태 다시 확인</button>
       {session && !['cancelled','cancelling','refunding','review'].includes(session.state) && <button disabled={busy} className="mb-3 h-11 w-full rounded border border-line disabled:opacity-40" onClick={()=>void update('cancel')}>테스트 결제 취소</button>}

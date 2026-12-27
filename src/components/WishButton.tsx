@@ -15,7 +15,7 @@ export function WishButton({
   productName: string;
   franchise: string;
 }) {
-  const controlClass = "inline-flex size-11 shrink-0 items-center justify-center rounded text-ink/70 hover:bg-chip hover:text-ink focus-visible:outline-2";
+  const controlClass = "inline-flex size-11 shrink-0 items-center justify-center rounded text-sub hover:bg-chip hover:text-ink focus-visible:outline-2";
   const user = useAuth();
   const [wishId, setWishId] = useState<string | null | undefined>(undefined);
 

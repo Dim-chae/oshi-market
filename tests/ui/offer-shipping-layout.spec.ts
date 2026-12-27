@@ -15,7 +15,7 @@ test('compact offers show normal and half fees together, no shipping checkbox, a
   expect(fees[0].y).toBe(fees[1].y);
   expect(fees[0].right).toBeLessThan(fees[1].x);
   expect(fees[1].right).toBeLessThanOrEqual(await page.evaluate(()=>innerWidth));
-  await expect(both.getByText('작은 흠집 · 실물사진 확인',{exact:true})).toBeVisible();
+  await expect(both.getByText('작은 흠집, 실물사진 확인',{exact:true})).toBeVisible();
   await expect(both.getByRole('link',{name:'판매자 2 매물 보기'})).toHaveText('보기');
   const first=offers.locator('[data-offer-id="offer-a"]');
   await expect(first.locator('[data-offer-summary] img')).toHaveCSS('height','64px');
@@ -26,7 +26,7 @@ test('compact offers show normal and half fees together, no shipping checkbox, a
   }
   await offers.getByLabel('매물 정렬').selectOption('delivered');
   await expect(offers.locator('[data-offer-id]').first()).toHaveAttribute('data-offer-id','offer-b');
-  await expect(both).toContainText('합계 10,500원 · 반값택배');
+  await expect(both.locator('[data-offer-total] > span')).toHaveText(['합계 10,500원','반값택배']);
   await expect(both.locator('[data-offer-pricing] dt')).toHaveText(['일반택배','반값택배']);
   await page.screenshot({path:info.outputPath('compact-offer-shipping.png'),fullPage:true});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
@@ -61,7 +61,7 @@ test('listing delivery stacks methods with colored carrier tags beside the half-
   expect(Math.abs(carrierBox!.y+carrierBox!.height/2-halfFee!.y-halfFee!.height/2)).toBeLessThan(1);
   const colors=await carriers.locator('[data-carrier]').evaluateAll(tags=>tags.map(tag=>getComputedStyle(tag).backgroundColor));expect(new Set(colors).size).toBe(colors.length);
   const notes=await delivery.locator('[data-shipping-notes]').boundingBox();expect(notes!.y-half!.y-half!.height).toBe(6);
-  await expect(delivery).toContainText('50,000원 이상 무료배송 · 2개 이상 5% 할인');
+  await expect(delivery.locator('[data-shipping-notes] p')).toHaveText(['50,000원 이상 무료배송','2개 이상 5% 할인']);
   await expect(delivery.getByText('혜택',{exact:true})).toHaveCount(0);
   await page.screenshot({path:info.outputPath('listing-shipping.png'),fullPage:true});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);

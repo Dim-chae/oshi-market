@@ -55,7 +55,7 @@ test('matching titles in different characters stay separate and legacy group URL
   const choice=page.getByRole('region',{name:'품목 선택',exact:true});
   await expect(choice.getByRole('link')).toHaveCount(2);
   await expect(page.locator('[data-offer-id]')).toHaveCount(0);
-  await choice.getByRole('link',{name:'캐릭터 B · 인형',exact:true}).click();
+  await choice.getByRole('link',{name:'캐릭터 B 인형',exact:true}).click();
   await expect(page.locator('[data-offer-id]')).toHaveCount(1);
   await expect(page.locator('[data-offer-id]')).toHaveAttribute('data-offer-id','identity-1');
 });

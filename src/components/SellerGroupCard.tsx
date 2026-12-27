@@ -33,7 +33,7 @@ export function SellerGroupCard({
   return (
     <Card>
       <div className="mb-3 flex items-baseline justify-between">
-        <h2 className="font-bold text-[15px]">{seller.nickname}<VerifiedBadge verified={seller.verified} /></h2>
+        <h2 className="font-bold text-md">{seller.nickname}<VerifiedBadge verified={seller.verified} /></h2>
         {bundle && (
           <span className="rounded bg-warn-soft px-2 py-0.5 text-xs text-warn">
             {bundle.minCount}개 이상 {Math.round(bundle.rate * 100)}% 할인
@@ -81,7 +81,7 @@ export function SellerGroupCard({
                 key={m}
                 type="button"
                 onClick={() => onShipChange(m)}
-                className={`rounded px-2 py-2 text-[13px] ${m === shipMethod ? "bg-ink font-bold text-white" : "bg-chip"}`}
+                className={`rounded px-2 py-2 text-meta ${m === shipMethod ? "bg-ink text-white" : "bg-chip"}`}
               >
                 {SHIP_METHOD_LABEL[m]} {won(groupShipFee(seller, lines, m))}
               </button>

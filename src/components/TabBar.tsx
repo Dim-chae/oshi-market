@@ -59,8 +59,8 @@ export function TabBar({
           <Link
             key={tab.href}
             href={tab.href}
-            className={`flex flex-1 flex-col items-center justify-center gap-1 text-[11px] ${
-              tab.href === current ? "font-bold text-ink" : "text-sub"
+            className={`flex flex-1 flex-col items-center justify-center gap-1 text-2xs ${
+              tab.href === current ? "text-ink" : "text-sub"
             }`}
           >
             <span className="relative">
@@ -77,7 +77,7 @@ export function TabBar({
                 {ICON[tab.href]}
               </svg>
               {tab.href === "/cart" && ids.length > 0 && (
-                <span className="absolute -top-1 -right-2 min-w-4 rounded-full bg-point px-1 text-center text-[10px] leading-4 font-bold text-white">
+                <span className="absolute -top-1 -right-2 min-w-4 rounded-full bg-point px-1 text-center text-2xs leading-4 font-bold text-white">
                   {ids.length}
                 </span>
               )}
