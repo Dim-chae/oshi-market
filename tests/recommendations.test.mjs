@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {recommendListings} from '../src/lib/recommendations.ts';
-const item=(id,genre,date='2026-11-02T00:00:00Z',extra={})=>({name:`상품 ${id}`,listing:{id,franchiseName:genre,setFranchises:[],sellerId:id,status:'active',quantity:1,createdAt:date,...extra}});
+const item=(id,genre,date='2026-11-02T00:00:00Z',extra={})=>({name:`상품 ${id}`,listing:{id,franchiseName:genre,setFranchises:[],sellerId:id,status:'active',quantity:1,createdAt:date,photos:[],...extra}});
 test('interest genre outranks a newer unrelated listing',()=>{
  const a=item('a','관심','2026-10-01T00:00:00Z'),b=item('b','다른');assert.equal(recommendListings([b,a],['관심'])[0].listing.id,'a');
 });
@@ -21,4 +21,8 @@ test('set genre affinity and seller diversity influence ordering',()=>{
 });
 test('recommendation limit is enforced with sparse and empty pools',()=>{
  assert.equal(recommendListings([],[]).length,0);assert.equal(recommendListings([item('a','A'),item('b','B')],[],[],undefined,1).length,1);
+});
+test('photo listings rank ahead of equally relevant ones but below interest genres',()=>{
+ const plain=item('plain','다른'),photo=item('photo','다른','2026-10-25T00:00:00Z',{photos:['a.jpg']}),interest=item('interest','관심','2026-10-01T00:00:00Z');
+ assert.deepEqual(recommendListings([plain,photo,interest],['관심']).map(x=>x.listing.id),['interest','photo','plain']);
 });

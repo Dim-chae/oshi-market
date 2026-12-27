@@ -14,7 +14,8 @@ description: "오시마켓 작업별 구현 결과, 실제 수행한 로컬 검�
 ## 2026-12-27 — 새 high 의존성 권고로 막힌 배포 해제
 
 - 화면 개편 push(01168e0)의 CI가 `npm audit --audit-level=high`에서 `cross-spawn` 7.1.0과 `minimatch` 11.0.8의 새 권고로 실패해 배포되지 않았다. override를 `cross-spawn` 7.1.2, `minimatch` 11.0.10으로 올리고 `tests/dependency-security.test.mjs` 최소 버전을 맞췄다. 기준은 [보안 문서](SECURITY.md).
-- 로컬 `npm audit --audit-level=high` 통과(moderate 5개 남음). 검증·배포 결과는 아래 화면 개편 기록과 함께 CI에서 확인한다.
+- 로컬 `npm audit --audit-level=high` 통과(moderate 5개 남음). dd82af4 CI(check 8분 22초, UI 테스트 포함)와 deploy 성공. https://oshi.market 홈에서 치이카와 배너(판매 중 11)와 인형·마스코트·피규어 사진 바로가기를 확인했다.
+- 운영 추천 10개를 먼저 고른 뒤 사진 매물을 앞으로 보내는 순서라 사진 매물이 1개만 들어갔다. 추천 점수에 사진 가산 20점을 넣고(`src/lib/recommendations.ts`) 테스트를 더했다. `npm test` 223개, 홈 관련 UI 테스트 77개 통과.
 
 ## 2026-12-27 — 홈 그림 제거와 실제 매물 사진 배너
 

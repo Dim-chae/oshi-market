@@ -12,7 +12,8 @@ export function recommendListings(items: FeedItem[], interests: string[], wishes
     const exactWish = wishes.some((w) => (w.product_id && w.product_id === listing.productId) ||
       (genres.includes(normalize(w.franchise)) && w.keyword.trim() && w.keyword.trim().toLowerCase().split(/\s+/).every((word) => name.toLowerCase().includes(word))));
     const days = Math.max(0, (anchor - (Date.parse(listing.createdAt) || 0)) / 86_400_000);
-    return { item, score: (exactWish ? 100 : 0) + (genres.some((g) => mine.has(g)) ? 40 : 0) + 15 / (1 + days) };
+    // 사진 있는 매물은 관심·위시보다 약하게 우대한다
+    return { item, score: (exactWish ? 100 : 0) + (genres.some((g) => mine.has(g)) ? 40 : 0) + (listing.photos.length ? 20 : 0) + 15 / (1 + days) };
   });
   const selected: FeedItem[] = [];
   const sellers = new Map<string, number>();
